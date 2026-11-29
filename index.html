@@ -500,7 +500,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 /* On a short screen (a phone with the keyboard open) the buddy grid keeps a
    row and scrolls inside the card. The name and confirm button stay under it. */
 @media (max-height:700px){
-  #app-main:has(.who-form){display:flex;flex-direction:column;overflow:hidden}
+  #app-main:has(#profiles-page[style*="block"] .who-form){display:flex;flex-direction:column;overflow:hidden}
   #profiles-page:has(.who-form),#who-screen:has(.who-form){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   .who-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:none;overflow:hidden}
   .who-form .ava-grid{overflow:auto;min-height:132px;flex:1 1 132px;margin:0 0 6px;align-content:start}
@@ -762,7 +762,9 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 @media (orientation:landscape) and (min-width:1000px) and (max-height:860px){
   body:has(#game[style*="flex"]):has(#round-done) .wrap,
   body:has(#round-done) .wrap{max-width:980px}
-  #app-main:has(#round-done){display:flex;flex-direction:column;overflow:hidden;padding:6px 12px}
+  /* Only while Round done is the screen showing. Its markup stays in the
+     hidden #game when Parents opens, and the lock must not follow it there. */
+  #app-main:has(#game[style*="flex"] #round-done){display:flex;flex-direction:column;overflow:hidden;padding:6px 12px}
   #game:has(#round-done){flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
   #game:has(#round-done)>.hdr{flex:0 0 auto;margin-bottom:4px}
   #round-done{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-areas:"summary map" "actions actions";align-items:center;column-gap:12px;padding:6px 8px;margin:0;overflow:hidden}
@@ -1029,7 +1031,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 /* Parents PIN on a short sideways phone. The button stays under the
    keys instead of sticking on top of them, and every key stays on screen. */
 @media (max-height:520px){
-  #app-main:has(#parent-check){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
+  #app-main:has(#parent-page[style*="block"] #parent-check){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
   #parent-page:has(#parent-check){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
   #parent-page:has(#parent-check) .hdr{display:none}
   #parent-page:has(#parent-check) .big-back{flex:0 0 auto;padding:4px 10px;margin-bottom:2px;min-height:32px;font-size:14px}
@@ -1064,8 +1066,8 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
    The note can scroll inside the card. The button stays at the bottom of
    the area above the bar. */
 @media (max-height:520px){
-  #app-main:has(.gym-end),
-  #app-main:has(.award-card){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
+  #app-main:has(#game[style*="flex"] .gym-end),
+  #app-main:has(#game[style*="flex"] .award-card){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
   #game:has(.gym-end),
   #game:has(.award-card){flex:1 1 auto;min-height:0;overflow:hidden}
   #game:has(.gym-end) > .hdr,
@@ -1120,7 +1122,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
    Inline display:block on the profiles page would otherwise ignore the
    column and clip the button with no way to scroll. */
 @media (max-height:420px){
-  #app-main:has(.who-form){display:flex;flex-direction:column;overflow:hidden;padding:2px 8px 4px}
+  #app-main:has(#profiles-page[style*="block"] .who-form){display:flex;flex-direction:column;overflow:hidden;padding:2px 8px 4px}
   #app-main:has(.who-form) .parents-link{min-height:0;padding:2px 8px;margin:0;font-size:14px}
   #profiles-page:has(.who-form),
   #who-screen:has(.who-form){flex:1 1 auto;min-height:0;display:flex !important;flex-direction:column;overflow:hidden}
