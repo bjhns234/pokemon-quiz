@@ -54,8 +54,6 @@ async function nameMaya(page){
     st.items.candy=3;
     st.stats.math.level=4;
     st.grade=3;
-    st.roundPref=15;
-    if(st.round)st.round.len=15;
     save();
   });
 }
@@ -297,14 +295,13 @@ test('the other trainer stays byte-identical if the new one finishes or backs ou
     return {
       name:activeKid().name,
       grade:d.settings.grade,
-      round:d.settings.round,
       level:d.stats.math.level,
       num:d.team[0].num,
       lv:d.team[0].level,
       starter:d.starter,
     };
   });
-  expect(leo).toEqual({name:'Leo',grade:'auto',round:10,level:1,num:'#001',lv:5,starter:0});
+  expect(leo).toEqual({name:'Leo',grade:'auto',level:1,num:'#001',lv:5,starter:0});
   expect(errors).toEqual([]);
 });
 
@@ -412,12 +409,12 @@ test('park and Back leave the raw save untouched, including a third kid',async({
   expect(kidSlice(after,'sam')).not.toBe(kidSlice(after,'noa'));
   const leo=JSON.parse(after).kids.find(k=>k.name==='Leo').data;
   expect(leo.stats.math.level).toBe(1);
-  expect(leo.settings).toEqual({grade:'auto',round:10});
+  expect(leo.settings).toEqual({grade:'auto'});
   expect(leo.items.candy).toBe(0);
-  expect(leo.route).toEqual({tier:1,step:0});
+  expect(leo.route).toBeUndefined();
   expect(leo.log).toEqual({});
   expect(leo.bestStreak).toBe(0);
-  expect(leo.round&&leo.round.battleOwed).toBeFalsy();
+  expect(leo.battleOwed).toBeFalsy();
   expect(leo.team).toEqual([{num:'#155',level:5,xp:0,shiny:false}]);
   expect(errors).toEqual([]);
 });

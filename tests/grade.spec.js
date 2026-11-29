@@ -118,6 +118,8 @@ test('locking kindergarten stays in tier 1, and a Gym win gives the badge only',
     st.gymOffer.math=null;
     const tiers=[];
     for(let i=0;i<24;i++){
+      // Trainer battles are not what this checks.
+      st.sinceBattle=0;st.battleOwed=false;
       loadQuestion();
       tiers.push(st.q.tmpl.lv);
       st.armAt=0;
@@ -129,11 +131,9 @@ test('locking kindergarten stays in tier 1, and a Gym win gives the badge only',
   expect(await state(page,()=>st.stats.math.level)).toBe(1);
   expect(await state(page,()=>st.gymOffer.math)).toBeNull();
 
-  // Twenty-four right answers finish two rounds. The Gym check needs the
-  // question screen again, which Play again would open.
+  // The Gym check needs the question screen again.
   await state(page,()=>{
-    st.bonusWild=false;st.wild=null;st.wildEscape=false;st.phase='play';
-    st.round=freshRound(st.roundPref||10);
+    st.wild=null;st.wildEscape=false;st.trainer=null;st.battleOwed=false;st.phase='play';
     st.gymOffer.math={tier:1,cool:0};st.cor=true;render();
   });
   await page.click('[data-gym-start="math"]');

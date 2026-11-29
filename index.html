@@ -239,28 +239,8 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .fairy-type{background:#FCE7F3;color:#9D174D}
 .lvl-badge{display:inline-block;background:#1A1A2E;color:white;font-size:14px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:6px;letter-spacing:0.04em;vertical-align:middle}
 /* 24px on a phone, 32px from 768px up. In the name line, so the tablet hero stays 200px. Not a control. */
-.gym-ring{display:inline-block;width:24px;height:24px;margin-left:6px;vertical-align:middle;pointer-events:none;line-height:0}
-.gym-ring svg{display:block;width:100%;height:100%}
-.gym-ring-track{fill:none;stroke:#E5E7EB;stroke-width:3}
-.gym-ring-val{fill:none;stroke:#7C3AED;stroke-width:3;stroke-linecap:round}
-.gym-ring-solid{display:none;fill:#7C3AED}
-.gym-ring[data-state="full"] .gym-ring-solid{display:block}
-.gym-ring[data-state="empty"] .gym-ring-val,
-.gym-ring[data-state="full"] .gym-ring-val,
-.gym-ring[data-state="full"] .gym-ring-track{display:none}
-.gym-ring-mark{fill:#7C3AED}
-.gym-ring[data-state="empty"] .gym-ring-mark{fill:#C4B5FD}
-.gym-ring[data-state="full"] .gym-ring-mark{fill:#fff}
-@keyframes gym-ring-glow{0%{filter:drop-shadow(0 0 0 rgba(124,58,237,0))}40%{filter:drop-shadow(0 0 5px #7C3AED)}100%{filter:drop-shadow(0 0 0 rgba(124,58,237,0))}}
-.gym-ring.glow{animation:gym-ring-glow .8s ease-out 1}
-@media (min-width:768px){
-  .gym-ring{width:32px;height:32px}
-}
 @media (prefers-reduced-motion:reduce){
-  .gym-ring.glow,.psvg,.psvg.bk,.psvg.sk,
-  #game .mon-strip .psvg.bk img,#game .mon-strip .psvg.sk img,
-  .warmup-tag,.warmup-say,.warmup-back,.streak-pill,
-  #round-celebrate{animation:none}
+  .psvg,.psvg.bk,.psvg.sk,#game .mon-strip .psvg.bk img,#game .mon-strip .psvg.sk img,.warmup-tag,.warmup-say,.warmup-back,.streak-pill{animation:none}
 }
 /* A level-up lands on the pill that actually changed instead of a bar above the card.
    Green because the +XP badge just below it is green too, so the badge, the bar filling
@@ -413,7 +393,6 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 #pick-sprite-wrap img{display:block;object-fit:contain;width:200px;height:200px}
 #pick-label{position:relative;z-index:2;color:#fff;font-size:18px;font-weight:700;margin-top:28px;text-align:center;letter-spacing:0.02em;padding:0 24px;text-shadow:0 0 24px rgba(196,181,253,0.7);min-height:24px}
 /* Each swap gets a tiny kick, so the reel reads as landing rather than sliding. */
-@keyframes pick-tick{0%{transform:scale(0.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @keyframes pick-land{0%{transform:scale(0.4) rotate(-30deg);opacity:0}55%{opacity:1}75%{transform:scale(1.22) rotate(6deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
 /* Gym battles. Hearts stay pink and gold — a miss is a hint, not a scolding. */
 .gym-card{text-align:center;background:linear-gradient(180deg,#fff,#f8f5ff)}
@@ -552,21 +531,17 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .timer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:16px;font-weight:800;color:#1A1A2E}
 .timer-toggle{min-height:44px;min-width:88px;border-radius:999px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;padding:8px 16px;cursor:pointer}
 .timer-toggle.on{background:#1A1A2E;color:#fff}
-.grade-row,.round-row{margin-top:14px}
-.grade-row+.grade-row,.round-row+.round-row{border-top:1px solid #E5E7EB;padding-top:14px}
-.grade-name,.round-name{font-size:16px;font-weight:800;color:#1A1A2E;margin-bottom:8px}
+.grade-row{margin-top:14px}
+.grade-row+.grade-row{border-top:1px solid #E5E7EB;padding-top:14px}
+.grade-name{font-size:16px;font-weight:800;color:#1A1A2E;margin-bottom:8px}
 /* Equal cells. auto-fill keeps an empty track, so a last button on its own
    row stays one cell wide instead of stretching across the card. */
 .grade-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:8px}
 .grade-choice{min-height:44px;min-width:0;padding:8px 10px;border-radius:12px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
 .grade-choice.sel{background:#1A1A2E;color:#fff}
 .grade-blurb{font-size:16px;font-weight:700;color:#1A1A2E;line-height:1.35;margin-top:10px}
-/* Progress through this round. Sits in the streak row's free space. Not a control. */
-.round-dots{display:inline-flex;align-items:center;gap:4px;margin-left:auto;height:10px;pointer-events:none;flex:0 0 auto}
 /* Back to it owns the top of the card on every screen size. The dots come back on the next question. */
 #game .qcard:has(.warmup-back) .q-head{display:none;height:0;min-height:0;margin:0;padding:0}
-.round-dot{width:10px;height:10px;border-radius:50%;background:#E5E7EB;box-shadow:inset 0 0 0 1.5px #D1D5DB;pointer-events:none;flex:0 0 auto}
-.round-dot[data-on="1"]{background:#34D399;box-shadow:none}
 /* Trainer battles. Sky, not the wild card's dark green or the Gym's lilac.
    The picture is a cap, not a new sprite sheet. */
 .trainer-card{background:linear-gradient(180deg,#E0F2FE,#fff);border:3px solid #7DD3FC;border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:center;box-shadow:0 2px 8px rgba(14,116,144,.08)}
@@ -694,120 +669,12 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 @keyframes trainer-in-right{0%{transform:translateX(28px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes trainer-in-left{0%{transform:translateX(-28px);opacity:0}100%{transform:none;opacity:1}}
 @keyframes trainer-faint{to{transform:rotate(12deg);filter:grayscale(1);opacity:.72}}
-.round-card{text-align:center;padding:12px 14px 14px}
-.round-hero{display:flex;justify-content:center;margin:0}
-.round-hero img{width:150px;height:150px;object-fit:contain}
-#round-celebrate{animation:round-pop .55s ease}
-@keyframes round-pop{0%{transform:scale(.9)}55%{transform:scale(1.04)}100%{transform:scale(1)}}
-.round-title{font-size:28px;font-weight:800;color:#1A1A2E;margin:2px 0 6px;line-height:1.2}
-.round-marks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px;margin:0 0 6px}
-.round-mark{font-size:22px;line-height:1;font-weight:800;color:#6B7280}
-.round-mark[data-right="1"]{color:#065F46}
-.round-line{font-size:22px;font-weight:800;color:#1F2937;line-height:1.25;margin:0 0 4px}
-.round-xp,.round-bonus{font-size:18px;font-weight:700;color:#1F2937;margin:2px 0}
-.round-bonus{color:#065F46}
-.round-again,.round-leave,.round-gym{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;border-radius:14px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;margin-top:8px}
+.round-again,.round-leave{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;border-radius:14px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;margin-top:8px}
 .round-again{background:#1A1A2E;color:#fff;border:none;min-height:76px}
 .round-leave{background:#fff;color:#1A1A2E;border:2px solid #1A1A2E}
-.round-gym{background:#7C3AED;color:#fff;border:none;min-height:76px;font-size:22px}
+
 .round-actions{display:flex;flex-direction:column;gap:0}
-.round-actions.has-gym .round-split{display:flex;gap:8px}
-.round-actions.has-gym .round-again,
-.round-actions.has-gym .round-leave{width:auto;flex:1 1 0;min-height:64px;margin-top:0}
-.round-actions.has-gym .round-split{margin-top:8px}
-/* The route is display only. Nothing on it takes a tap. */
-.route-map{pointer-events:none;display:flex;flex-direction:column;align-items:center;background:#ECFDF5;border:3px solid #86EFAC;border-radius:16px;padding:8px 10px 10px;margin:8px 0;box-sizing:border-box;width:100%}
-.route-label{font-size:20px;font-weight:800;color:#14532D;margin:0 0 4px;line-height:1.2}
-.route-caption{font-size:24px;font-weight:800;color:#1A1A2E;line-height:1.2;margin:16px 0 0;text-align:center;max-width:100%}
-.route-track{position:relative;flex:1 1 auto;width:100%;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);align-items:center;justify-items:center}
-#route-path{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0}
-#route-path path{fill:none;stroke:#166534;stroke-width:3;stroke-dasharray:2 8;stroke-linecap:round}
-.route-node{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
-.route-node[data-on="0"]{opacity:.38}
-.route-gym-node,.route-gym-node[data-on="0"]{opacity:1}
-.route-house{background:#FDE68A;border:3px solid #D97706}
-.route-home{font-size:28px;line-height:1}
-.route-grass{background:#4ADE80;border:3px solid #166534}
-.route-trainer{background:#C2410C;border:3px solid #7C2D12;color:#fff}
-.route-cap{font-size:22px;line-height:1}
-.route-star{position:absolute;top:-6px;right:-8px;font-size:20px;line-height:1}
-.route-gym-node{width:110px;height:110px;background:transparent;border:none;flex-direction:column;border-radius:0}
-.route-gym-label{font-size:18px;font-weight:800;color:#5B21B6;line-height:1}
-#route-map .gym-ring{width:110px;height:110px;margin:0}
-.route-badge{font-size:18px;font-weight:800;color:#5B21B6;line-height:1.1;text-align:center}
-.route-token{position:absolute;left:50%;bottom:0;width:72px;height:72px;transform:translateX(-50%);z-index:2}
-.route-token img{width:72px;height:72px;object-fit:contain;display:block}
-/* At the door the star has to stay visible, so the partner waits just outside the ring. */
-.route-gym-node .route-token{left:0;bottom:auto;top:50%;width:72px;height:72px;transform:translate(-100%,-50%)}
-.route-gym-node .route-token img{width:72px;height:72px}
-.route-node[data-step="0"]{grid-area:1/1}
-.route-node[data-step="1"]{grid-area:1/2}
-.route-node[data-step="2"]{grid-area:1/3}
-.route-node[data-step="3"]{grid-area:2/3}
-.route-node[data-step="4"]{grid-area:2/2}
-.route-node[data-step="5"]{grid-area:2/1}
-.route-node[data-step="6"]{grid-area:3/2}
-@keyframes route-arc{0%{transform:translateX(-50%) translateY(0)}40%{transform:translateX(-50%) translateY(-14px)}100%{transform:translateX(-50%) translateY(0)}}
-@keyframes route-arc-gym{0%{transform:translate(-100%,-50%) translateY(0)}40%{transform:translate(-100%,-50%) translateY(-14px)}100%{transform:translate(-100%,-50%) translateY(0)}}
-@keyframes route-halo{0%,100%{filter:none}50%{filter:drop-shadow(0 0 8px #7C3AED)}}
-.route-token.hop{animation:route-arc 600ms ease-out}
-.route-gym-node .route-token.hop{animation-name:route-arc-gym}
-.route-token.hop-chain{animation-duration:250ms}
-#route-map .gym-ring-val{transition:stroke-dasharray 500ms ease}
-#route-map .gym-ring.ready{animation:route-halo 600ms ease-in-out 3}
-@media (min-width:768px) and (orientation:portrait){
-  #round-done{padding:8px 10px 8px}
-  .route-map{width:576px;max-width:100%;height:520px;flex:0 0 520px;margin-left:auto;margin-right:auto}
-}
-@media (orientation:landscape) and (min-width:1000px) and (max-height:860px){
-  body:has(#game[style*="flex"]):has(#round-done) .wrap,
-  body:has(#round-done) .wrap{max-width:980px}
-  /* Only while Round done is the screen showing. Its markup stays in the
-     hidden #game when Parents opens, and the lock must not follow it there. */
-  #app-main:has(#game[style*="flex"] #round-done){display:flex;flex-direction:column;overflow:hidden;padding:6px 12px}
-  #game:has(#round-done){flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
-  #game:has(#round-done)>.hdr{flex:0 0 auto;margin-bottom:4px}
-  #round-done{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 460px;grid-template-areas:"summary map" "actions actions";align-items:center;column-gap:12px;padding:6px 8px;margin:0;overflow:hidden}
-  #round-done .round-summary{grid-area:summary}
-  #round-done .route-map{grid-area:map;width:460px;height:440px;flex:0 0 auto;margin:0}
-  #round-done .route-track{padding-bottom:8px}
-  #round-done .route-gym-node{margin-top:28px}
-  #round-done .route-caption{margin-top:18px}
-  #round-done .round-actions{grid-area:actions}
-}
-@media (max-width:700px){
-  .route-map{height:auto;padding:6px 10px 8px;margin:6px 0;max-width:100%}
-  .route-track{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;min-height:64px;padding:52px 2px 22px}
-  .route-node{width:36px;height:36px;grid-area:auto}
-  .route-gym-node{width:36px;height:36px;margin-top:0}
-  #route-map .gym-ring{width:36px;height:36px}
-  .route-cap{font-size:18px}
-  .route-star{font-size:18px;top:-10px;right:-6px}
-  .route-home{font-size:20px}
-  .route-token,.route-token img{width:48px;height:48px}
-  .route-gym-node .route-token{left:50%;top:0;bottom:auto;width:48px;height:48px;transform:translate(-50%,-100%)}
-  .route-gym-node .route-token img{width:48px;height:48px}
-  @keyframes route-arc-gym-phone{0%{transform:translate(-50%,-100%) translateY(0)}40%{transform:translate(-50%,-100%) translateY(-14px)}100%{transform:translate(-50%,-100%) translateY(0)}}
-  .route-gym-node .route-token.hop{animation-name:route-arc-gym-phone}
-  .route-gym-label{position:absolute;top:38px;left:50%;transform:translateX(-50%);font-size:18px;white-space:nowrap}
-  .route-badge{font-size:18px}
-  .route-caption{margin-top:4px}
-}
-@media (prefers-reduced-motion:reduce){
-  .route-token.hop,.route-gym-node .route-token.hop,#route-map .gym-ring.ready{animation:none}
-  #route-map .gym-ring-val{transition:none}
-}
-.who-farewell{font-size:20px;font-weight:800;color:#065F46;text-align:center;margin:0 0 8px}
-@media (max-width:560px){
-  .round-hero img{width:120px;height:120px}
-  .round-title{font-size:24px}
-  .round-line{font-size:20px}
-  .round-xp,.round-bonus{font-size:16px}
-  .round-mark{font-size:20px}
-}
-@media (prefers-reduced-motion:reduce){
-  #round-celebrate{animation:none}
-}
+
 .parent-q{font-size:22px;font-weight:800;color:#1A1A2E;text-align:center;margin:8px 0}
 .parent-ans{width:100%;border:2px solid #E5E7EB;border-radius:14px;padding:12px;font-size:22px;font-weight:800;text-align:center;font-family:inherit;color:#1A1A2E}
 .parent-ans:focus{outline:none;border-color:#1A1A2E}
@@ -936,7 +803,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
    the picture comes back small, and Next stays on screen. */
 @media (max-height:520px){
   /* A short phone has no free row. The dots come back when the screen is tall enough. */
-  #game .round-dots{display:none}
+  
   #app-main{padding:2px 8px 1px}
   .hdr{margin-bottom:0}
   .card{padding:4px 8px;margin-bottom:2px}
@@ -1088,7 +955,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game:has(.gym-end) #gym-back,
   #game:has(.award-card) .round-actions{flex:0 0 auto}
   #game:has(.award-card) #award-go,
-  #game:has(.award-card) #round-done-exit{flex:0 0 auto;min-height:40px;padding:8px 12px;margin-top:0}
+  #game:has(.award-card) #award-done{flex:0 0 auto;min-height:40px;padding:8px 12px;margin-top:0}
   .award-kicker{font-size:11px}
   .award-title{font-size:16px;margin:2px 0}
   .award-sub,.award-prize{font-size:13px;margin:2px 0}
@@ -3057,18 +2924,14 @@ function mkState(saved){
     moves:[],
     redo:{},
     backPending:false,
-    // How many questions this child plays before the round ends. The round
-    // itself is separate, so a change waits until the next one.
-    roundPref:10,
-    round:freshRound(10),
-    bonusWild:false,
-    // Optional. How many rounds this child has finished, which trainers
-    // they have beaten, and a battle still on screen. Old saves have none.
-    roundsDone:0,
-    trainerStars:[],
+    // Trainer battles. sinceBattle counts answers toward the next one,
+    // battleOwed means one starts at the next question, trainerNext is the
+    // rotation, and trainerWins is for the Parents page. Old saves have none.
+    sinceBattle:0,
+    battleOwed:false,
     trainerNext:0,
+    trainerWins:0,
     trainer:null,
-    route:null,
   };
   if(saved){
     s.starter=saved.starter;
@@ -3096,28 +2959,19 @@ function mkState(saved){
     s.moves=Array.isArray(saved.moves)?saved.moves:[];
     s.redo=saved.redo||{};
     s.backPending=!!saved.backPending;
-    s.roundPref=saved.roundPref||10;
-    s.round=saved.round||freshRound(s.roundPref);
-    s.roundsDone=Math.max(0,saved.roundsDone|0);
-    s.trainerStars=Array.isArray(saved.trainerStars)?saved.trainerStars:[];
+    s.sinceBattle=Math.max(0,saved.sinceBattle|0);
+    s.battleOwed=!!saved.battleOwed;
     s.trainerNext=Math.max(0,saved.trainerNext|0);
+    s.trainerWins=Math.max(0,saved.trainerWins|0);
     s.trainer=saved.trainer||null;
-    s.route=saved.route||null;
     if(saved.reviewCount){
       SUBS.forEach(sub=>{s.reviewCount[sub]=Math.max(0,saved.reviewCount[sub]|0);});
     }
-    // An award or a Gym in progress is resumed. A wild fight still in
-    // progress is not. A catch or evolution is written down the moment it
-    // happens, so leaving during the animation keeps the Pokémon.
-    // A finished round comes back on its done screen. A half-played one
-    // resumes at the same count.
-    const pendingBonus=s.round&&s.round.bonusPending&&!(s.round.bonus&&s.round.bonus.name);
-    const roundScreen=s.round&&s.round.closed&&!pendingBonus&&!saved.award&&!saved.gym;
-    // A Gym or an award stays put. A battle in progress comes back before
-    // the round-done screen, which is also how a closed round looks.
-    s.phase=saved.award?'award':saved.gym?'gym':saved.trainer?'trainer':roundScreen?'round':saved.team.length>0?'play':'starter';
+    // An award, a Gym, or a trainer battle in progress is resumed. A wild
+    // fight still in progress is not. A catch or evolution is written down
+    // the moment it happens, so leaving during the animation keeps the Pokémon.
+    s.phase=saved.award?'award':saved.gym?'gym':saved.trainer?'trainer':saved.team.length>0?'play':'starter';
   }
-  if(!s.route)s.route=defaultRoute(s.stats,s.log,s.redo);
   parkHiddenSubject(s);
   return s;
 }
@@ -3195,9 +3049,8 @@ function gamePayload(){
     // Optional. Old saves have none; an empty log is the same as missing.
     log:pruneLog(st.log),
     logSince:/^\d{4}-\d{2}-\d{2}$/.test(st.logSince)?st.logSince:LOG_EPOCH,
-    // Auto when missing. A number 1–4 keeps math at that tier.
-    // Round length is 5, 10, or 15. Missing means 10. SAVE_V stays 1.
-    settings:{grade:st.grade>=1&&st.grade<=4?st.grade:'auto',round:roundLengthValue(st.roundPref)},
+    // Auto when missing. A number 1–4 keeps math at that tier. SAVE_V stays 1.
+    settings:{grade:st.grade>=1&&st.grade<=4?st.grade:'auto'},
     reviewCount:{
       math:Math.max(0,(st.reviewCount&&st.reviewCount.math)|0),
       reading:Math.max(0,(st.reviewCount&&st.reviewCount.reading)|0),
@@ -3215,36 +3068,12 @@ function gamePayload(){
   if(st.moves&&st.moves.length)payload.moves=st.moves.slice(-8);
   if(st.redo&&Object.keys(st.redo).length)payload.redo=st.redo;
   if(st.backPending)payload.backPending=true;
-  // Optional. An old save has no round and starts again at 0.
-  const rr=st.round;
-  if(rr&&((rr.n|0)>0||rr.closed||rr.endAfter)){
-    payload.round={
-      n:Math.max(0,rr.n|0),
-      right:Math.max(0,rr.right|0),
-      len:roundLengthValue(rr.len),
-      marks:Array.isArray(rr.marks)?rr.marks.slice(0,40).map(x=>x?1:0):[],
-      xp:Math.max(0,rr.xp|0),
-      endAfter:!!rr.endAfter,
-      closed:!!rr.closed,
-    };
-    if(rr.bonusPending)payload.round.bonusPending=true;
-    if(rr.bonus&&rr.bonus.name)payload.round.bonus={name:String(rr.bonus.name).slice(0,40),caught:!!rr.bonus.caught};
-    // The bonus slot was a trainer battle, so a reload must not start a catch.
-    if(rr.settled)payload.round.settled=true;
-    // A finish landed on a trainer or a closed door, and the battle has not
-    // started yet because an evolution or a wild fight is still on screen.
-    if(rr.battleOwed)payload.round.battleOwed=true;
-  }
-  // Optional. Missing on old saves. Omitted again while they're empty,
-  // so a Pokédex from before trainer battles still round-trips.
-  if((st.roundsDone|0)>0)payload.roundsDone=st.roundsDone|0;
-  if(st.trainerStars&&st.trainerStars.length)payload.trainerStars=st.trainerStars.slice();
+  // Optional. Missing on old saves, and omitted while empty, so a Pokédex
+  // from before trainer battles still round-trips.
+  if((st.sinceBattle|0)>0)payload.sinceBattle=st.sinceBattle|0;
+  if(st.battleOwed)payload.battleOwed=true;
   if((st.trainerNext|0)>0)payload.trainerNext=st.trainerNext|0;
-  if(st.route&&(st.route.tier|0)>=1){
-    payload.route={tier:st.route.tier|0,step:Math.max(0,Math.min(6,st.route.step|0))};
-    if(st.route.announce==='new'||st.route.announce==='shortcut')payload.route.announce=st.route.announce;
-    if(st.route.debut)payload.route.debut=true;
-  }
+  if((st.trainerWins|0)>0)payload.trainerWins=st.trainerWins|0;
   const battle=trainerPayload();
   if(battle)payload.trainer=battle;
   return payload;
@@ -3310,55 +3139,9 @@ function parseRedo(raw){
   });
   return out;
 }
-// 5, 10, or 15. Anything else is the default of 10.
-function roundLengthValue(raw){
-  const n=typeof raw==='string'?parseInt(raw,10):raw|0;
-  return n===5||n===15||n===10?n:10;
-}
-function roundGoal(len){
-  if((len|0)<=5)return 4;
-  if((len|0)>=15)return 11;
-  return 7;
-}
-function freshRound(len){
-  return {n:0,right:0,len:roundLengthValue(len),marks:[],xp:0,bonus:null,endAfter:false,closed:false,holdEvo:false,holdWild:false,bonusPending:false};
-}
-function parseRound(raw,pref){
-  const len0=roundLengthValue(pref);
-  if(!raw||typeof raw!=='object')return null;
-  const len=raw.len===5||raw.len===10||raw.len===15?raw.len:len0;
-  let n=Math.max(0,raw.n|0);
-  let right=Math.max(0,raw.right|0);
-  if(n>40){n=0;right=0;}
-  if(right>n)right=n;
-  let marks=Array.isArray(raw.marks)?raw.marks.slice(0,n).map(x=>x?1:0):null;
-  if(!marks||marks.length!==n){
-    marks=[];
-    for(let i=0;i<n;i++)marks.push(i<right?1:0);
-  }
-  const bonus=raw.bonus&&typeof raw.bonus.name==='string'
-    ?{name:raw.bonus.name.slice(0,40),caught:!!raw.bonus.caught}
-    :null;
-  return {
-    n,right,len,marks,
-    xp:Math.max(0,raw.xp|0),
-    endAfter:!!raw.endAfter&&n<len,
-    closed:n>=len?true:!!raw.closed,
-    holdEvo:false,
-    holdWild:false,
-    // A held catch is not saved. Once the count is full and the line was met,
-    // the bonus is still owed, so a reload starts it instead of skipping it.
-    // settled means the finale already happened (a trainer battle took the
-    // catch). Old saves omit it, and a qualified round still owes the catch.
-    settled:raw.settled===true,
-    bonusPending:raw.settled===true?false:!bonus&&(!!raw.bonusPending||((n>=len||!!raw.closed)&&right>=roundGoal(!!raw.endAfter&&n<len?len0:len))),
-    bonus,
-    battleOwed:raw.battleOwed===true,
-  };
-}
-// Fixed roster, in the order they battle. Ace Trainer Kim waits at the Gym
-// door for the map; she is not in this rotation. Declared up here so a
-// save can name a trainer while it is loading.
+// Fixed roster, in the order they battle. Ace Trainer Kim is no longer in
+// play; she stays listed so a save from the map days still loads her battle.
+// Declared up here so a save can name a trainer while it is loading.
 const TRAINERS=[
   {id:'joey',name:'Youngster Joey',kid:'Joey',mon:'Rattata',dex:19},
   {id:'mia',name:'Lass Mia',kid:'Mia',mon:'Pidgey',dex:16},
@@ -3370,147 +3153,19 @@ const TRAINERS=[
 const TRAINER_Q=3;
 const TRAINER_HITS=2;
 const TRAINER_PRIZE=30;
+const TRAINER_EVERY=20;
 function routeTrainers(){return TRAINERS.filter(t=>!t.door);}
-// The one switch the map PR replaces. Today a trainer battle is the 2nd,
-// 5th, 8th… finished round for this child. `finished` is that count.
-// The map decides. A count of finished rounds no longer starts a battle.
-function trainerBattleDue(){
-  return !!routeBattleKind();
-}
-function routePair(tier){
-  const route=routeTrainers();
-  const n=Math.max(1,tier|0);
-  const i=((n-1)*2)%route.length;
-  return [route[i],route[(i+1)%route.length]];
-}
-function mathGate(){
-  const tier=(st.stats&&st.stats.math&&st.stats.math.level)|0||1;
-  const redo=st.redo&&st.redo.math;
-  const snap=masterySnapshot(st.log||{},'math',tier,redo&&(redo.tier|0)===tier?redo:null);
-  return snap.gate||snap;
-}
-function ringIsFull(gate){
-  const g=gate||mathGate();
-  return !!(g&&(g.open||ringFill(g)>=0.999));
-}
-function routeBadgeEnd(){
-  const tier=(st.stats&&st.stats.math&&st.stats.math.level)|0||1;
-  if(tier>=maxLevel('math'))return true;
-  const lock=mathLock();
-  return !!(lock&&tier>=lock&&hasBadge('math',tier));
-}
-function routeBadgeName(){
-  const tier=(st.stats.math.level)|0||1;
-  if(hasBadge('math',tier))return badgeName('math',tier);
-  const list=(st.badges&&st.badges.math)||[];
-  if(list.length)return badgeName('math',Math.max.apply(null,list));
-  return badgeName('math',tier);
-}
-function routeCanOpenGym(){
-  if(routeBadgeEnd())return false;
-  const tier=(st.stats.math.level)|0||1;
-  if(hasBadge('math',tier))return false;
-  if(!ringIsFull())return false;
-  const o=st.gymOffer&&st.gymOffer.math;
-  if(o&&(o.cool|0)>0)return false;
-  if(o&&(o.tier|0)!==tier)return false;
-  return true;
-}
-function ensureRoute(){
-  if(st.route&&(st.route.tier|0)>=1&&typeof st.route.step==='number')return st.route;
-  const tier=(st.stats&&st.stats.math&&st.stats.math.level)|0||1;
-  st.route={tier,step:ringIsFull()?6:0};
-  return st.route;
-}
-function routeBattleKind(){
-  ensureRoute();
-  if(st.route.debut)return null;
-  const step=st.route.step|0;
-  if(step===2||step===5)return 'route';
-  if(step===6&&!routeCanOpenGym())return 'door';
-  return null;
-}
-function advanceRouteForFinish(){
-  ensureRoute();
-  const level=(st.stats&&st.stats.math&&st.stats.math.level)|0;
-  const from=st.route.step|0;
-  const landing=from<6?from+1:6;
-  // He already climbed past this route. Reaching its door must not offer
-  // the higher Gym, and must not keep walking the old path.
-  if(level>(st.route.tier|0)&&landing>=6){
-    st.route={tier:level,step:0,debut:true};
-  }
-  if(st.route.debut){
-    st.route.debut=false;
-    st.route.announce='new';
-    st.route.hopFrom=st.route.step|0;
-    if((st.route.step|0)<6)st.route.step=(st.route.step|0)+1;
-    return;
-  }
-  st.route.hopFrom=from;
-  st.route.step=landing;
-  if(st.route.announce==='new'||st.route.announce==='shortcut')st.route.announce=null;
-}
-function settleRouteMap(){
-  ensureRoute();
-  if(st.route.announce==='new')return;
-  if((st.route.step|0)>=6)return;
-  if(!routeCanOpenGym())return;
-  st.route.hopFrom=st.route.step|0;
-  st.route.step=6;
-  st.route.announce='shortcut';
-}
-function noteRouteClimb(){
-  ensureRoute();
-  if(routeBadgeEnd())return;
-  const to=(st.stats.math.level)|0||1;
-  // Climbing back onto the route he is already walking leaves the token.
-  // A higher tier waits until a finish lands on this route's door.
-  if(to<=(st.route.tier|0))return;
-  if((st.route.step|0)<6)return;
-  st.route={tier:to,step:0,debut:true};
-}
-function defaultRoute(stats,log,redo){
-  const tier=Math.max(1,(stats&&stats.math&&stats.math.level)|0||1);
-  const redoM=redo&&redo.math;
-  const snap=masterySnapshot(log||{},'math',tier,redoM&&(redoM.tier|0)===tier?redoM:null);
-  const gate=snap.gate||snap;
-  const full=!!(gate.open||ringFill(gate)>=0.999);
-  return {tier,step:full?6:0};
-}
-function parseRoute(raw,stats,log,redo){
-  const tierNow=Math.max(1,(stats&&stats.math&&stats.math.level)|0||1);
-  if(raw&&typeof raw==='object'&&raw.step!=null&&raw.step!==''){
-    const tier=Math.max(1,Math.min(maxLevel('math'),(raw.tier|0)||tierNow));
-    const step=Math.max(0,Math.min(6,raw.step|0));
-    const out={tier,step};
-    if(raw.announce==='new'||raw.announce==='shortcut')out.announce=raw.announce;
-    if(raw.debut)out.debut=true;
-    return out;
-  }
-  return defaultRoute(stats,log,redo);
-}
-function routeCaptionText(){
-  ensureRoute();
-  const step=st.route.step|0;
-  // A silent climb lands him on the new house before the next finish.
-  // That house is the introduction, so the caption says so while debut lasts.
-  if(st.route.announce==='new'||(st.route.debut&&step===0))return 'New route! Route '+(st.route.tier|0);
-  if(step>=6&&routeBadgeEnd())return 'You have the '+routeBadgeName()+'!';
-  if(st.route.announce==='shortcut')return 'Shortcut! The Gym is open!';
-  if(step>=6&&routeCanOpenGym())return 'The Gym is open!';
-  if(step>=6&&!ringIsFull())return 'The Gym opens when the star is full.';
-  if(step>=6)return 'Next stop: the Gym!';
-  const next=step+1;
-  if(next===2||next===5){
-    const pair=routePair(st.route.tier);
-    const t=next===2?pair[0]:pair[1];
-    return 'Next stop: '+t.name+'!';
-  }
-  if(next===6)return 'Next stop: the Gym!';
-  return 'Next stop: grass!';
-}
 function trainerById(id){return TRAINERS.find(t=>t.id===id)||null;}
+// The Parents line for trainer battles. An old save's trainer stars count.
+function trainerReportLine(kid){
+  let wins;
+  if(kid&&kid.id===profiles.activeId&&st)wins=st.trainerWins|0;
+  else{
+    const data=(kid&&kid.data)||{};
+    wins=Math.max(0,data.trainerWins|0)||parseStars(data.trainerStars).length;
+  }
+  return `Trainer battles won: ${wins}.`;
+}
 function parseStars(raw){
   if(!Array.isArray(raw))return [];
   const ids=routeTrainers().map(t=>t.id);
@@ -3753,13 +3408,13 @@ function parseGameSave(data){
       moves:parseMoves(data.moves),
       redo:parseRedo(data.redo),
       backPending:data.backPending===true,
-      roundPref:roundLengthValue(data.settings&&data.settings.round),
-      round:parseRound(data.round,data.settings&&data.settings.round),
-      roundsDone:Math.max(0,data.roundsDone|0),
-      trainerStars:parseStars(data.trainerStars),
+      // Rounds and the route map are gone. A battle a finished round still
+      // owed starts at the next question, and old trainer stars count as wins.
+      sinceBattle:Math.max(0,Math.min(TRAINER_EVERY-1,data.sinceBattle|0)),
+      battleOwed:data.battleOwed===true||!!(data.round&&data.round.battleOwed===true),
       trainerNext:Math.max(0,data.trainerNext|0),
+      trainerWins:Math.max(0,data.trainerWins|0)||parseStars(data.trainerStars).length,
       trainer:parseTrainer(data.trainer),
-      route:parseRoute(data.route,stats,placedLog,parseRedo(data.redo)),
     };
   }catch(e){
     // corrupt or half-written save: start fresh rather than fail to a blank screen
@@ -4014,7 +3669,6 @@ function sanitizeKid(k){
   // A grade picked before the first starter has no game payload yet.
   if(!data&&k.settings&&typeof k.settings==='object'){
     kid.settings={grade:gradeValue(k.settings.grade)||'auto'};
-    if(k.settings.round!=null)kid.settings.round=roundLengthValue(k.settings.round);
   }
   return kid;
 }
@@ -4042,7 +3696,7 @@ function captureActive(){
     delete kid.settings;
   } else {
     kid.data=null;
-    kid.settings={grade:st.grade>=1&&st.grade<=4?st.grade:'auto',round:roundLengthValue(st.roundPref)};
+    kid.settings={grade:st.grade>=1&&st.grade<=4?st.grade:'auto'};
   }
 }
 function writeRoster(){
@@ -4056,7 +3710,6 @@ function writeRoster(){
         if(k.askName)row.askName=true;
         if(!row.data&&k.settings){
           row.settings={grade:gradeValue(k.settings.grade)||'auto'};
-          if(k.settings.round!=null)row.settings.round=roundLengthValue(k.settings.round);
         }
         return row;
       }),
@@ -4335,32 +3988,6 @@ function bootInto(){
     render();
     return;
   }
-  if(st.round&&st.round.battleOwed&&st.phase!=='gym'&&st.phase!=='award'){
-    beginTrainerBattle();
-    render();
-    return;
-  }
-  if(st.round&&st.round.bonusPending&&!(st.round.bonus&&st.round.bonus.name)){
-    if(trainerBattleDue()&&st.phase!=='gym'&&st.phase!=='award'){
-      st.bonusWild=false;
-      st.round.bonusPending=false;
-      st.round.settled=true;
-      beginTrainerBattle();
-      render();
-      return;
-    }
-    st.bonusWild=true;
-    st.round.closed=true;
-    triggerWildEncounter(rollShiny());
-    if(st.phase==='wild'&&st.wild)return;
-    st.bonusWild=false;
-    st.round.bonusPending=false;
-    st.wild=null;
-    st.wildEscape=false;
-    enterRoundScreen();
-    render();
-    return;
-  }
   if(st.phase==='gym'&&st.gym){
     if(st.gym.solved){
       st.gym.solved=false;
@@ -4376,7 +4003,6 @@ function bootInto(){
 function selectProfile(id){
   const kid=profiles.kids.find(k=>k.id===id);
   if(!kid)return;
-  roundFarewell='';
   if(profiles.activeId===id){
     whoMode='list';
     pendingDelete=null;
@@ -4393,10 +4019,6 @@ function selectProfile(id){
   st=mkState(parsed);
   if(!parsed&&kid.settings){
     st.grade=gradeValue(kid.settings.grade);
-    if(kid.settings.round!=null){
-      st.roundPref=roundLengthValue(kid.settings.round);
-      if(st.round)st.round.len=st.roundPref;
-    }
   }
   reshuffleDecks();
   subjectBag=[];
@@ -4476,7 +4098,6 @@ function resetCurrentProfile(){
   render();
 }
 function openProfiles(){
-  roundFarewell='';
   pauseGymTimer();
   hideMoments();
   if(activeKid())captureActive();
@@ -4579,10 +4200,6 @@ function restoreParkedTrainer(){
       st=mkState();
       if(kid&&kid.settings){
         st.grade=gradeValue(kid.settings.grade);
-        if(kid.settings.round!=null){
-          st.roundPref=roundLengthValue(kid.settings.round);
-          if(st.round)st.round.len=st.roundPref;
-        }
       }
     }
   }
@@ -4734,8 +4351,7 @@ function renderWho(){
   }
   const back=activeKid()?bigBackHTML('who-back','Back to the game'):'';
   const lead=profiles.kids.length?'Tap your Pokémon. Each trainer keeps their own.':'Add a trainer to start.';
-  const bye=roundFarewell?`<p id="who-farewell" class="who-farewell">Great playing, ${escapeHtml(roundFarewell)}!</p>`:'';
-  h+=`${back}<div class="card" style="text-align:center"><div class="parent-title">Who's playing?</div>${bye}<p class="who-lead">${lead}</p><div class="who-grid">`;
+  h+=`${back}<div class="card" style="text-align:center"><div class="parent-title">Who's playing?</div><p class="who-lead">${lead}</p><div class="who-grid">`;
   profiles.kids.forEach(kid=>{
     const now=kid.id===profiles.activeId?' now':'';
     const face=faceForKid(kid);
@@ -4753,7 +4369,6 @@ function renderWho(){
   const bb=document.getElementById('who-back');
   if(bb)bb.addEventListener('click',()=>{
     if(!activeKid())return;
-    roundFarewell='';
     view='game';
     if((st.phase==='play'&&!st.q)||(st.phase==='gym'&&!st.q))bootInto();
     else{render();if(st.phase==='gym')armGymTimer();}
@@ -5044,25 +4659,6 @@ function applyPlacement(sub){
   const next=placementTarget(st.stats,st.log,sub);
   if(next<st.stats[sub].level)st.stats[sub].level=next;
 }
-function ringFill(snap){
-  const attempts=Math.min(1,(snap.total||0)/30);
-  const days=Math.min(1,(snap.qualified||0)/2);
-  let acc=0;
-  if(snap.att>0){
-    if(snap.right*100>=snap.att*85)acc=1;
-    else if(snap.ratio>0.6)acc=(snap.ratio-0.6)/0.25;
-  }
-  return Math.max(0,Math.min(1,Math.min(attempts,days,acc)));
-}
-function ringMarkup(snap, extra){
-  const gate=snap&&(snap.gate||snap)||{};
-  const fill=ringFill(gate);
-  const state=fill<=0?'empty':fill>=0.999?'full':'partial';
-  const circ=75.3982;
-  const dash=(fill*circ).toFixed(2);
-  const mark='<path class="gym-ring-mark" d="M16 9.2l1.35 2.9 3.15.35-2.35 2.15.7 3.05L16 16.15l-2.85 1.5.7-3.05-2.35-2.15 3.15-.35z"/>';
-  return `<span class="gym-ring${extra||''}" role="img" aria-label="Gym badge: getting closer." data-state="${state}" data-fill="${fill.toFixed(3)}"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="gym-ring-track" cx="16" cy="16" r="12"/><circle class="gym-ring-solid" cx="16" cy="16" r="12"/><circle class="gym-ring-val" cx="16" cy="16" r="12" stroke-dasharray="${dash} ${circ.toFixed(2)}" transform="rotate(-90 16 16)"/>${mark}</svg></span>`;
-}
 // Which grade he is playing at, shown in the header while he plays. It is the
 // tier of the subject in front of him: the Gym's own tier during a Gym, the
 // question's subject otherwise. A warm-up borrows easier questions but does not
@@ -5074,7 +4670,7 @@ function gradePillSubject(){
   return enabledSubjects()[0]||'math';
 }
 function gradePillHTML(){
-  const shown=['play','wild','trainer','gym','round'];
+  const shown=['play','wild','trainer','gym'];
   if(shown.indexOf(st.phase)<0||!activeTM())return '';
   const sub=gradePillSubject();
   const tier=st.phase==='gym'&&st.gym?(st.gym.tier|0):((st.stats[sub]&&st.stats[sub].level)|0);
@@ -5125,24 +4721,6 @@ function gymLineText(sub,tier,log,extra){
   if(sum.open)return `${gymGradeLabel(tier)} Gym: ready! ${phrase}.`;
   if(fresh)return `${gymGradeLabel(tier)} Gym: just started. Opens at 85% right (needs 30+ tries on 2+ days).`;
   return `${gymGradeLabel(tier)} Gym: ${phrase}. Opens at 85% (needs 30+ tries on 2+ days).`;
-}
-function routeReportLine(kid){
-  const live=!!(kid&&kid.id===profiles.activeId&&st&&st.route);
-  let route, stars;
-  if(live){
-    route=st.route;
-    stars=st.trainerStars||[];
-  }else{
-    const data=(kid&&kid.data)||{};
-    stars=parseStars(data.trainerStars);
-    route=data.route&&typeof data.route==='object'?data.route:null;
-    if(!route){
-      const stats=data.stats||{};
-      route=defaultRoute(stats,data.log,parseRedo(data.redo));
-    }
-  }
-  const n=stars.length;
-  return `Route ${route.tier|0||1}: step ${route.step|0} of 6. Trainers beaten: ${n} so far.`;
 }
 function gymLineHTML(kid){
   if(!MASTERY_GYM)return '';
@@ -5272,7 +4850,7 @@ function progressCardHTML(kid){
   h+=movesHTML(kid);
   if(!started)return h+`</div>`;
   h+=gymLineHTML(kid);
-  h+=`<p class="prog-route">${escapeHtml(routeReportLine(kid))}</p>`;
+  h+=`<p class="prog-route">${escapeHtml(trainerReportLine(kid))}</p>`;
   const all=progressRows(kid);
   const open=!!progressOpen[kid.id];
   const shown=open?all:all.slice(0,8);
@@ -5544,62 +5122,7 @@ function setKidGrade(kidId, raw){
     }
     delete kid.settings;
   } else {
-    const kept=kid.settings&&kid.settings.round;
     kid.settings={grade:stored};
-    if(kept!=null)kid.settings.round=roundLengthValue(kept);
-  }
-  if(activeKid()&&st.team.length)save();
-  else writeRoster();
-}
-function kidRoundPref(kid){
-  if(!kid)return 10;
-  if(kid.id===profiles.activeId)return roundLengthValue(st.roundPref);
-  const settings=kid.data&&kid.data.settings?kid.data.settings:kid.settings;
-  return roundLengthValue(settings&&settings.round);
-}
-function roundSettingHTML(){
-  let h=`<div class="card" id="round-setting"><div class="parent-title" style="font-size:20px">Round length</div><p class="parent-lead">How many questions, then a break.</p>`;
-  if(!profiles.kids.length)return h+`<p class="parent-lead">No trainers yet. A child can make one from the game.</p></div>`;
-  const many=profiles.kids.length>1;
-  profiles.kids.forEach(kid=>{
-    const cur=kidRoundPref(kid);
-    const who=many?`<div class="round-name">${escapeHtml(kid.name)}'s round</div>`:'';
-    h+=`<div class="round-row" data-round-kid="${escapeHtml(kid.id)}">${who}<div class="grade-choices" role="radiogroup" aria-label="Round length for ${escapeHtml(kid.name)}">`;
-    [5,10,15].forEach(n=>{
-      const on=n===cur;
-      h+=`<button type="button" class="grade-choice${on?' sel':''}" data-round="${n}" data-for="${escapeHtml(kid.id)}" aria-pressed="${on?'true':'false'}">${n}</button>`;
-    });
-    h+=`</div></div>`;
-  });
-  return h+`</div>`;
-}
-function tuneRoundLength(round, next){
-  if(!round)return;
-  if((round.n|0)===0&&!round.closed){
-    round.len=next;
-    round.endAfter=false;
-  } else if((round.n|0)>=next&&next<(round.len|0)){
-    round.endAfter=true;
-  } else {
-    round.endAfter=false;
-  }
-}
-function setKidRound(kidId, raw){
-  const kid=profiles.kids.find(k=>k.id===kidId);
-  if(!kid)return;
-  const next=roundLengthValue(raw);
-  if(kid.id===profiles.activeId){
-    st.roundPref=next;
-    tuneRoundLength(activeRound(),next);
-    save();
-    return;
-  }
-  if(kid.data){
-    kid.data.settings=Object.assign({},kid.data.settings,{round:next});
-    if(kid.data.round&&typeof kid.data.round==='object')tuneRoundLength(kid.data.round,next);
-    delete kid.settings;
-  } else {
-    kid.settings=Object.assign({},kid.settings,{grade:(kid.settings&&kid.settings.grade)||'auto',round:next});
   }
   if(activeKid()&&st.team.length)save();
   else writeRoster();
@@ -5651,7 +5174,6 @@ function renderParent(){
   profiles.kids.forEach(kid=>{h+=progressCardHTML(kid);});
   h+=`<div class="card" id="timer-setting"><div class="parent-title" style="font-size:20px">Thinking time</div><p class="parent-lead">On harder Gym battles, a bar counts down while they think. It stays off unless you turn it on.</p><div class="timer-row"><span>Thinking time</span><button type="button" id="gym-timer-toggle" class="timer-toggle${timerOn?' on':''}" aria-pressed="${timerOn?'true':'false'}">${timerOn?'On':'Off'}</button></div></div>`;
   h+=gradeSettingHTML();
-  h+=roundSettingHTML();
   if(!profiles.kids.length){
     h+=`<div class="card"><p class="parent-lead">No trainers yet. A child can make one from the game.</p></div>`;
   } else {
@@ -5666,10 +5188,6 @@ function renderParent(){
   if(timerBtn)timerBtn.addEventListener('click',()=>{setGymTimerEnabled(!gymTimerEnabled());renderParent();});
   parentEl.querySelectorAll('#grade-setting .grade-choice').forEach(b=>b.addEventListener('click',()=>{
     setKidGrade(b.dataset.for,b.dataset.grade);
-    renderParent();
-  }));
-  parentEl.querySelectorAll('#round-setting .grade-choice').forEach(b=>b.addEventListener('click',()=>{
-    setKidRound(b.dataset.for,b.dataset.round);
     renderParent();
   }));
   parentEl.querySelectorAll('[data-progress-more]').forEach(b=>b.addEventListener('click',()=>{
@@ -5715,10 +5233,6 @@ let st=mkState(loadSaved());
   const kid=activeKid();
   if(kid&&!kid.data&&kid.settings){
     st.grade=gradeValue(kid.settings.grade);
-    if(kid.settings.round!=null){
-      st.roundPref=roundLengthValue(kid.settings.round);
-      if(st.round)st.round.len=st.roundPref;
-    }
   }
 })();
 let view=openingWho?'who':'game';
@@ -5820,7 +5334,6 @@ function maybeMasteryAdvance(sub){
     if(st.redo&&st.redo[sub]&&st.redo[sub].tier!==s.level)delete st.redo[sub];
     const off=st.gymOffer[sub];
     if(off&&off.tier!==s.level)st.gymOffer[sub]=null;
-    if(sub==='math')noteRouteClimb();
     return;
   }
   s.cs=0;
@@ -6056,25 +5569,9 @@ function finishGymWin(){
   };
   st.gym=null;
   st.phase='award';
-  st.armAt=Date.now()+ROUND_TAP_PAUSE;
-  // The award is the end of this round. The next one starts at 0.
+  st.armAt=Date.now()+END_TAP_PAUSE;
   // A Gym is never interrupted, and the award does not start a battle.
-  st.bonusWild=false;
   st.trainer=null;
-  tallyFinishedRound();
-  st.round=freshRound(st.roundPref||10);
-  if(sub==='math'){
-    const now=st.stats.math.level|0;
-    if(now>tier){
-      st.route={tier:now,step:0,debut:true};
-    }else{
-      ensureRoute();
-      st.route.tier=now||st.route.tier;
-      st.route.step=6;
-      st.route.debut=false;
-      st.route.announce=null;
-    }
-  }
 }
 function finishGymLose(){
   const g=st.gym;
@@ -6202,6 +5699,26 @@ function forfeitGym(){
   finishGymLose();
   save();
   render();
+}
+// Done on the prize goes to who's playing. A waiting evolution is applied
+// first so it is not lost.
+function awardDone(){
+  if(st.phase!=='award')return;
+  if(Date.now()<(st.armAt||0))return;
+  if(st.pendingEvo){
+    const tm=activeTM();
+    const evo=st.pendingEvo;
+    if(tm&&tm.pi===evo.fromPi&&PKM[evo.toPi]){
+      tm.pi=evo.toPi;
+      markDex(evo.toPi,!!tm.shiny);
+    }
+    st.pendingEvo=null;
+  }
+  st.award=null;
+  st.phase='play';
+  st.q=null;
+  save();
+  openProfiles();
 }
 function dismissAward(){
   if(st.phase!=='award')return;
@@ -6601,120 +6118,39 @@ function prizeHTML(){
   return `<div class="prize-line">${parts.join(' · ')}</div>`;
 }
 
-let roundFarewell='';
-function activeRound(){
-  if(!st.round)st.round=freshRound(st.roundPref||10);
-  return st.round;
-}
-function roundDotsHTML(){
-  if(st.bonusWild)return '';
-  if(st.phase!=='play'&&st.phase!=='wild')return '';
-  const r=activeRound();
-  const len=roundLengthValue(r.len);
-  const n=Math.max(0,Math.min(len,r.n|0));
-  let s='<span class="round-dots" aria-hidden="true">';
-  for(let i=0;i<len;i++)s+=`<span class="round-dot" data-on="${i<n?'1':'0'}"></span>`;
-  return s+'</span>';
-}
-const ROUND_TAP_PAUSE=800;
-function enterRoundScreen(){
-  if(st.phase!=='round')st.armAt=Date.now()+ROUND_TAP_PAUSE;
-  settleRouteMap();
-  st.phase='round';
-  const r=st.round;
-  if(r){r.closed=true;r.bonusPending=false;r.holdWild=false;}
-}
-function openRoundFinale(){
-  if(st.phase==='wild'&&st.wild&&!st.wildEscape)return;
-  // The flee already ended this fight. Clear it before the goal check, or a
-  // round that earned a bonus would see a wild still on screen and skip it.
-  if(st.wildEscape){
-    st.wild=null;
-    st.wildEscape=false;
-    if(st.phase==='wild')st.phase='play';
+const END_TAP_PAUSE=800;
+// A trainer battle every TRAINER_EVERY answers in regular play. The count
+// moves on right answers to regular and wild questions, not warm-ups, and
+// the battle starts at the next question, never in the middle of one.
+function noteBattleCount(ok){
+  if(!ok)return;
+  if(st.phase!=='play'&&st.phase!=='wild')return;
+  if(st.q&&st.q.warmup)return;
+  if(st.battleOwed)return;
+  st.sinceBattle=(st.sinceBattle|0)+1;
+  if(st.sinceBattle>=TRAINER_EVERY){
+    st.sinceBattle=0;
+    st.battleOwed=true;
   }
-  const r=activeRound();
-  r.closed=true;
-  r.holdEvo=false;
-  r.holdWild=false;
-  // The battle already happened. The evolution after it lands here.
-  if(r.battleDone){
-    r.battleDone=false;
-    st.wild=null;
-    st.wildEscape=false;
-    st.bonusWild=false;
-    enterRoundScreen();
-    return;
-  }
-  const goalLen=r.endAfter?roundLengthValue(st.roundPref):roundLengthValue(r.len);
-  const earned=(r.right|0)>=roundGoal(goalLen)&&!!activeTM()&&!(st.phase==='wild'&&st.wild);
-  // Landing on a trainer, or waiting at a closed door, spends the catch on a battle.
-  if(trainerBattleDue()&&st.phase!=='gym'&&st.phase!=='award'){
-    st.bonusWild=false;
-    r.bonusPending=false;
-    r.bonus=null;
-    r.settled=true;
-    st.wild=null;
-    st.wildEscape=false;
-    beginTrainerBattle();
-    return;
-  }
-  if(earned){
-    st.bonusWild=true;
-    r.bonusPending=true;
-    r.bonus=null;
-    triggerWildEncounter(rollShiny());
-    if(st.phase==='wild'&&st.wild)return;
-    st.bonusWild=false;
-    r.bonusPending=false;
-  }
-  st.wild=null;
-  st.wildEscape=false;
-  enterRoundScreen();
 }
-function finishHeldWild(){
-  const r=st.round;
-  if(!r||!r.holdWild)return false;
-  r.holdWild=false;
-  r.closed=true;
-  if(st.pendingEvo){
-    r.holdEvo=true;
-    st.phase='play';
-    processEvolution();
-    return true;
-  }
-  openRoundFinale();
-  return true;
-}
-// Once per finished round, including one a Gym award closes early.
-// A reload must not count the same round again, so the flag sticks
-// until the round object is replaced.
-function tallyFinishedRound(){
-  const r=activeRound();
-  if(r.tallied||r.closed)return;
-  r.tallied=true;
-  st.roundsDone=(st.roundsDone|0)+1;
-  advanceRouteForFinish();
-  r.battleOwed=!!routeBattleKind();
+// Not during a warm-up: he is already struggling, so the battle waits.
+function battleReady(){
+  return !!st.battleOwed&&st.phase==='play'&&!st.warmup&&!st.pendingEvo&&!!activeTM();
 }
 function beginTrainerBattle(){
-  ensureRoute();
-  const kind=routeBattleKind();
-  const step=st.route.step|0;
-  const pair=routePair(st.route.tier);
-  const t=kind==='door'?trainerById('kim'):(step===5?pair[1]:pair[0]);
+  const list=routeTrainers();
+  const t=list[(st.trainerNext|0)%list.length];
+  st.trainerNext=((st.trainerNext|0)+1)%list.length;
+  st.battleOwed=false;
   st.trainer={
     id:t.id,hits:0,qn:0,gained:0,over:null,intro:true,miss:false,
     showHit:false,prize:false,level:wildLevel(),q:null,results:[],
   };
   st.phase='trainer';
-  st.bonusWild=false;
   st.wild=null;
   st.wildEscape=false;
   st.q=null;
   st.armAt=0;
-  const r=st.round;
-  if(r){r.settled=true;r.bonusPending=false;r.bonus=null;r.battleOwed=false;}
 }
 function workedAnswerLine(q){
   if(!q)return 'Good try!';
@@ -6726,58 +6162,6 @@ function workedAnswerLine(q){
   if((m=stem.match(/^What is (\d+) x (\d+)\?$/)))return `Good try! ${m[1]} x ${m[2]} = ${ans}.`;
   if((m=stem.match(/^What is (\d+) divided by (\d+)\?$/)))return `Good try! ${m[1]} ÷ ${m[2]} = ${ans}.`;
   return `Good try! The answer is ${ans}.`;
-}
-function noteRoundAnswer(ok,firstTry){
-  if(!(ok||st.wildEscape))return;
-  if(st.bonusWild)return;
-  if(st.phase!=='play'&&st.phase!=='wild')return;
-  let r=activeRound();
-  if(r.holdWild)return;
-  if(r.closed){
-    st.bonusWild=false;
-    st.round=freshRound(st.roundPref||10);
-    r=st.round;
-  }
-  const right=!!(ok&&firstTry&&!st.helped);
-  r.n++;
-  if(right)r.right++;
-  if(!Array.isArray(r.marks))r.marks=[];
-  r.marks.push(right?1:0);
-  r.xp=(r.xp|0)+Math.max(0,st.lastXp|0);
-  if(!(r.endAfter||r.n>=r.len))return;
-  tallyFinishedRound();
-  const holdingWild=st.phase==='wild'&&st.wild&&!st.wildEscape;
-  // A catch that is already ready stays on Catch it. Only a fight that
-  // still has questions left yields to the evolution, then comes back.
-  const wildStillGoing=holdingWild&&(st.wild.correctStreak|0)<CATCH_STREAK_NEEDED;
-  if(holdingWild)r.holdWild=true;
-  if(st.pendingEvo&&wildStillGoing){
-    r.closed=true;
-    r.holdEvo=true;
-    st.phase='play';
-    return;
-  }
-  if(holdingWild)return;
-  if(st.pendingEvo){
-    r.closed=true;
-    r.holdEvo=true;
-    return;
-  }
-  r.closed=true;
-  openRoundFinale();
-}
-function finishBonusMiss(){
-  if(!st.bonusWild||!st.wild)return;
-  const name=PKM[st.wild.pi].n;
-  spendGreatBall();
-  st.wild=null;
-  st.wildEscape=false;
-  st.bonusWild=false;
-  const r=activeRound();
-  r.closed=true;
-  r.bonusPending=false;
-  r.bonus={name,caught:false};
-  enterRoundScreen();
 }
 function dealTrainerQuestion(){
   const b=st.trainer;
@@ -6806,13 +6190,9 @@ function finishTrainer(outcome){
     b.prize=true;
     const tm=activeTM();
     if(tm){tm.xp+=TRAINER_PRIZE;applyLevelUps();}
-    const meta=trainerById(b.id);
-    if(meta&&!meta.door){
-      if(!st.trainerStars)st.trainerStars=[];
-      if(st.trainerStars.indexOf(b.id)<0)st.trainerStars.push(b.id);
-    }
+    st.trainerWins=(st.trainerWins|0)+1;
   }
-  st.armAt=Date.now()+ROUND_TAP_PAUSE;
+  st.armAt=Date.now()+END_TAP_PAUSE;
 }
 function resolveTrainerAnswer(ok){
   const b=st.trainer;
@@ -6845,19 +6225,10 @@ function leaveTrainer(){
   if(!st.trainer||!st.trainer.over)return;
   st.trainer=null;
   st.q=null;
-  if(st.pendingEvo){
-    const r=activeRound();
-    r.closed=true;
-    r.holdEvo=true;
-    r.battleDone=true;
-    r.settled=true;
-    st.phase='play';
-    processEvolution();
-    return;
-  }
-  enterRoundScreen();
+  st.phase='play';
+  if(st.pendingEvo){processEvolution();return;}
   save();
-  render();
+  loadQuestion();
 }
 function startTrainerQuestions(){
   if(!st.trainer||!st.trainer.intro||st.trainer.over)return;
@@ -6889,11 +6260,10 @@ function trainerHTML(){
     const xp=win?TRAINER_PRIZE:(b.gained|0);
     const title=win?`You beat ${t.name}!`:`${t.mon} ran back to ${t.kid}.`;
     const sub=win?`${t.mon} is all tired out. Great math!`:hits>0?`Nice try! You got ${hits} hit${hits===1?'':'s'}.`:'Nice try!';
-    const stamped=win&&t&&!t.door;
-    const extra=stamped?'<p class="trainer-star">&#11088; Trainer star on your map</p>':(win?'':'<p class="trainer-line">Every try makes you stronger.</p>');
+    const extra=win?'':'<p class="trainer-line">Every try makes you stronger.</p>';
     const xpLine=win||xp>0?`<p class="trainer-xp" id="trainer-xp">+${xp} XP</p>`:'';
     const foe=win?' trainer-foe fainted':' trainer-foe';
-    return `<div class="card trainer-card trainer-result" id="trainer-result"><div class="trainer-pill">Trainer Battle</div><div class="${foe.trim()}">${pkImg(t.dex,150)}</div><h2 class="trainer-title">${escapeHtml(title)}</h2><p class="trainer-line">${escapeHtml(sub)}</p>${extra}${xpLine}<button type="button" class="trainer-go" id="trainer-map">See your map</button></div>`;
+    return `<div class="card trainer-card trainer-result" id="trainer-result"><div class="trainer-pill">Trainer Battle</div><div class="${foe.trim()}">${pkImg(t.dex,150)}</div><h2 class="trainer-title">${escapeHtml(title)}</h2><p class="trainer-line">${escapeHtml(sub)}</p>${extra}${xpLine}<button type="button" class="trainer-go" id="trainer-map">Keep going</button></div>`;
   }
   const hp=Math.max(0,TRAINER_HITS-(b.hits|0));
   const pct=Math.round(hp/TRAINER_HITS*100);
@@ -6901,159 +6271,6 @@ function trainerHTML(){
   const hit=b.showHit?'<span class="trainer-hit-tag" id="trainer-hit">Hit!</span>':'';
   const foeCls='trainer-foe'+(b.showHit?' hit':'');
   return `<div class="card trainer-card" id="trainer-card"><div class="trainer-top"><span class="trainer-pill">Trainer Battle</span><span class="trainer-name">${escapeHtml(t.name)}</span></div><div class="trainer-stage"><div class="${foeCls}">${pkImg(t.dex,150)}</div><div class="trainer-foe-meta"><div class="trainer-mon" id="trainer-mon">${escapeHtml(t.kid)}'s ${escapeHtml(t.mon)}</div><div class="hp-track" id="trainer-hp" data-hp="${hp}"><div class="hp-fill${tone}" style="width:${pct}%"></div></div></div><div class="trainer-partner">${me?pkSprite(me.pi,84,!!me.shiny):''}<span class="trainer-partner-name">${escapeHtml(meName)}</span>${hit}</div></div><div class="trainer-progress"><span id="trainer-q">Question ${b.qn|0} of ${TRAINER_Q}</span>${trainerDotsHTML()}</div></div>`;
-}
-function playRoundAgain(){
-  if(Date.now()<(st.armAt||0))return;
-  if(st.pendingEvo){
-    const tm=activeTM();
-    const evo=st.pendingEvo;
-    if(tm&&tm.pi===evo.fromPi&&PKM[evo.toPi]){
-      tm.pi=evo.toPi;
-      markDex(evo.toPi,!!tm.shiny);
-    }
-    st.pendingEvo=null;
-  }
-  st.award=null;
-  st.wild=null;
-  st.wildEscape=false;
-  st.bonusWild=false;
-  st.trainer=null;
-  st.phase='play';
-  st.round=freshRound(st.roundPref||10);
-  if(st.route){st.route.announce=null;st.route.hopFrom=null;}
-  roundFarewell='';
-  save();
-  loadQuestion();
-}
-function doneForNow(){
-  if(Date.now()<(st.armAt||0))return;
-  if(st.pendingEvo){
-    const tm=activeTM();
-    const evo=st.pendingEvo;
-    if(tm&&tm.pi===evo.fromPi&&PKM[evo.toPi]){
-      tm.pi=evo.toPi;
-      markDex(evo.toPi,!!tm.shiny);
-    }
-    st.pendingEvo=null;
-  }
-  const kid=activeKid();
-  roundFarewell=kid?kid.name:'Trainer';
-  st.award=null;
-  st.wild=null;
-  st.wildEscape=false;
-  st.bonusWild=false;
-  st.trainer=null;
-  st.q=null;
-  st.phase='play';
-  st.round=freshRound(st.roundPref||10);
-  if(st.route){st.route.announce=null;st.route.hopFrom=null;}
-  save();
-  whoMode='list';
-  pendingDelete=null;
-  view='who';
-  renderWho();
-}
-function routeMapHTML(){
-  ensureRoute();
-  const step=st.route.step|0;
-  const tier=st.route.tier|0||1;
-  const pair=routePair(tier);
-  const stars=st.trainerStars||[];
-  const tm=activeTM();
-  const from=typeof st.route.hopFrom==='number'?st.route.hopFrom:null;
-  const dist=from==null?0:Math.abs(step-from);
-  const hop=dist>1?' hop hop-chain':dist===1?' hop':'';
-  if(from!=null)st.route.hopFrom=null;
-  const token=tm?`<div id="route-token" class="route-token${hop}" data-step="${step}" data-from="${from==null?'':from}"><span id="round-celebrate">${pkSprite(tm.pi,72,!!tm.shiny)}</span></div>`:'';
-  const kinds=['house','grass','trainer','grass','grass','trainer','gym'];
-  let nodes='';
-  for(let i=0;i<7;i++){
-    const on=i<=step?'1':'0';
-    const here=i===step?token:'';
-    const kind=kinds[i];
-    if(kind==='trainer'){
-      const t=i===2?pair[0]:pair[1];
-      const star=stars.indexOf(t.id)>=0;
-      nodes+=`<div class="route-node route-trainer" data-step="${i}" data-kind="trainer" data-id="${t.id}" data-on="${on}" data-star="${star?'1':'0'}"><span class="route-cap" aria-hidden="true">&#129506;</span>${star?'<span class="route-star" aria-hidden="true">⭐</span>':''}${here}</div>`;
-    }else if(kind==='gym'){
-      const ended=routeBadgeEnd();
-      const ready=!ended&&routeCanOpenGym()&&step>=6;
-      const body=ended
-        ?`<span class="route-badge">${escapeHtml(routeBadgeName())}</span>`
-        :ringMarkup(mathGate(),ready?' ready':'');
-      nodes+=`<div class="route-node route-gym-node" data-step="6" data-kind="gym" data-on="${on}">${body}<span class="route-gym-label">Gym</span>${here}</div>`;
-    }else if(kind==='house'){
-      nodes+=`<div class="route-node route-house" data-step="0" data-kind="house" data-on="${on}"><span class="route-home" aria-hidden="true">&#127968;</span>${here}</div>`;
-    }else{
-      nodes+=`<div class="route-node route-grass" data-step="${i}" data-kind="grass" data-on="${on}">${here}</div>`;
-    }
-  }
-  return `<div id="route-map" class="route-map" data-step="${step}" data-route="${tier}"><p class="route-label" id="route-label">Route ${tier}</p><div class="route-track"><svg id="route-path" aria-hidden="true"><path d=""></path></svg>${nodes}</div><p id="route-caption" class="route-caption">${escapeHtml(routeCaptionText())}</p></div>`;
-}
-function drawRoutePath(){
-  const track=document.querySelector('.route-track');
-  const svg=document.getElementById('route-path');
-  const path=svg&&svg.querySelector('path');
-  if(!track||!path)return;
-  const tr=track.getBoundingClientRect();
-  if(tr.width<2||tr.height<2)return;
-  svg.setAttribute('viewBox',`0 0 ${tr.width.toFixed(1)} ${tr.height.toFixed(1)}`);
-  const nodes=[...track.querySelectorAll('.route-node')].sort((a,b)=>(a.dataset.step|0)-(b.dataset.step|0));
-  const pts=nodes.map(el=>{
-    const r=el.getBoundingClientRect();
-    return {el,x:r.left+r.width/2-tr.left,y:r.top+r.height/2-tr.top};
-  });
-  if(pts.length>=2){
-    const gym=pts[pts.length-1];
-    const prev=pts[pts.length-2];
-    const ring=gym.el.querySelector('.gym-ring');
-    const rr=ring?ring.getBoundingClientRect():gym.el.getBoundingClientRect();
-    const cx=rr.left+rr.width/2-tr.left;
-    const cy=rr.top+rr.height/2-tr.top;
-    const dx=cx-prev.x,dy=cy-prev.y;
-    const span=Math.hypot(dx,dy)||1;
-    const reach=rr.width/2+2;
-    gym.x=cx-(dx/span)*reach;
-    gym.y=cy-(dy/span)*reach;
-  }
-  const d=pts.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
-  path.setAttribute('d',d);
-}
-if(!window.__routePathResize){
-  window.__routePathResize=true;
-  window.addEventListener('resize',()=>drawRoutePath());
-}
-function battleGymFromMap(){
-  if(Date.now()<(st.armAt||0))return;
-  if(!routeCanOpenGym())return;
-  const sub='math';
-  const tier=st.stats[sub].level|0;
-  st.award=null;
-  st.trainer=null;
-  st.wild=null;
-  st.wildEscape=false;
-  st.bonusWild=false;
-  st.gymSnooze[sub]=false;
-  st.gymOffer[sub]=null;
-  st.gym={sub,tier,queue:gymQueue(sub,tier),qi:0,kid:GYM_KID_HP,lead:GYM_LEAD_HP,solved:false,over:null};
-  st.phase='gym';
-  st.q=null;
-  save();
-  dealGymQuestion();
-}
-function roundScreenHTML(){
-  const r=activeRound();
-  const tm=activeTM();
-  const name=tm?PKM[tm.pi].n:'your Pokémon';
-  const marks=(r.marks||[]).map(ok=>ok?1:0).sort((a,b)=>b-a).map(ok=>`<span class="round-mark" data-right="${ok?'1':'0'}">${ok?'✓':'○'}</span>`).join('');
-  const bonus=r.bonus&&r.bonus.name
-    ?`<p id="round-bonus" class="round-bonus">${escapeHtml(r.bonus.caught?`${r.bonus.name} joined your team!`:`${r.bonus.name} got away this time. Great work!`)}</p>`
-    :'';
-  const line=`${r.right|0} of ${r.n|0} right. You and ${name} kept going!`;
-  const xpLine=`+${r.xp|0} XP`;
-  const gym=routeCanOpenGym()&&(ensureRoute().step|0)>=6;
-  const gymBtn=gym?'<button type="button" class="round-gym" id="route-gym">Battle the Gym!</button>':'';
-  return `<div class="card round-card" id="round-done"><div class="round-summary"><h2 id="round-title" class="round-title">Round done!</h2><div class="round-marks">${marks}</div><p id="round-line" class="round-line">${escapeHtml(line)}</p><p id="round-xp" class="round-xp">${xpLine}</p>${bonus}</div>${routeMapHTML()}<div class="round-actions${gym?' has-gym':''}">${gymBtn}<div class="round-split"><button type="button" class="round-again" id="round-again">Play again</button><button type="button" class="round-leave" id="round-done-exit">Done</button></div></div></div>`;
 }
 function qCardHTML(resultMsg,btnLabel){
   if(!st.q)return'';
@@ -7079,8 +6296,7 @@ function qCardHTML(resultMsg,btnLabel){
     ?`<span class="streak-pill${maxed?' maxed':''}${grew?' bump':''}">&#128293; ${st.streak} in a row</span>`
     :'';
   const warmTag=warming?'<span class="warmup-tag">Warm-up</span>':'';
-  const dots=roundDotsHTML();
-  const head=streakPill||warmTag||dots?`<div class="q-head">${streakPill||warmTag}${dots}</div>`:'';
+  const head=streakPill||warmTag?`<div class="q-head">${streakPill||warmTag}</div>`:'';
   const partner=PKM[activePi()].n;
   // The hello is only the first warm-up question. The tag stays for all three.
   const say=warming&&st.warmup&&(st.warmup.at|0)===0
@@ -7233,21 +6449,6 @@ function render(){
   const hdr=`<div class="hdr hdr-tight">${whoButtonHTML('who-btn')}<span class="hdr-right">${gradePill}${hdrRight}</span></div>`;
   let h=hdr;
 
-  if(st.phase==='round'&&activeTM()){
-    h+=roundScreenHTML();
-    gameEl.innerHTML=h;
-    const again=gameEl.querySelector('#round-again');
-    if(again)again.addEventListener('click',playRoundAgain);
-    const leave=gameEl.querySelector('#round-done-exit');
-    if(leave)leave.addEventListener('click',doneForNow);
-    const gymGo=gameEl.querySelector('#route-gym');
-    if(gymGo)gymGo.addEventListener('click',battleGymFromMap);
-    drawRoutePath();
-    const whoRound=gameEl.querySelector('#who-btn');
-    if(whoRound)whoRound.addEventListener('click',openProfiles);
-    dockMute();
-    return;
-  }
 
   if(st.phase==='starter'){
     if(addingTrainer){
@@ -7442,7 +6643,7 @@ function render(){
     const waiting=held
       ?'You earned the badge!'
       :(multiSubject()?`New ${SNAME[a.sub]} questions are waiting.`:'New questions unlocked!');
-    h+=`<div class="card award-card"><div class="award-scroll"><div class="award-kicker">Gym prize</div><div class="award-pop">${badgeHTML(a.sub,a.tier,true)}</div><div class="award-title">You earned the ${badgeName(a.sub,a.tier)}!</div><div class="award-sub">${waiting}</div>${prizeBit}${grew}</div><div class="round-actions"><button class="award-go round-again" id="award-go" type="button">Play again</button><button class="round-leave" id="round-done-exit" type="button">Done</button></div></div>`;
+    h+=`<div class="card award-card"><div class="award-scroll"><div class="award-kicker">Gym prize</div><div class="award-pop">${badgeHTML(a.sub,a.tier,true)}</div><div class="award-title">You earned the ${badgeName(a.sub,a.tier)}!</div><div class="award-sub">${waiting}</div>${prizeBit}${grew}</div><div class="round-actions"><button class="award-go round-again" id="award-go" type="button">Keep playing</button><button class="round-leave" id="award-done" type="button">Done</button></div></div>`;
   }
 
   gameEl.innerHTML=h;
@@ -7483,7 +6684,7 @@ function render(){
   const gno=gameEl.querySelector('#gym-forfeit-no');if(gno)gno.addEventListener('click',cancelEndGym);
   const candy=gameEl.querySelector('#candy-btn');if(candy)candy.addEventListener('click',useCandy);
   const awardGo=gameEl.querySelector('#award-go');if(awardGo)awardGo.addEventListener('click',dismissAward);
-  const roundLeave=gameEl.querySelector('#round-done-exit');if(roundLeave)roundLeave.addEventListener('click',doneForNow);
+  const awardDoneB=gameEl.querySelector('#award-done');if(awardDoneB)awardDoneB.addEventListener('click',awardDone);
   const whoB=gameEl.querySelector('#who-btn');if(whoB)whoB.addEventListener('click',openProfiles);
   wireNameAsk(gameEl);
   armGymTimer();
@@ -7723,7 +6924,7 @@ function pickDealtQuestion(pname){
   let q;
   // The warm-up owes a fixed queue. A reload deals the same unanswered one
   // again (at is the next to serve, and it moves only when that one is scored).
-  if(w&&!st.bonusWild&&w.at<w.queue.length&&QB[w.sub]&&QB[w.sub][w.tier]){
+  if(w&&w.at<w.queue.length&&QB[w.sub]&&QB[w.sub][w.tier]){
     const idx=w.queue[w.at]|0;
     pullFromBag(w.sub,w.tier,idx);
     q=serveQuestion(w.sub,w.tier,idx,pname);
@@ -7749,6 +6950,14 @@ function pickDealtQuestion(pname){
   return q;
 }
 async function loadQuestion(){
+  // A battle that came due starts in place of the next regular question:
+  // after a Next, a wild fight, an evolution, a prize, or a reload.
+  if(battleReady()){
+    beginTrainerBattle();
+    save();
+    render();
+    return;
+  }
   st.served++;
   // The question dealt on boot is the one they already snoozed past. Hold
   // that snooze; the next question they actually ask for clears it.
@@ -8531,31 +7740,6 @@ function fleeWild(){
   if(st.phase!=='wild'||!st.wild)return;
   if(st.wildEscape||st.wild.correctStreak>=CATCH_STREAK_NEEDED)return;
   if(st.tries>0&&!st.cor)return;
-  if(st.bonusWild){
-    const name=PKM[st.wild.pi].n;
-    spendGreatBall();
-    st.wild=null;
-    st.wildEscape=false;
-    st.bonusWild=false;
-    const r=activeRound();
-    r.closed=true;
-    r.bonusPending=false;
-    r.bonus={name,caught:false};
-    enterRoundScreen();
-    save();
-    render();
-    return;
-  }
-  if(st.round&&st.round.holdWild){
-    spendGreatBall();
-    st.wild=null;
-    st.wildEscape=false;
-    st.phase='play';
-    finishHeldWild();
-    save();
-    if(st.phase!=='wild')render();
-    return;
-  }
   // The ball is spent only once this fight is actually over.
   spendGreatBall();
   st.wild=null;
@@ -8569,26 +7753,8 @@ function fleeWild(){
 }
 
 function afterTurn(){
-  const held=st.round;
-  // The evolution interrupted a wild fight. Put that same Pokémon back.
-  // A new question here would skip the catch the round was holding.
-  if(held&&held.holdWild&&st.wild&&!st.wildEscape){
-    held.holdEvo=false;
-    st.phase='wild';
-    save();
-    if(view==='game')render();
-    return;
-  }
-  // The round waited for the evolution. That was the button's job.
-  if(st.round&&st.round.holdEvo&&st.round.closed&&!st.pendingEvo){
-    if(!(st.phase==='wild'&&st.wild)){
-      st.round.holdEvo=false;
-      openRoundFinale();
-      save();
-      if(st.phase!=='wild')render();
-      return;
-    }
-  }
+  // A trainer battle that came due takes this turn instead of a wild roll.
+  if(battleReady()){loadQuestion();return;}
   // A warm-up question is practice, not a hunt. No Poké Ball is rolled for it,
   // and the streak ladder was not paid. The next regular question can meet
   // a Pokémon again.
@@ -8626,22 +7792,12 @@ function onNext(){
     if(st.wildEscape){
       spendGreatBall();
       st.wild=null;st.wildEscape=false;
-      if(st.round&&st.round.holdWild){
-        st.phase='play';
-        finishHeldWild();
-        save();
-        if(st.phase!=='wild')render();
-        return;
-      }
       st.phase='play';
       save();
       loadQuestion();return;
     }
     if(st.wild&&st.wild.correctStreak>=CATCH_STREAK_NEEDED){
       const wp=st.wild.pi;const wlev=st.wild.level;const wsh=!!st.wild.shiny;
-      const bonus=!!st.bonusWild;
-      const held=!!(st.round&&st.round.holdWild);
-      const caughtName=PKM[wp].n;
       // The ball, the team, and the Pokédex are saved before the animation,
       // so closing or going back during Gotcha still keeps the Pokémon.
       spendGreatBall();
@@ -8649,35 +7805,6 @@ function onNext(){
       markDex(wp,wsh);
       st.wild=null;
       st.wildEscape=false;
-      if(bonus){
-        st.bonusWild=false;
-        const r=activeRound();
-        r.closed=true;
-        r.bonusPending=false;
-        r.bonus={name:caughtName,caught:true};
-        enterRoundScreen();
-        save();
-        playCatch(wp,wsh,()=>{if(view==='game')render();});
-        return;
-      }
-      if(held){
-        st.round.holdWild=false;
-        save();
-        playCatch(wp,wsh,()=>{
-          if(view!=='game')return;
-          if(st.pendingEvo){
-            st.round.closed=true;
-            st.round.holdEvo=true;
-            st.phase='play';
-            processEvolution();
-          } else {
-            openRoundFinale();
-            save();
-            if(st.phase!=='wild')render();
-          }
-        });
-        return;
-      }
       st.phase='play';
       save();
       playCatch(wp,wsh,()=>{if(view==='game')loadQuestion();});
@@ -8835,11 +7962,10 @@ function commitAttempt(ok,choice,nextDraft){
         st.wild.correctStreak++;
         // A milestone shouldn't be worth less because a wild Pokemon happened to
         // turn up, so the bonus is paid in either phase. A regular wild question
-        // has no per-answer XP of its own. When it counts toward the round, the
-        // done screen gets the milestone and nothing left over from last time.
+        // has no per-answer XP of its own.
         const tm=activeTM();
         if(tm&&bonus){tm.xp+=bonus;applyLevelUps();}
-        if(!st.bonusWild)st.lastXp=bonus|0;
+        st.lastXp=bonus|0;
       }
       if(bonus)st.streakMsg=`${st.streak} in a row! +${bonus} bonus XP!`;
     } else if(!ok&&!(st.q&&st.q.warmup)){
@@ -8850,7 +7976,7 @@ function commitAttempt(ok,choice,nextDraft){
       if(st.phase==='wild'&&st.wild){
         st.wild.misses=(st.wild.misses||0)+1;
         if(st.wild.misses>CATCH_MISSES_ALLOWED)st.wildEscape=true;
-        if(!st.bonusWild)st.lastXp=0;
+        st.lastXp=0;
       }
     }
     // Paid in either phase, like a milestone: it's for beating this question, and
@@ -8891,11 +8017,9 @@ function commitAttempt(ok,choice,nextDraft){
   if(!ok&&st.phase!=='trainer')st.armAt=Date.now()+PAUSE.retry;
   // Cooldown is practice questions he actually answers, not a reload dealing one.
   if(firstTry&&st.phase==='play'&&!(st.q&&st.q.warmup))tickGymCool();
-  const wasBonus=!!st.bonusWild;
-  noteRoundAnswer(ok,firstTry);
-  if(wasBonus&&st.wildEscape)finishBonusMiss();
-  // The answer that opens the battle is still a round question. It must
-  // not also count as the first hit, so an intro that just appeared waits.
+  noteBattleCount(ok);
+  // Only a question asked inside the battle counts as a hit. An intro
+  // that just appeared waits for its first question.
   if(st.phase==='trainer'&&st.trainer&&!st.trainer.intro)resolveTrainerAnswer(ok);
   save();
   render();
