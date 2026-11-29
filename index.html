@@ -9141,6 +9141,21 @@ function installHistory(){
   window.addEventListener('popstate',onPopState);
 }
 
+// On a wide computer window the app is a centered column, and only that
+// column scrolls. A mouse wheel over the empty space beside it would do
+// nothing, which reads as "the page won't scroll". Send those wheel turns to
+// the column. Wheels over the column, an open overlay, or a pinch-zoom
+// (ctrlKey) are left to the browser.
+document.addEventListener('wheel',e=>{
+  if(e.ctrlKey||e.defaultPrevented)return;
+  const main=document.getElementById('app-main');
+  const t=e.target;
+  if(!main||!(t instanceof Element)||main.contains(t))return;
+  if(t.closest('[id$="-overlay"]'))return;
+  const unit=e.deltaMode===1?16:e.deltaMode===2?main.clientHeight:1;
+  main.scrollBy({top:e.deltaY*unit,left:0});
+},{passive:true});
+
 document.getElementById('mute-btn').addEventListener('click',()=>setMuted(!soundMuted()));
 document.getElementById('welcome-go').addEventListener('click',dismissWelcome);
 paintMute();
