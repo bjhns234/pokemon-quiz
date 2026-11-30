@@ -34,7 +34,7 @@ test('the battle stays locked until the open question is finished',async({page})
     render();
   });
   await expect(page.locator('[data-gym-start="math"]')).toHaveCount(0);
-  await expect(page.locator('#game .gym-wait')).toHaveCount(0);
+  await expect(page.locator('#game .badge-case')).toHaveCount(0);
   await expect(page.locator('.gym-invite')).toHaveCount(0);
   await state(page,()=>{st.cor=true;render();});
   await expect(page.locator('[data-gym-start="math"]')).toBeVisible();

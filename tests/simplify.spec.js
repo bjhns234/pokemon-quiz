@@ -128,7 +128,7 @@ test('before an answer there are three controls, and four when switching is avai
   expect(switching).not.toContain('subj-btn');
   await expect(page.locator('#game .hdr')).not.toContainText('Pokémon');
   await expect(page.locator('#game')).not.toContainText("What's your name?");
-  await expect(page.locator('#game .pnum, #game .xp-row, #game .badge-row, #game .candy-btn, #game .great-note, #game #switch-btn')).toHaveCount(0);
+  await expect(page.locator('#game .pnum, #game .xp-row, #game .badge-case, #game .candy-btn, #game .great-note, #game #switch-btn')).toHaveCount(0);
   await expect(page.locator('#game .mon-strip .xp-track')).toBeVisible();
   await expect(page.locator('#game .qcard .subj-tag, #game .qcard .best-pill, #game .qcard .shiny-pill, #game .qcard .rematch-pill')).toHaveCount(0);
   await expect(page.locator('.gym-invite')).toHaveCount(0);
@@ -265,9 +265,9 @@ test('badges, candy, Switch, and the Great Ball note live on the Pokédex',async
     st.phase='play';
     render();
   });
-  await expect(page.locator('#game .badge-row, #game #candy-btn, #game .great-note, #game #switch-btn')).toHaveCount(0);
+  await expect(page.locator('#game .badge-case, #game #candy-btn, #game .great-note, #game #switch-btn')).toHaveCount(0);
   await page.click('#nav-pdx');
-  await expect(page.locator('#pokedex-page .badge-row')).toBeVisible();
+  await expect(page.locator('#pokedex-page .badge-case')).toBeVisible();
   await expect(page.locator('#pokedex-page #candy-btn')).toBeVisible();
   await expect(page.locator('#pokedex-page #switch-btn')).toBeVisible();
   await expect(page.locator('#pokedex-page .great-note')).toHaveText('Great Ball ready');

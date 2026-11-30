@@ -134,7 +134,7 @@ test('questions, Next, Gym, and the name line stay above the bar',async({page})=
         const shown=await page.locator(sel).evaluate(el=>getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().height>=6);
         expect(shown,sel).toBe(true);
       }
-      await expect(page.locator('#game .badge-row,#game .candy-btn,#game .great-note,#game #switch-btn')).toHaveCount(0);
+      await expect(page.locator('#game .badge-case,#game .candy-btn,#game .great-note,#game #switch-btn')).toHaveCount(0);
       const check=await page.locator('[data-pad="check"]').boundingBox();
       const nav=await page.locator('#bottom-nav').boundingBox();
       expect(check.y+check.height).toBeLessThanOrEqual(nav.y+1);
@@ -385,7 +385,7 @@ test('a portrait phone with a math badge keeps Ask for help above the bar',async
     const shown=await page.locator(sel).evaluate(el=>getComputedStyle(el).display!=='none'&&el.getBoundingClientRect().height>=6);
     expect(shown,sel).toBe(true);
   }
-  await expect(page.locator('#game .badge-row')).toHaveCount(0);
+  await expect(page.locator('#game .badge-case')).toHaveCount(0);
   await centerHits(page,'#help-btn');
   await page.click('#help-btn');
   await expect(page.locator('.help-box')).toBeVisible();
