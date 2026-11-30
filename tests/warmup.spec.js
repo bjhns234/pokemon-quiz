@@ -86,7 +86,7 @@ test('three current-tier misses start a warm-up and the level stays',async({page
   expect(card).not.toMatch(/level down|dropped|too hard/i);
   const dealt=await state(page,()=>({lv:st.q.tmpl.lv,warm:!!st.q.warmup,level:st.stats.math.level}));
   expect(dealt).toEqual({lv:1,warm:true,level:2});
-  const fill=await state(page,()=>ringFill(mathGate()).toFixed(3));
+  const fill=await state(page,()=>(()=>{const t=st.stats.math.level|0||1;const r=st.redo&&st.redo.math;const g0=masterySnapshot(st.log||{},'math',t,r&&(r.tier|0)===t?r:null);const g=g0.gate||g0;const a=Math.min(1,(g.total||0)/30),d=Math.min(1,(g.qualified||0)/2);let c=0;if(g.att>0){if(g.right*100>=g.att*85)c=1;else if(g.ratio>0.6)c=(g.ratio-0.6)/0.25;}return Math.max(0,Math.min(1,Math.min(a,d,c))).toFixed(3);})());
   expect(fill).toBe(before.fill===null?fill:before.fill);
   expect(errors).toEqual([]);
 });
@@ -95,7 +95,7 @@ test('the warm-up returns to the same level after 3 questions',async({page})=>{
   const errors=await boot(page);
   for(let i=0;i<3;i++)await missTier(page,2,i);
   const logBefore=await state(page,()=>JSON.stringify(st.log));
-  const fillBefore=await (async()=>{await nextQuestion(page);return state(page,()=>ringFill(mathGate()).toFixed(3));})();
+  const fillBefore=await (async()=>{await nextQuestion(page);return state(page,()=>(()=>{const t=st.stats.math.level|0||1;const r=st.redo&&st.redo.math;const g0=masterySnapshot(st.log||{},'math',t,r&&(r.tier|0)===t?r:null);const g=g0.gate||g0;const a=Math.min(1,(g.total||0)/30),d=Math.min(1,(g.qualified||0)/2);let c=0;if(g.att>0){if(g.right*100>=g.att*85)c=1;else if(g.ratio>0.6)c=(g.ratio-0.6)/0.25;}return Math.max(0,Math.min(1,Math.min(a,d,c))).toFixed(3);})());})();
   await state(page,()=>{Math.random=()=>0.99;});
   for(let i=0;i<3;i++){
     expect(await state(page,()=>!!st.q.warmup)).toBe(true);
@@ -111,7 +111,7 @@ test('the warm-up returns to the same level after 3 questions',async({page})=>{
     lv:st.q.tmpl.lv,
     warm:!!st.q.warmup,
     pending:st.warmup||null,
-    fill:ringFill(mathGate()).toFixed(3),
+    fill:(()=>{const t=st.stats.math.level|0||1;const r=st.redo&&st.redo.math;const g0=masterySnapshot(st.log||{},'math',t,r&&(r.tier|0)===t?r:null);const g=g0.gate||g0;const a=Math.min(1,(g.total||0)/30),d=Math.min(1,(g.qualified||0)/2);let c=0;if(g.att>0){if(g.right*100>=g.att*85)c=1;else if(g.ratio>0.6)c=(g.ratio-0.6)/0.25;}return Math.max(0,Math.min(1,Math.min(a,d,c))).toFixed(3);})(),
   }));
   expect(back.level).toBe(2);
   expect(back.lv).toBe(2);
@@ -429,7 +429,7 @@ test('the next correct answer refills the lower ring and does not open a second 
     level:st.stats.math.level,
     offer:st.gymOffer.math,
     badges:[...st.badges.math],
-    fill:ringFill(mathGate()).toFixed(3),
+    fill:(()=>{const t=st.stats.math.level|0||1;const r=st.redo&&st.redo.math;const g0=masterySnapshot(st.log||{},'math',t,r&&(r.tier|0)===t?r:null);const g=g0.gate||g0;const a=Math.min(1,(g.total||0)/30),d=Math.min(1,(g.qualified||0)/2);let c=0;if(g.att>0){if(g.right*100>=g.att*85)c=1;else if(g.ratio>0.6)c=(g.ratio-0.6)/0.25;}return Math.max(0,Math.min(1,Math.min(a,d,c))).toFixed(3);})(),
   }));
   expect(stayed.level).toBe(1);
   expect(stayed.offer).toBeNull();
@@ -693,11 +693,9 @@ test('Back to it fits the tablet',async({page})=>{
     const head=document.querySelector('#game .q-head');
     return {h:parseFloat(before.height),head:!!head};
   });
-  // The round dots are the reserved row now, still 24px, so a later streak does not jump the card.
-  expect(reserved.head).toBe(true);
-  const headH=await page.locator('#game .q-head').evaluate(el=>el.getBoundingClientRect().height);
-  expect(headH).toBeGreaterThanOrEqual(23);
-  expect(headH).toBeLessThanOrEqual(25);
-  expect(reserved.h).toBe(0);
+  // With no streak the hidden stand-in holds the 24px row, so a later streak does not jump the card.
+  expect(reserved.head).toBe(false);
+  expect(reserved.h).toBeGreaterThanOrEqual(23);
+  expect(reserved.h).toBeLessThanOrEqual(25);
   expect(errors).toEqual([]);
 });

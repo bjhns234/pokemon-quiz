@@ -1,4 +1,4 @@
-// Trainer battles replace the 7+ bonus catch on finished rounds 2, 5, 8, …
+// A trainer battle comes every TRAINER_EVERY right answers, at the next question.
 // The foe cannot be caught. A miss does not ask the question again.
 const {test,expect}=require('@playwright/test');
 const {openGame,startGame,state,answer}=require('./helpers');
@@ -17,91 +17,85 @@ async function boot(page){
   return errors;
 }
 
-// `step` is where the token stands before this finish. 1 lands on Joey,
-// 4 lands on Mia, 5 lands on the Gym door, and 0 or 3 keeps the bonus catch.
-async function closeQualified(page,step){
-  await state(page,before=>{
-    if(!st.route)st.route={tier:1,step:0};
-    st.route.tier=1;
-    st.route.debut=false;
-    st.route.announce=null;
-    st.route.step=Math.max(0,Math.min(6,before==null?1:before|0));
-    st.round=freshRound(10);
-    st.round.n=9;
-    st.round.right=6;
-    st.round.marks=[1,1,1,1,1,1,0,0,0];
+// One right answer short of a battle. The answer makes it due, and Next
+// starts it.
+async function dueBattle(page){
+  await state(page,()=>{
+    st.sinceBattle=TRAINER_EVERY-1;
+    st.battleOwed=false;
     st.streak=0;
     st.review=[];
     st.pendingEvo=null;
-    st.bonusWild=false;
     st.wild=null;
     st.wildEscape=false;
-    if(st.phase!=='play')st.phase='play';
-    st.cor=false;st.tries=0;st.wrong=[];st.helped=false;
+    st.warmup=null;
+    st.trainer=null;
+    st.phase='play';
     Math.random=()=>0.99;
-  },step);
+    return loadQuestion();
+  });
   await answer(page,true);
+  expect(await state(page,()=>st.battleOwed)).toBe(true);
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#nxt');
 }
 
-async function openBattle(page,done){
-  await closeQualified(page,done==null?1:done);
+async function openBattle(page){
+  await dueBattle(page);
   await expect(page.locator('#trainer-go')).toBeVisible();
   await page.click('#trainer-go');
   await expect(page.locator('.qtext')).toBeVisible();
 }
 
-test('route steps 2 and 5, and a closed door, are the trainer battles',async({page})=>{
+test('every 20th right answer brings the next trainer in turn',async({page})=>{
   const errors=await boot(page);
-  const flags=await state(page,()=>{
-    const out=[];
-    st.route={tier:1,step:0};
-    st.badges.math=[];
-    st.gymOffer.math=null;
-    st.log={};
-    for(let s=0;s<=6;s++){st.route.step=s;out.push(!!trainerBattleDue());}
-    return out;
-  });
-  expect(flags).toEqual([false,false,true,false,false,true,true]);
-  expect(await state(page,()=>routeTrainers().map(t=>t.id))).toEqual(['joey','mia','sam','ben','liz']);
-  expect(await state(page,()=>TRAINERS.some(t=>t.id==='kim'&&t.door))).toBe(true);
-
-  await closeQualified(page,0);
-  await expect(page.locator('.wild-card')).toBeVisible();
-  await expect(page.locator('#trainer-card')).toHaveCount(0);
-  expect(await state(page,()=>st.roundsDone)).toBe(1);
-
-  await state(page,()=>{st.wild=null;st.bonusWild=false;st.phase='play';return loadQuestion();});
-  await closeQualified(page,1);
-  await expect(page.locator('#trainer-card')).toBeVisible();
-  await expect(page.locator('.wild-card')).toHaveCount(0);
-  expect(await state(page,()=>st.roundsDone)).toBe(2);
-  await expect(page.locator('#trainer-card')).toContainText('Youngster Joey wants to battle!');
-  await expect(page.locator('#trainer-card')).toContainText('Joey sends out Rattata!');
-  await expect(page.locator('#trainer-card')).toContainText('Get 2 hits to win.');
-
-  await state(page,()=>{st.trainer=null;st.phase='play';return loadQuestion();});
-  await closeQualified(page,2);
-  await expect(page.locator('.wild-card')).toBeVisible();
-  await expect(page.locator('#trainer-card')).toHaveCount(0);
-
-  await state(page,()=>{st.wild=null;st.bonusWild=false;st.phase='play';return loadQuestion();});
-  await closeQualified(page,4);
-  await expect(page.locator('#trainer-card')).toContainText('Lass Mia wants to battle!');
-  expect(await state(page,()=>st.trainer.id)).toBe('mia');
-
-  await state(page,()=>{st.trainer=null;st.phase='play';return loadQuestion();});
-  await closeQualified(page,5);
-  await expect(page.locator('#trainer-go')).toBeVisible();
-  await expect(page.locator('#trainer-card')).toContainText('Ace Trainer Kim');
-  expect(await state(page,()=>st.roundsDone)).toBe(5);
-  expect(await state(page,()=>st.phase)).toBe('trainer');
+  expect(await state(page,()=>TRAINER_EVERY)).toBe(20);
+  // Nineteen right answers in, the next one is due but has not started.
+  await state(page,()=>{st.sinceBattle=18;});
+  await answer(page,true);
+  expect(await state(page,()=>({since:st.sinceBattle,owed:st.battleOwed}))).toEqual({since:19,owed:false});
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#nxt');
+  await expect(page.locator('.qtext')).toBeVisible();
+  // A wrong answer does not count.
+  await answer(page,false);
+  expect(await state(page,()=>st.sinceBattle)).toBe(19);
+  await answer(page,true);
+  // Due now, but the battle waits for Next. It never interrupts a question.
+  expect(await state(page,()=>({since:st.sinceBattle,owed:st.battleOwed,phase:st.phase}))).toEqual({since:0,owed:true,phase:'play'});
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#nxt');
+  await expect(page.locator('#trainer-title')).toHaveText('Youngster Joey wants to battle!');
+  await state(page,()=>{st.trainer.intro=false;st.trainer.over='lose';st.armAt=0;render();});
+  await page.click('#trainer-map');
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>st.phase)).toBe('play');
+  for(const name of ['Lass Mia','Bug Catcher Sam','Hiker Ben','Picnicker Liz','Youngster Joey']){
+    await dueBattle(page);
+    await expect(page.locator('#trainer-title')).toHaveText(`${name} wants to battle!`);
+    await state(page,()=>{st.trainer.intro=false;st.trainer.over='lose';st.armAt=0;render();});
+    await page.click('#trainer-map');
+    await expect(page.locator('.qtext')).toBeVisible();
+  }
   expect(errors).toEqual([]);
 });
 
-test('two hits win on question 2, and the prize is XP plus a star',async({page})=>{
+test('a warm-up holds an owed battle until it is over',async({page})=>{
+  const errors=await boot(page);
+  await state(page,()=>{
+    st.battleOwed=true;
+    st.warmup={sub:'math',home:2,tier:1,topic:'',queue:[0,1,2],at:0};
+  });
+  expect(await state(page,()=>battleReady())).toBe(false);
+  await state(page,()=>{st.warmup=null;});
+  expect(await state(page,()=>battleReady())).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('two hits win on question 2, and the prize is XP',async({page})=>{
   const errors=await boot(page);
   const items=await state(page,()=>({candy:st.items.candy,great:st.items.great}));
-  await openBattle(page,1);
+  await openBattle(page);
   await expect(page.locator('#trainer-card')).toContainText('Trainer Battle');
   await expect(page.locator('#trainer-q')).toHaveText('Question 1 of 3');
   await expect(page.locator('#trainer-mon')).toHaveText("Joey's Rattata");
@@ -122,9 +116,9 @@ test('two hits win on question 2, and the prize is XP plus a star',async({page})
   await expect(page.locator('#trainer-result')).toContainText('You beat Youngster Joey!');
   await expect(page.locator('#trainer-result')).toContainText('Rattata is all tired out. Great math!');
   await expect(page.locator('#trainer-result')).toContainText('+30 XP');
-  await expect(page.locator('#trainer-result')).toContainText('Trainer star on your map');
-  await expect(page.getByRole('button',{name:'See your map'})).toBeVisible();
-  expect(await state(page,()=>st.trainerStars)).toEqual(['joey']);
+  await expect(page.locator('#trainer-result')).not.toContainText('map');
+  await expect(page.getByRole('button',{name:'Keep going'})).toBeVisible();
+  expect(await state(page,()=>st.trainerWins)).toBe(1);
   expect(await state(page,()=>activeTM().xp)).toBe(afterWin);
   expect(await state(page,()=>st.team.some(t=>PKM[t.pi].n==='Rattata'))).toBe(false);
   expect(await state(page,()=>({candy:st.items.candy,great:st.items.great}))).toEqual(items);
@@ -135,26 +129,19 @@ test('two hits win on question 2, and the prize is XP plus a star',async({page})
   expect(await state(page,()=>st.phase)).toBe('trainer');
   await state(page,()=>{st.armAt=0;});
   await page.click('#trainer-map');
-  await expect(page.locator('#round-done')).toBeVisible();
-  expect(await state(page,()=>st.round.n)).toBe(10);
-  const roundXp=await state(page,()=>st.round.xp|0);
-  await expect(page.locator('#round-xp')).toHaveText(`+${roundXp} XP`);
-  const shown=await page.locator('.round-mark').allTextContents();
-  const order=await state(page,()=>{
-    const marks=st.round.marks.map(m=>m?'✓':'○');
-    return marks.filter(m=>m==='✓').concat(marks.filter(m=>m==='○'));
-  });
-  expect(shown.map(s=>s.trim())).toEqual(order);
+  // Back to regular play, on a fresh question.
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>({phase:st.phase,trainer:st.trainer,cor:st.cor}))).toEqual({phase:'play',trainer:null,cor:false});
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data);
   expect(saved.v).toBe(1);
-  expect(saved.trainerStars).toEqual(['joey']);
-  expect(saved.roundsDone).toBe(1);
+  expect(saved.trainerWins).toBe(1);
+  expect(saved.trainerNext).toBe(1);
   expect(errors).toEqual([]);
 });
 
 test('a hit, a miss, and a hit wins on question 3',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await answer(page,true);
   await answer(page,false);
   await expect(page.locator('#trainer-praise')).toHaveText("You kept trying. That's how trainers get strong!");
@@ -169,7 +156,7 @@ test('a hit, a miss, and a hit wins on question 3',async({page})=>{
 
 test('a miss shows that question\'s worked answer and cannot be tried again',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{
     const idx=QB.math[1].findIndex(q=>q[0]==='What is 2 + 3?');
     st.q=serveQuestion('math',1,idx,questionPname());
@@ -199,7 +186,7 @@ test('a miss shows that question\'s worked answer and cannot be tried again',asy
 
 test('help then a right answer is a hit, and the picture hint is allowed',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{
     const idx=QB.math[1].findIndex(q=>q[0]==='What is 2 + 3?');
     st.q=serveQuestion('math',1,idx,questionPname());
@@ -242,7 +229,7 @@ test('help then a right answer is a hit, and the picture hint is allowed',async(
 
 test('three questions without two hits lets the Pokémon get away',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{st.streak=0;});
   await answer(page,false);
   await page.click('#trainer-next');
@@ -255,12 +242,12 @@ test('three questions without two hits lets the Pokémon get away',async({page})
   await expect(page.locator('#trainer-result')).not.toContainText('0 hits');
   await expect(page.locator('#trainer-result')).toContainText('Every try makes you stronger.');
   await expect(page.locator('#trainer-xp')).toHaveCount(0);
-  expect(await state(page,()=>st.trainerStars||[])).toEqual([]);
-  await expect(page.getByRole('button',{name:'See your map'})).toBeVisible();
+  expect(await state(page,()=>st.trainerWins|0)).toBe(0);
+  await expect(page.getByRole('button',{name:'Keep going'})).toBeVisible();
   await expect(page.getByRole('button',{name:/rematch|battle again/i})).toHaveCount(0);
 
-  await state(page,()=>{st.trainer=null;st.phase='play';st.roundsDone=1;return loadQuestion();});
-  await openBattle(page,1);
+  await state(page,()=>{st.trainer=null;st.phase='play';return loadQuestion();});
+  await openBattle(page);
   await state(page,()=>{st.streak=0;});
   await answer(page,true);
   const gained=await state(page,()=>st.trainer.gained);
@@ -272,62 +259,7 @@ test('three questions without two hits lets the Pokémon get away',async({page})
   await expect(page.locator('#trainer-result')).toContainText('Nice try! You got 1 hit.');
   await expect(page.locator('#trainer-result')).toContainText(`+${gained} XP`);
   await expect(page.locator('#trainer-result')).not.toContainText('+30 XP');
-  expect(await state(page,()=>st.trainerStars||[])).toEqual([]);
-  expect(errors).toEqual([]);
-});
-
-test('a trainer round battles instead of the bonus catch',async({page})=>{
-  const errors=await boot(page);
-  await closeQualified(page,1);
-  await expect(page.locator('#trainer-go')).toBeVisible();
-  await expect(page.locator('.wild-card')).toHaveCount(0);
-  expect(await state(page,()=>st.bonusWild)).toBe(false);
-  expect(await state(page,()=>st.phase)).toBe('trainer');
-  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data);
-  expect(saved.roundsDone).toBe(1);
-  expect(saved.trainer.id).toBe('joey');
-  expect(saved.v).toBe(1);
-  expect(errors).toEqual([]);
-});
-
-test('a round that is not a trainer round still offers the bonus catch',async({page})=>{
-  const errors=await boot(page);
-  await closeQualified(page,0);
-  await expect(page.locator('.wild-card')).toBeVisible();
-  expect(await state(page,()=>st.bonusWild)).toBe(true);
-  await expect(page.locator('#trainer-card')).toHaveCount(0);
-  expect(await state(page,()=>st.phase)).toBe('wild');
-
-  await state(page,()=>{st.wild=null;st.bonusWild=false;st.phase='play';return loadQuestion();});
-  await closeQualified(page,2);
-  await expect(page.locator('.wild-card')).toBeVisible();
-  expect(await state(page,()=>st.bonusWild)).toBe(true);
-  await expect(page.locator('#trainer-card')).toHaveCount(0);
-  expect(errors).toEqual([]);
-});
-
-test('a Gym award ends the round with no battle',async({page})=>{
-  const errors=await boot(page);
-  await state(page,()=>{
-    st.roundsDone=1;
-    st.round.n=8;
-    st.round.right=8;
-    st.gymOffer.math={tier:1,cool:0};
-    st.stats.math.level=1;
-    st.badges.math=[];
-    st.cor=true;
-    st.phase='play';
-    render();
-  });
-  await page.click('[data-gym-start="math"]');
-  expect(await state(page,()=>st.phase)).toBe('gym');
-  await state(page,()=>{st.gym.lead=1;});
-  await answer(page,true);
-  await expect(page.locator('.award-card')).toBeVisible();
-  await expect(page.locator('#trainer-card')).toHaveCount(0);
-  expect(await state(page,()=>st.phase)).toBe('award');
-  expect(await state(page,()=>st.roundsDone)).toBe(2);
-  expect(await state(page,()=>st.trainer)).toBe(null);
+  expect(await state(page,()=>st.trainerWins|0)).toBe(0);
   expect(errors).toEqual([]);
 });
 
@@ -337,13 +269,11 @@ test('an evolution from the last question plays before the battle',async({page})
   await state(page,()=>{
     const tm=activeTM();
     tm.pi=0;tm.level=15;tm.xp=xpToNext(15)-5;tm.shiny=false;
-    st.pendingEvo=null;st.streak=0;st.roundsDone=1;
-    st.route={tier:1,step:1};
-    st.round=freshRound(10);
-    st.round.n=9;st.round.right=8;st.round.marks=Array(9).fill(1);
+    st.pendingEvo=null;st.streak=0;st.sinceBattle=TRAINER_EVERY-1;
     Math.random=()=>0.99;
   });
   await answer(page,true);
+  expect(await state(page,()=>st.battleOwed)).toBe(true);
   await expect(page.locator('#nxt')).toContainText('What\'s happening');
   await expect(page.locator('#trainer-card')).toHaveCount(0);
   await page.click('#nxt');
@@ -353,7 +283,7 @@ test('an evolution from the last question plays before the battle',async({page})
   expect(errors).toEqual([]);
 });
 
-test('an evolution earned in the battle plays after it, before round done',async({page})=>{
+test('an evolution earned in the battle plays after it, then play goes on',async({page})=>{
   test.setTimeout(40000);
   const errors=await boot(page);
   await state(page,()=>{
@@ -361,7 +291,7 @@ test('an evolution earned in the battle plays after it, before round done',async
     tm.pi=0;tm.level=15;tm.xp=xpToNext(15)-16;tm.shiny=false;
     st.pendingEvo=null;st.streak=0;
   });
-  await openBattle(page,1);
+  await openBattle(page);
   expect(await state(page,()=>st.pendingEvo)).toBe(null);
   await answer(page,true);
   expect(await state(page,()=>!!st.pendingEvo)).toBe(true);
@@ -374,16 +304,17 @@ test('an evolution earned in the battle plays after it, before round done',async
   await state(page,()=>{st.armAt=0;});
   await page.click('#trainer-map');
   await expect(page.locator('#evo-overlay.active')).toBeVisible();
-  await expect.poll(()=>state(page,()=>st.phase),{timeout:25000}).toBe('round');
+  await expect.poll(()=>state(page,()=>!!document.querySelector('#evo-overlay.active')),{timeout:25000}).toBe(false);
   expect(await state(page,()=>PKM[activeTM().pi].n)).toBe('Ivysaur');
-  await expect(page.locator('#round-done')).toBeVisible();
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>st.phase)).toBe('play');
   expect(errors).toEqual([]);
 });
 
 test('banked battle XP levels the new form, not the one waiting to evolve',async({page})=>{
   test.setTimeout(40000);
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{
     const tm=activeTM();
     tm.pi=0;tm.level=15;tm.shiny=false;
@@ -414,49 +345,10 @@ test('banked battle XP levels the new form, not the one waiting to evolve',async
   expect(errors).toEqual([]);
 });
 
-test('a round-ending wild evolves before that wild fight continues',async({page})=>{
-  test.setTimeout(40000);
-  const errors=await boot(page);
-  await state(page,()=>{
-    const tm=activeTM();
-    tm.pi=0;tm.level=15;tm.xp=xpToNext(15)-10;tm.shiny=false;
-    st.pendingEvo=null;st.streak=4;st.roundsDone=1;
-    st.route={tier:1,step:1};
-    st.round=freshRound(10);
-    st.round.n=9;st.round.right=8;st.round.marks=Array(9).fill(1);
-    const pi=PKM.findIndex(p=>p.n==='Pidgey');
-    st.wild={pi,level:6,shiny:false,correctStreak:1,misses:0};
-    st.phase='wild';
-    Math.random=()=>0.99;
-    return loadQuestion();
-  });
-  const asked=await page.locator('.qtext').innerText();
-  await answer(page,true);
-  await expect(page.locator('#nxt')).toContainText('What\'s happening');
-  expect(await state(page,()=>st.phase)).toBe('play');
-  expect(await state(page,()=>({evo:!!st.pendingEvo,wild:!!(st.round&&st.round.holdWild),name:st.wild&&PKM[st.wild.pi].n}))).toEqual({
-    evo:true,wild:true,name:'Pidgey',
-  });
-  await page.click('#nxt');
-  await expect(page.locator('#evo-overlay.active')).toBeVisible();
-  await expect.poll(()=>state(page,()=>st.phase),{timeout:25000}).toBe('wild');
-  expect(await state(page,()=>PKM[activeTM().pi].n)).toBe('Ivysaur');
-  expect(await state(page,()=>st.wild&&PKM[st.wild.pi].n)).toBe('Pidgey');
-  expect(await state(page,()=>st.wild.correctStreak)).toBe(2);
-  expect(await page.locator('.qtext').innerText()).toBe(asked);
-  await expect(page.locator('#trainer-go')).toHaveCount(0);
-  await page.click('#flee');
-  await expect(page.locator('#trainer-go')).toBeVisible();
-  expect(errors).toEqual([]);
-});
-
 test('a wild already out finishes before the trainer battle',async({page})=>{
   const errors=await boot(page);
   await state(page,()=>{
-    st.roundsDone=1;
-    st.route={tier:1,step:1};
-    st.round=freshRound(10);
-    st.round.n=9;st.round.right=8;st.round.marks=Array(9).fill(1);
+    st.sinceBattle=TRAINER_EVERY-1;
     st.streak=0;st.pendingEvo=null;
     const pi=PKM.findIndex(p=>p.n==='Pidgey');
     st.wild={pi,level:6,shiny:false,correctStreak:0,misses:0};
@@ -464,18 +356,25 @@ test('a wild already out finishes before the trainer battle',async({page})=>{
     return loadQuestion();
   });
   await answer(page,true);
+  expect(await state(page,()=>({phase:st.phase,owed:st.battleOwed}))).toEqual({phase:'wild',owed:true});
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#nxt');
   expect(await state(page,()=>st.phase)).toBe('wild');
-  expect(await state(page,()=>st.round.holdWild)).toBe(true);
   await page.click('#flee');
+  // Running away keeps the open question, so it is answered before the battle.
+  expect(await state(page,()=>({wild:st.wild,phase:st.phase}))).toEqual({wild:null,phase:'play'});
+  await expect(page.locator('#trainer-go')).toHaveCount(0);
+  await answer(page,true);
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#nxt');
   await expect(page.locator('#trainer-go')).toBeVisible();
-  expect(await state(page,()=>st.wild)).toBe(null);
   await expect(page.locator('.wild-card')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
 test('reload mid-battle resumes the same trainer, hits, and question',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   const first=await page.locator('.qtext').innerText();
   await answer(page,true);
   const second=await page.locator('.qtext').innerText();
@@ -500,7 +399,7 @@ test('reload mid-battle resumes the same trainer, hits, and question',async({pag
 
 test('no wild Pokémon shows up during a battle',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{Math.random=()=>0;});
   await answer(page,true);
   expect(await state(page,()=>({phase:st.phase,wild:st.wild}))).toEqual({phase:'trainer',wild:null});
@@ -510,12 +409,10 @@ test('no wild Pokémon shows up during a battle',async({page})=>{
   expect(errors).toEqual([]);
 });
 
-test('battle answers add no round marks, and they do count on the mastery tape',async({page})=>{
+test('battle answers do not count toward the next battle, and they do count on the mastery tape',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
-  const marks=await state(page,()=>st.round.marks.slice());
-  const n=await state(page,()=>st.round.n);
-  expect(marks).toHaveLength(10);
+  await openBattle(page);
+  expect(await state(page,()=>({since:st.sinceBattle,owed:st.battleOwed}))).toEqual({since:0,owed:false});
   const before=await state(page,()=>{
     const day=localISO(new Date());
     return (st.log[day]&&st.log[day]['math|@|1'])||'';
@@ -526,15 +423,14 @@ test('battle answers add no round marks, and they do count on the mastery tape',
     return (st.log[day]&&st.log[day]['math|@|1'])||'';
   });
   expect(after).toBe(before+'1');
-  expect(await state(page,()=>st.round.marks)).toEqual(marks);
-  expect(await state(page,()=>st.round.n)).toBe(n);
+  expect(await state(page,()=>st.sinceBattle)).toBe(0);
   await answer(page,false);
   const missed=await state(page,()=>{
     const day=localISO(new Date());
     return (st.log[day]&&st.log[day]['math|@|1'])||'';
   });
   expect(missed).toBe(after+'0');
-  expect(await state(page,()=>st.round.marks)).toEqual(marks);
+  expect(await state(page,()=>st.sinceBattle)).toBe(0);
   expect(errors).toEqual([]);
 });
 
@@ -544,10 +440,12 @@ test('a warm-up in progress deals those questions and hides the Warm-up tag',asy
     st.stats.math.level=2;
     st.badges.math=[1];
     st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
-    st.warmup={sub:'math',home:2,tier:1,topic:'Adding',queue:[0,1,2],at:0};
     st.stats.math.ws=0;
   });
-  await openBattle(page,1);
+  // A battle does not start during a warm-up, but a battle miss can start one.
+  await dueBattle(page);
+  await state(page,()=>{st.warmup={sub:'math',home:2,tier:1,topic:'Adding',queue:[0,1,2],at:0};});
+  await page.click('#trainer-go');
   expect(await state(page,()=>!!st.q.warmup)).toBe(true);
   await expect(page.locator('.warmup-tag')).toHaveCount(0);
   await expect(page.locator('.warmup-say')).toHaveCount(0);
@@ -559,7 +457,7 @@ test('a warm-up in progress deals those questions and hides the Warm-up tag',asy
 
 test('a battle miss on this tier can start the warm-up',async({page})=>{
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{st.stats.math.ws=2;st.stats.math.level=1;st.warmup=null;});
   await answer(page,false);
   expect(await state(page,()=>!!st.warmup)).toBe(true);
@@ -572,12 +470,11 @@ test('the battle uses the same review mix as practice',async({page})=>{
   await state(page,()=>{
     st.stats.math.level=2;
     st.badges.math=[1];
-    st.reviewCount.math=4;
-    st.review=[];
-    st.warmup=null;
     st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
   });
-  await openBattle(page,1);
+  await dueBattle(page);
+  await state(page,()=>{st.reviewCount.math=4;st.review=[];st.warmup=null;});
+  await page.click('#trainer-go');
   expect(await state(page,()=>!!st.q.bankReview)).toBe(true);
   expect(errors).toEqual([]);
 });
@@ -585,7 +482,7 @@ test('the battle uses the same review mix as practice',async({page})=>{
 test('Reduce Motion keeps the battle still and the Hit tag visible',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});
   const errors=await boot(page);
-  await openBattle(page,1);
+  await openBattle(page);
   await answer(page,true);
   await expect(page.locator('#trainer-hit')).toBeVisible();
   const motion=await page.evaluate(()=>{
@@ -638,26 +535,65 @@ test('an old save without the new fields loads and still saves as version 1',asy
     candy:st.items.candy,
     great:st.items.great,
     v:SAVE_V,
-    done:st.roundsDone|0,
-    stars:(st.trainerStars||[]).slice(),
+    since:st.sinceBattle|0,
+    owed:!!st.battleOwed,
+    wins:st.trainerWins|0,
     trainer:st.trainer||null,
   }))).toEqual({
     phase:'play',mon:'Bulbasaur',level:8,xp:10,candy:1,great:2,
-    v:1,done:0,stars:[],trainer:null,
+    v:1,since:0,owed:false,wins:0,trainer:null,
   });
   await answer(page,true);
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
   expect(stored.v).toBe(1);
   expect(stored.kids[0].data.v).toBe(1);
   expect(stored.kids[0].data.team[0].num).toBe('#001');
-  expect(stored.kids[0].data.roundsDone).toBeUndefined();
-  expect(stored.kids[0].data.trainerStars).toBeUndefined();
+  expect(stored.kids[0].data.sinceBattle).toBe(1);
+  expect(stored.kids[0].data.battleOwed).toBeUndefined();
+  expect(stored.kids[0].data.trainerWins).toBeUndefined();
   expect(stored.kids[0].data.trainer).toBeUndefined();
   expect(errors).toEqual([]);
 });
 
+test('a save from the rounds days keeps its owed battle and its trainer stars',async({page})=>{
+  const save={
+    v:1,roster:1,activeId:'simon',
+    kids:[{
+      id:'simon',name:'Simon',avatar:'#001',
+      data:{
+        v:1,starter:0,activeIdx:0,
+        team:[{num:'#001',level:8,xp:10}],
+        dex:['#001'],
+        subject:'math',
+        stats:{
+          math:{cor:4,att:4,level:1,cs:0,ws:0},
+          reading:{cor:0,att:0,level:1,cs:0,ws:0},
+          science:{cor:0,att:0,level:1,cs:0,ws:0},
+        },
+        badges:{math:[],reading:[],science:[]},
+        items:{candy:1,great:2},
+        settings:{grade:'auto',round:15},
+        round:{n:10,right:8,len:10,marks:[1,1,1,1,1,1,1,1,0,0],xp:40,closed:true,battleOwed:true},
+        roundsDone:4,
+        trainerStars:['joey','mia'],
+        trainerNext:2,
+        route:{tier:1,step:5},
+      },
+    }],
+  };
+  const errors=await openGame(page,{save});
+  // The owed battle starts on load, with the next trainer in turn.
+  await expect(page.locator('#trainer-title')).toHaveText('Bug Catcher Sam wants to battle!');
+  expect(await state(page,()=>({wins:st.trainerWins,next:st.trainerNext,owed:st.battleOwed}))).toEqual({wins:2,next:3,owed:false});
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data);
+  for(const gone of ['round','roundsDone','trainerStars','route'])expect(stored[gone]).toBeUndefined();
+  expect(stored.settings).toEqual({grade:'auto'});
+  expect(stored.trainerWins).toBe(2);
+  expect(errors).toEqual([]);
+});
+
 async function missScreen(page){
-  await openBattle(page,1);
+  await openBattle(page);
   await state(page,()=>{
     const idx=QB.math[1].findIndex(q=>q[0].startsWith('Which holds'));
     st.q=serveQuestion('math',1,idx,questionPname());
@@ -730,7 +666,7 @@ test('battle answers are as tall as the tablet question buttons',async({page})=>
 
 test('a hit sits beside the partner, and a miss turns its dot grey',async({page})=>{
   const errors=await boot(page);
-  await closeQualified(page,1);
+  await dueBattle(page);
   await expect(page.locator('#trainer-card .trainer-icon')).toBeVisible();
   await page.click('#trainer-go');
   await answer(page,true);
@@ -753,7 +689,7 @@ test('a hit sits beside the partner, and a miss turns its dot grey',async({page}
 
 test('a hit keeps Hit! beside the partner on a short landscape screen',async({page})=>{
   const errors=await boot(page);
-  await closeQualified(page,1);
+  await dueBattle(page);
   await page.click('#trainer-go');
   await answer(page,true);
   await expect(page.locator('#trainer-hit')).toBeVisible();
@@ -819,7 +755,7 @@ test('trainer battle screens fit an iPad and a phone',async({page})=>{
     await page.setViewportSize({width:768,height:1024});
   }
 
-  await closeQualified(page,1);
+  await dueBattle(page);
   await expect(page.locator('#trainer-go')).toBeVisible();
   const intro=await page.locator('#trainer-card').evaluate(el=>{
     const s=getComputedStyle(el);
@@ -872,12 +808,10 @@ test('trainer battle screens fit an iPad and a phone',async({page})=>{
 
   await state(page,()=>{st.armAt=0;});
   await page.click('#trainer-map');
-  await expect(page.locator('#round-done')).toBeVisible();
-  await shot('battle_round_done');
+  await expect(page.locator('.qtext')).toBeVisible();
 
-  await state(page,()=>{st.armAt=0;st.trainerNext=0;});
-  await page.click('#round-again');
-  await openBattle(page,4);
+  await state(page,()=>{st.trainerNext=0;});
+  await openBattle(page);
   await answer(page,false);
   await page.click('#trainer-next');
   await answer(page,false);

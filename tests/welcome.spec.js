@@ -129,8 +129,8 @@ test("Let's go! lands on question 1 and Back from there is Who's playing",async(
   await expect(page.locator('.qtext')).toBeVisible();
   await expect(page.getByText("Who's playing?")).toBeHidden();
   await expect(page.locator('.starter-card')).toBeHidden();
-  const landed=await state(page,()=>({phase:st.phase,n:st.round.n,att:st.stats.math.att,pending:[...pendingWelcomeIds]}));
-  expect(landed).toEqual({phase:'play',n:0,att:0,pending:[]});
+  const landed=await state(page,()=>({phase:st.phase,since:st.sinceBattle,att:st.stats.math.att,pending:[...pendingWelcomeIds]}));
+  expect(landed).toEqual({phase:'play',since:0,att:0,pending:[]});
   await page.goBack();
   await expect(page.getByText("Who's playing?")).toBeVisible();
   await page.goForward();
