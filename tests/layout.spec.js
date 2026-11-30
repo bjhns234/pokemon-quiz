@@ -343,7 +343,7 @@ test('short landscape keeps the question, gym endings, and the trainer form tapp
     ['lose','Brave try'],
     ['help','not a loss'],
     ['hits','You landed some hits'],
-    ['win','You earned the'],
+    ['win','You passed'],
   ];
   for(const [kind,copy] of endings){
     await showGymEnding(page,kind);
