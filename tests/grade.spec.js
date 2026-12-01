@@ -140,7 +140,7 @@ test('locking kindergarten stays in tier 1, and a Gym win gives the badge only',
   await state(page,()=>{st.gym.lead=1;});
   await answer(page,true);
   await expect(page.locator('.award-card')).toBeVisible();
-  await expect(page.locator('.award-card')).toContainText('Bolt Badge');
+  await expect(page.locator('.award-card')).toContainText('Kindergarten Math Badge');
   await expect(page.locator('.award-sub')).toHaveText('You earned the badge!');
   await expect(page.locator('.award-card')).not.toContainText('Same questions');
   expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math]}))).toEqual({level:1,badges:[1]});

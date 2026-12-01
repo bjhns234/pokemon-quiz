@@ -284,7 +284,7 @@ test('the parent page stays behind a math check and shows each child apart',asyn
   const samCard=page.locator('[data-kid-name="Sam"]');
   await expect(page.locator('[data-progress-for="maya"] .parent-practice')).toContainText('Practice adding.');
   await expect(mayaCard).not.toContainText('rhyming');
-  await expect(mayaCard).toContainText('Bolt Badge');
+  await expect(mayaCard.locator('.parent-passed')).toHaveText('Passed: Kindergarten math');
   await expect(mayaCard).not.toContainText('8 right out of 10');
   await expect(mayaCard).toContainText('Last 4 answers: 2 right');
   await expect(mayaCard.locator('.parent-focus')).toHaveCount(0);
@@ -295,15 +295,14 @@ test('the parent page stays behind a math check and shows each child apart',asyn
   await expect(mayaCard).not.toContainText('Reading');
   await expect(mayaCard).toContainText('Trying these again');
   await expect(mayaCard).toContainText('What is 1 + 2?');
-  await expect(mayaCard).not.toContainText('Charge Badge');
+  await expect(mayaCard).not.toContainText('1st grade math');
   await expect(mayaCard).not.toContainText('Missed topics start from this update');
   await expect(mayaCard).not.toContainText('1st-grade adding and subtracting');
 
   await expect(page.locator('[data-progress-for="sam"] .parent-practice')).toContainText('Play a little more and this will say what to practice.');
   await expect(samCard).not.toContainText('time, and money');
   await expect(samCard).not.toContainText('2nd-grade');
-  await expect(samCard).toContainText('Bolt Badge');
-  await expect(samCard).toContainText('Charge Badge');
+  await expect(samCard.locator('.parent-passed')).toHaveText('Passed: Kindergarten math, 1st grade math');
   await expect(samCard).toContainText('3 right out of 5');
   await expect(samCard).not.toContainText('5 right out of 7');
   await expect(samCard.locator('.parent-focus')).toHaveCount(0);

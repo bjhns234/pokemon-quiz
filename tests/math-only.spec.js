@@ -284,7 +284,7 @@ async function passParentGate(page){
   await page.click('#parent-go');
 }
 
-test('empty badge copy does not say there is no badge',async({page})=>{
+test('a hidden subject badge stays out of the badge case and Parents',async({page})=>{
   const save=progressSave('reading');
   save.kids[0].data.stats.math={cor:4,att:5,level:1,cs:0,ws:0};
   save.kids[0].data.stats.reading={cor:8,att:9,level:1,cs:0,ws:0};
@@ -293,22 +293,23 @@ test('empty badge copy does not say there is no badge',async({page})=>{
   save.kids[0].data.review=[];
   const errors=await openGame(page,{save});
   await page.click('#nav-pdx');
-  await expect(page.locator('.gym-wait')).toHaveText('Win a Gym battle to earn a badge!');
-  await expect(page.locator('#pokedex-page')).not.toContainText('Tale Badge');
-  await expect(page.locator('#pokedex-page')).not.toContainText('first badge');
+  // Math only: three locked math slots, no reading slot.
+  await expect(page.locator('.badge-slot.locked')).toHaveCount(3);
+  await expect(page.locator('.badge-slot.got')).toHaveCount(0);
+  await expect(page.locator('#pokedex-page')).not.toContainText('Reading');
   await page.click('#parents-link');
   await passParentGate(page);
   const card=page.locator('[data-kid-name="Maya"]');
   await expect(card).toContainText('4 right out of 5');
   await expect(card).not.toContainText('No badges yet');
-  await expect(card).not.toContainText('Badges');
-  await expect(card).not.toContainText('Tale Badge');
+  await expect(card.locator('.parent-passed')).toHaveCount(0);
+  await expect(card).not.toContainText('Reading');
   await expect(card.locator('.parent-focus')).toHaveCount(0);
   expect(await state(page,()=>st.badges.reading.slice())).toEqual([1]);
   expect(errors).toEqual([]);
 });
 
-test('a gym prize says new questions are unlocked',async({page})=>{
+test('a gym prize names the grade passed and the one that is next',async({page})=>{
   await openGame(page);
   await startGame(page);
   await state(page,()=>{
@@ -316,5 +317,19 @@ test('a gym prize says new questions are unlocked',async({page})=>{
     st.award={sub:'math',tier:1,again:true};
     render();
   });
-  await expect(page.locator('.award-sub')).toHaveText('New questions unlocked!');
+  await expect(page.locator('.award-title')).toHaveText('You passed kindergarten math!');
+  await expect(page.locator('.award-sub')).toHaveText('1st grade math is next.');
+});
+
+test('the Pokédex badge case shows each grade, earned or locked',async({page})=>{
+  const errors=await openGame(page);
+  await startGame(page);
+  await state(page,()=>{st.badges.math=[1];save();});
+  await page.click('#nav-pdx');
+  const got=page.locator('.badge-slot.got');
+  await expect(got).toHaveCount(1);
+  await expect(got).toHaveText(/Kindergarten/);
+  await expect(got).toHaveAttribute('aria-label','Kindergarten Math Badge, earned');
+  await expect(page.locator('.badge-slot.locked')).toHaveText([/1st grade/,/2nd grade/]);
+  expect(errors).toEqual([]);
 });

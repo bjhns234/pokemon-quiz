@@ -34,7 +34,7 @@ test('the battle stays locked until the open question is finished',async({page})
     render();
   });
   await expect(page.locator('[data-gym-start="math"]')).toHaveCount(0);
-  await expect(page.locator('#game .gym-wait')).toHaveCount(0);
+  await expect(page.locator('#game .badge-case')).toHaveCount(0);
   await expect(page.locator('.gym-invite')).toHaveCount(0);
   await state(page,()=>{st.cor=true;render();});
   await expect(page.locator('[data-gym-start="math"]')).toBeVisible();
@@ -77,11 +77,14 @@ test('a win opens the next tier, awards the badge, and pays the prizes',async({p
   expect(after.great).toBe(1);
   expect(after.xp-before).toBe(pay+await state(page,()=>GYM_BONUS_XP));
   expect(after.partner).toContainEqual(['#025',await state(page,()=>GYM_PARTNER_LEVEL),false]);
-  await expect(page.locator('[data-badge="math-1"]')).toContainText('Bolt Badge');
+  await expect(page.locator('[data-badge="math-1"]')).toContainText('Kindergarten Math Badge');
+  await expect(page.locator('.award-title')).toHaveText('You passed kindergarten math!');
+  await expect(page.locator('.award-sub')).toHaveText('1st grade math is next.');
   await expect(page.locator('.award-card')).toContainText('joined your team');
   await expect(page.locator('.award-card')).toContainText('Rare Candy');
   await expect(page.locator('.award-card')).toContainText('Great Ball');
-  await expect(page.locator('body')).not.toContainText(/Level|Grade|defeated|you lost/i);
+  // The grade is named on purpose now: it says what the badge means.
+  await expect(page.locator('body')).not.toContainText(/Level|defeated|you lost/i);
 
   await state(page,()=>{st.armAt=0;});
   await page.click('#award-go');
@@ -378,7 +381,8 @@ test('three gym misses do not drop the tier or its badge',async({page})=>{
   expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math].sort(),phase:st.phase}))).toEqual({
     level:3,badges:[1,2],phase:'award',
   });
-  await expect(page.locator('[data-badge="math-2"]')).toContainText('Charge Badge');
+  await expect(page.locator('[data-badge="math-2"]')).toContainText('1st Grade Math Badge');
+  await expect(page.locator('.award-title')).toHaveText('You passed 1st grade math!');
   await page.reload();
   expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math].sort()}))).toEqual({level:1,badges:[1,2]});
 });
@@ -590,7 +594,7 @@ test('a reading Gym on the harder tier is timed and awards the Legend Badge',asy
   await expect(page.locator('#gym-time')).toBeVisible();
   await state(page,()=>{st.gym.lead=1;});
   await answer(page,true);
-  await expect(page.locator('[data-badge="reading-3"]')).toContainText('Legend Badge');
+  await expect(page.locator('[data-badge="reading-3"]')).toContainText('2nd Grade Reading Badge');
   expect(await state(page,()=>st.stats.reading.level)).toBe(4);
 });
 
