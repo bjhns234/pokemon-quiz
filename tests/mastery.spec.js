@@ -84,7 +84,7 @@ test('29 eligible tries do not open a Gym, and the 30th on a second day does',as
   expect(snap.qualified).toBeGreaterThanOrEqual(2);
   expect(snap.open).toBe(true);
   expect(await state(page,()=>st.gymOffer.math)).toEqual({tier:1,cool:0});
-  await expect(page.locator('.gym-invite')).toContainText('Pikachu wants a Gym battle!');
+  await expect(page.locator('.gym-invite')).toContainText('Eevee wants a Gym battle!');
   await expect(page.locator('[data-gym-start="math"]')).toBeVisible();
   await expect(page.locator('[data-gym-later="math"]')).toBeVisible();
   expect(errors).toEqual([]);
