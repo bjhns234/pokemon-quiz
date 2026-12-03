@@ -728,6 +728,15 @@ test('each Gym battle has a new leader, and a win brings that leader home',async
   const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data);
   expect(saved.gymLeaderNext).toBe(2);
   expect(saved.award.leader).toBe('Psyduck');
+  // The badge keeps who was beaten for it, and shows them on a bronze medal.
+  expect(saved.badgeLeaders).toEqual({math:{1:'Psyduck'}});
+  await expect(page.locator('[data-badge="math-1"]')).toHaveAttribute('aria-label','Kindergarten Math Badge, won against Psyduck');
+  await expect(page.locator('[data-badge="math-1"] .badge-art')).toHaveClass(/m-bronze/);
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#award-go');
+  await page.reload();
+  await page.click('#nav-pdx');
+  await expect(page.locator('.badge-slot.got')).toHaveAttribute('aria-label','Kindergarten Math Badge, won against Psyduck');
   expect(errors).toEqual([]);
 });
 
