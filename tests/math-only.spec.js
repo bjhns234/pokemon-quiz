@@ -149,8 +149,10 @@ test('a reading or science save loads into math with the same progress',async({p
     expect(got.best).toBe(9);
     const placed=JSON.parse(JSON.stringify(progressSave(subject).kids[0].data.stats));
     placed.math.level=1;placed.reading.level=1;placed.science.level=1;
+    // A save from before Roots gets a fresh Roots entry.
+    placed.roots={cor:0,att:0,level:1,cs:0,ws:0};
     expect(got.stats).toEqual(placed);
-    expect(got.badges).toEqual(progressSave(subject).kids[0].data.badges);
+    expect(got.badges).toEqual({...progressSave(subject).kids[0].data.badges,roots:[]});
     expect(got.gym).toBeNull();
     const disk=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data.subject);
     expect(disk).toBe(subject);
@@ -200,8 +202,9 @@ test('putting every subject back in the flag restores the old game',async({page}
   await expect(page.locator('#subj-btn')).toContainText('Math');
   await page.click('#subj-btn');
   await expect(page.getByText('What do you want to practice?')).toBeVisible();
-  expect(await page.locator('.subj-opt').count()).toBe(4);
-  for(const sub of ['math','reading','science','mix']){
+  // Mix is gone: one subject at a time.
+  expect(await page.locator('.subj-opt').count()).toBe(3);
+  for(const sub of ['math','reading','science']){
     await expect(page.locator(`.subj-opt[data-subj="${sub}"]`)).toBeVisible();
   }
   await page.click('[data-subj="reading"]');
@@ -210,23 +213,15 @@ test('putting every subject back in the flag restores the old game',async({page}
   await nextQuestion(page);
   expect(await state(page,()=>st.q.subject)).toBe('reading');
 
-  const mixed=await state(page,()=>{
-    st.subject=SUBJ_MIX;
-    st.review=[{sub:'reading',lv:1,idx:0,wins:0,due:0,why:'miss'}];
-    const seen=new Set();
-    st.review=[];
-    for(let i=0;i<12;i++){loadQuestion();seen.add(st.q.subject);}
+  // A picked subject holds, even with a Rematch due in another one.
+  const held=await state(page,()=>{
     st.subject='math';
     st.review=[{sub:'reading',lv:1,idx:0,wins:0,due:0,why:'miss'}];
-    const held=[];
-    for(let i=0;i<4;i++){loadQuestion();held.push(st.q.subject);}
-    st.subject=SUBJ_MIX;
-    loadQuestion();
-    return {seen:[...seen].sort(),held,rematch:st.q.subject};
+    const out=[];
+    for(let i=0;i<4;i++){loadQuestion();out.push(st.q.subject);}
+    return out;
   });
-  expect(mixed.seen).toEqual(['math','reading','science']);
-  expect(mixed.held).toEqual(['math','math','math','math']);
-  expect(mixed.rematch).toBe('reading');
+  expect(held).toEqual(['math','math','math','math']);
 
   const loaded=await state(page,()=>parseGameSave({
     v:1,starter:0,activeIdx:0,team:[{num:'#004',level:8,xp:15}],dex:['#004'],

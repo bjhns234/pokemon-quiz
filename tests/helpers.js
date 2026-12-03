@@ -6,10 +6,15 @@ const GAME_URL=pathToFileURL(path.join(__dirname,'..','index.html')).href;
 // the sprite CDN being up -- a missing sprite is just a broken image. `save`, if
 // given, is written to localStorage before the page's own script runs, which is
 // how a returning player's session is reproduced.
-async function openGame(page,{save}={}){
+// Most tests were written for the math-only game, so that is the default.
+// Pass subjects:['math','roots'] for the game as it ships.
+async function openGame(page,{save,subjects=['math']}={}){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
+  // A page variable, not localStorage: a storage write at page start can race
+  // the save the previous page just made, and lose it on a reload.
+  await page.addInitScript(v=>{window.__PKQ_SUBJECTS=v;},subjects);
   if(save)await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
   await page.goto(GAME_URL);
   return errors;

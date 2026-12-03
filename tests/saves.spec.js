@@ -16,7 +16,7 @@ test('a save from before subjects, records, shinies and Rematches still loads',a
   expect(s).toEqual({phase:'play',team:[['#001',7,false]],subject:'mix',q:'math',best:0,review:[],math:1,hasQ:true});
   // No mastery tape: he starts at Kindergarten and keeps the badge.
   expect(await state(page,()=>({badges:st.badges,timerOff:'timerOff' in st,items:st.items,offer:st.gymOffer.math,gym:st.gym}))).toEqual({
-    badges:{math:[1],reading:[],science:[]},timerOff:false,items:{candy:0,great:0},offer:null,gym:null,
+    badges:{math:[1],reading:[],science:[],roots:[]},timerOff:false,items:{candy:0,great:0},offer:null,gym:null,
   });
   expect(errors).toEqual([]);
 });
