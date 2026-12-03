@@ -103,3 +103,36 @@ test('a save from before Roots loads with Roots at Stella',async({page})=>{
   expect(await state(page,()=>({mb:st.badges.math,roots:st.stats.roots.level,rb:st.badges.roots,sub:st.subject}))).toEqual({mb:[1],roots:1,rb:[],sub:'math'});
   expect(errors).toEqual([]);
 });
+
+test('there is no Mix, and a new trainer picks Math or Roots before the first question',async({page})=>{
+  const errors=await openGame(page,{subjects:SHIPPED});
+  await page.evaluate(()=>pickStarter(0,false));
+  expect(await state(page,()=>({phase:st.phase,q:st.q}))).toEqual({phase:'subject',q:null});
+  await expect(page.locator('.subj-opt')).toHaveCount(2);
+  expect(await page.locator('.subj-opt').evaluateAll(b=>b.map(x=>x.dataset.subj))).toEqual(['math','roots']);
+  await expect(page.locator('body')).not.toContainText('Mix it up');
+  // Dealing a question without a pick sends him back to the chooser.
+  await state(page,()=>{st.phase='play';return loadQuestion();});
+  expect(await state(page,()=>({phase:st.phase,q:st.q}))).toEqual({phase:'subject',q:null});
+  await page.click('[data-subj="roots"]');
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>({sub:st.subject,q:st.q.subject}))).toEqual({sub:'roots',q:'roots'});
+  expect(errors).toEqual([]);
+});
+
+test('a save left on Mix comes back to the chooser',async({page})=>{
+  const save={
+    v:1,roster:1,activeId:'simon',
+    kids:[{id:'simon',name:'Simon',avatar:'#001',data:{
+      v:1,starter:0,activeIdx:0,team:[{num:'#001',level:8,xp:10}],dex:['#001'],subject:'mix',
+      stats:{math:{cor:0,att:0,level:1,cs:0,ws:0}},badges:{math:[]},items:{candy:0,great:0},settings:{grade:'auto'},
+    }}],
+  };
+  const errors=await openGame(page,{save,subjects:SHIPPED});
+  await expect(page.locator('.subj-opt')).toHaveCount(2);
+  expect(await state(page,()=>({phase:st.phase,q:st.q}))).toEqual({phase:'subject',q:null});
+  await page.click('[data-subj="math"]');
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>st.subject)).toBe('math');
+  expect(errors).toEqual([]);
+});

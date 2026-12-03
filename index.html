@@ -1712,10 +1712,12 @@ function enabledSubjects(){
 }
 function subjectOn(sub){return enabledSubjects().indexOf(sub)>=0;}
 function multiSubject(){return enabledSubjects().length>1;}
+// One subject at a time. Mix is no longer offered; a save still set to it
+// is asked to pick when it comes back to play.
 function subjectChoices(){
-  const on=enabledSubjects();
-  return on.length>1?[...on,SUBJ_MIX]:on.slice();
+  return enabledSubjects().slice();
 }
+function subjectPicked(s){return !!(s&&s.subject&&s.subject!==SUBJ_MIX&&subjectOn(s.subject));}
 // Which subject to ask right now. A saved choice the flag turned off is not
 // rewritten; this only picks an enabled subject to deal (math, unless the
 // list says otherwise).
@@ -3095,6 +3097,11 @@ function parkHiddenSubject(s){
   if(s.phase==='subject'&&!multiSubject()){
     s.phase=s.subjectReturn||(s.team&&s.team.length?'play':'starter');
     s.subjectReturn=null;
+  }
+  // With more than one subject he has to pick one before playing.
+  if(multiSubject()&&s.phase==='play'&&!subjectPicked(s)){
+    s.subjectReturn='play';
+    s.phase='subject';
   }
 }
 
@@ -7129,6 +7136,14 @@ function pickDealtQuestion(pname){
   return q;
 }
 async function loadQuestion(){
+  // No question until a subject is picked: Math or Roots, never a blend.
+  if(st.phase==='play'&&multiSubject()&&!subjectPicked(st)){
+    st.subjectReturn='play';
+    st.phase='subject';
+    st.q=null;
+    render();
+    return;
+  }
   // A battle that came due starts in place of the next regular question:
   // after a Next, a wild fight, an evolution, a prize, or a reload.
   if(battleReady()){
