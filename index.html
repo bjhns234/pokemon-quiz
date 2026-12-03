@@ -2820,7 +2820,14 @@ const GYM_TIMER_MS=25000;
 const GYM_TIMER_MIN_TIER=3; // grade 2 up: math tier 3+, and the same tier elsewhere
 const GYM_BONUS_XP=80;
 const GYM_PARTNER_LEVEL=8; // under every gym partner's evoAt, so the prize still gets to grow
-const GYM_LEADER={math:'Pikachu',reading:'Eevee',science:'Psyduck'};
+// A different Gym leader each battle, in this order, for every subject. Each
+// is a first-stage Pokémon that evolves after GYM_PARTNER_LEVEL, because a win
+// brings the leader home as a partner that still gets to grow.
+const GYM_LEADERS=['Pikachu','Eevee','Psyduck','Growlithe','Riolu','Gible','Vulpix','Dratini','Shinx','Machop','Ralts','Larvitar','Mareep','Bagon','Axew','Dreepy'];
+function knownLeader(name){return GYM_LEADERS.indexOf(name)>=0?name:GYM_LEADERS[0];}
+// Who the next Gym invite and battle are with. A rematch is someone new.
+function nextGymLeader(){return GYM_LEADERS[(st.gymLeaderNext|0)%GYM_LEADERS.length];}
+function gymLeaderName(g){return g&&g.leader?knownLeader(g.leader):nextGymLeader();}
 // Tiers that end in a Gym, and so have a badge. The badge is named for the
 // grade it finishes, so a child and a parent can both read what it means.
 const GYM_TIERS={math:3,reading:3,science:2};
@@ -2899,6 +2906,7 @@ function mkState(saved){
     // a rematch. Not now does not set this.
     gymOffer:{math:null,reading:null,science:null},
     gym:null,
+    gymLeaderNext:0,
     award:null,
     items:{candy:0,great:0},
     // Tiers whose Gym prize was already paid. Survives a level drop, so winning
@@ -2952,6 +2960,7 @@ function mkState(saved){
     s.badges=saved.badges;
     s.gymOffer=saved.gymOffer;
     s.gym=saved.gym;
+    s.gymLeaderNext=Math.max(0,saved.gymLeaderNext|0);
     s.award=saved.award;
     s.items=saved.items;
     s.prizes=saved.prizes;
@@ -3053,6 +3062,7 @@ function gamePayload(){
     // ruled-out answers, and the thinking time left. A solved one advances
     // on load so the same hit cannot score twice.
     gym:gymPayload(),
+    gymLeaderNext:(st.gymLeaderNext|0)>0?st.gymLeaderNext|0:undefined,
     award:st.award||undefined,
     practice:parsePractice(st.practice),
     // Optional. Old saves have none; an empty log is the same as missing.
@@ -3337,6 +3347,8 @@ function parseGameSave(data){
         const wrong=Array.isArray(g.wrong)?g.wrong.map(i=>i|0).filter(i=>i>=0&&i<4):[];
         gym={
           sub:g.sub,tier:g.tier|0,queue,qi,kid,lead,solved:!!g.solved,over:null,
+          // Saves from before rotating leaders have none: the first one stands in.
+          leader:knownLeader(g.leader),
           tries:Math.max(0,g.tries|0),helped:!!g.helped,wrong,
           armLeft:Math.max(0,g.armLeft|0),
           timerLeft:typeof g.timerLeft==='number'?Math.max(0,g.timerLeft):null,
@@ -3362,7 +3374,7 @@ function parseGameSave(data){
         if(a.partner&&NUM_TO_PI[a.partner.num]!==undefined){
           partner={num:a.partner.num,shiny:!!a.partner.shiny,level:Math.max(1,a.partner.level|0)};
         }
-        award={sub:a.sub,tier,again:!!a.again,partner,xp:Math.max(0,a.xp|0),candy:Math.max(0,a.candy|0),great:Math.max(0,a.great|0),grew:!!a.grew};
+        award={sub:a.sub,tier,again:!!a.again,partner,xp:Math.max(0,a.xp|0),candy:Math.max(0,a.candy|0),great:Math.max(0,a.great|0),grew:!!a.grew,leader:knownLeader(a.leader)};
       }
     }
     const itemN=n=>Math.max(0,(n|0));
@@ -3407,6 +3419,7 @@ function parseGameSave(data){
       // those saves meant. SAVE_V holds again -- bumping it would wipe every
       // existing Pokedex to add a feature almost no save has yet used.
       team,pdx,sdx,stats,badges,gymOffer,gym,award,prizes,gymSnooze,
+      gymLeaderNext:Math.max(0,data.gymLeaderNext|0)%GYM_LEADERS.length,
       items,
       practice:parsePractice(data.practice),
       grade:mathLock,
@@ -5544,8 +5557,8 @@ function badgeCaseHTML(){
 function badgeHTML(sub,tier,big){
   return `<span class="badge${big?' big':''} b-${sub}" data-badge="${sub}-${tier}">${SUBJ_ICON[sub]} ${badgeName(sub,tier)}</span>`;
 }
-function grantGymPartner(sub){
-  const pi=piByName(GYM_LEADER[sub]);
+function grantGymPartner(leader){
+  const pi=piByName(knownLeader(leader));
   const fam=familyOf(pi);
   const owns=shiny=>fam.some(f=>st.team.some(t=>t.pi===f&&!!t.shiny===!!shiny));
   if(owns(false)&&owns(true))return null;
@@ -5581,7 +5594,7 @@ function finishGymWin(){
     candy=1;
     st.items.candy+=1;
     st.items.great+=1;
-    partner=grantGymPartner(sub);
+    partner=grantGymPartner(gymLeaderName(g));
     if(!partner){st.items.candy+=1;candy=2;}
   }
   st.award={
@@ -5589,6 +5602,7 @@ function finishGymWin(){
     partner:partner?{num:PKM[partner.pi].num,shiny:!!partner.shiny,level:partner.level}:null,
     xp:again?0:GYM_BONUS_XP,candy,great:again?0:1,
     grew,
+    leader:gymLeaderName(g),
   };
   st.gym=null;
   st.phase='award';
@@ -5627,7 +5641,8 @@ function leaveAfterGym(){
 function startGym(sub){
   if(!subjectOn(sub)||st.phase!=='play'||(!st.cor&&!st.gymReveal)||!gymReady(sub))return;
   const tier=st.stats[sub].level;
-  st.gym={sub,tier,queue:gymQueue(sub,tier),qi:0,kid:GYM_KID_HP,lead:GYM_LEAD_HP,solved:false,over:null};
+  st.gym={sub,tier,queue:gymQueue(sub,tier),qi:0,kid:GYM_KID_HP,lead:GYM_LEAD_HP,solved:false,over:null,leader:nextGymLeader()};
+  st.gymLeaderNext=((st.gymLeaderNext|0)+1)%GYM_LEADERS.length;
   st.gymOffer[sub]=null;
   st.gymReveal=false;
   st.phase='gym';
@@ -5675,7 +5690,7 @@ function gymPayload(){
   const timed=gymTimerWanted(g)&&st.tries===0&&!st.helped&&!st.cor;
   if(!timed)timerLeft=null;
   return{
-    sub:g.sub,tier:g.tier,queue:g.queue,qi:g.qi,kid:g.kid,lead:g.lead,solved:!!g.solved,
+    sub:g.sub,tier:g.tier,queue:g.queue,qi:g.qi,kid:g.kid,lead:g.lead,solved:!!g.solved,leader:gymLeaderName(g),
     tries:st.tries|0,helped:!!st.helped,wrong:(st.wrong||[]).slice(),
     armLeft:Math.max(0,(st.armAt||0)-Date.now()),
     timerLeft,
@@ -5819,7 +5834,7 @@ function gymInviteHTML(){
   if(blocked){st.gymReveal=true;return '';}
   let h='';
   ready.forEach(sub=>{
-    const leader=GYM_LEADER[sub];
+    const leader=nextGymLeader();
     h+=`<div class="gym-invite"><div class="gym-invite-txt">${leader} wants a Gym battle!</div><div class="gym-invite-row"><button class="gym-go" data-gym-start="${sub}">Battle</button><button class="gym-later" data-gym-later="${sub}">Not now</button></div></div>`;
   });
   return h;
@@ -6619,13 +6634,13 @@ function render(){
 
   if(st.phase==='gym'&&st.gym){
     const g=st.gym;
-    const leader=GYM_LEADER[g.sub];
+    const leader=gymLeaderName(g);
     const pi=piByName(leader);
     h+=`<div class="card gym-card"><div class="gym-role">Gym Leader</div><div class="gym-name">${leader}</div><div class="psvg">${pkSprite(pi,120,false)}</div>${heartsHTML(g.lead,GYM_LEAD_HP,'lead')}</div>`;
     h+=`<div class="you-row">You ${heartsHTML(g.kid,GYM_KID_HP,'you')}</div>`;
     if(g.over==='lose'){
       const hint=st.q&&st.q.hint?`<div class="gym-hint">${st.q.hint}</div>`:'';
-      h+=`<div class="card gym-end"><div class="gym-end-scroll"><p>Brave try. Practice a little more, and ${leader} will be ready for a rematch.</p>${hint}</div><button class="gym-go" id="gym-back">Back to practice</button></div>`;
+      h+=`<div class="card gym-end"><div class="gym-end-scroll"><p>Brave try. Practice a little more, then try the Gym again. A new leader will be waiting.</p>${hint}</div><button class="gym-go" id="gym-back">Back to practice</button></div>`;
     } else if(g.over==='safe'){
       // Help on the later questions does not undo hits that already landed.
       // Saying nobody was touched makes a one-heart leader feel like a glitch.
@@ -6648,7 +6663,7 @@ function render(){
 
   if(st.phase==='award'&&st.award){
     const a=st.award;
-    const leader=GYM_LEADER[a.sub];
+    const leader=knownLeader(a.leader);
     let prizeBit='';
     if(a.again){
       prizeBit=`<div class="award-prize">You already got the prize for this badge.</div>`;

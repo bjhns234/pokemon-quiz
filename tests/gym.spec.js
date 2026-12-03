@@ -56,9 +56,9 @@ test('a win opens the next tier, awards the badge, and pays the prizes',async({p
   await page.click('[data-gym-start="math"]');
   const battle=await state(page,()=>({
     phase:st.phase,sub:st.q.subject,tier:st.q.tmpl.lv,n:st.gym.queue.length,
-    kid:st.gym.kid,lead:st.gym.lead,leader:GYM_LEADER.math,
+    kid:st.gym.kid,lead:st.gym.lead,leader:st.gym.leader,
   }));
-  expect(battle).toEqual(await state(page,()=>({phase:'gym',sub:'math',tier:1,n:GYM_QUESTIONS,kid:GYM_KID_HP,lead:GYM_LEAD_HP,leader:GYM_LEADER.math})));
+  expect(battle).toEqual(await state(page,()=>({phase:'gym',sub:'math',tier:1,n:GYM_QUESTIONS,kid:GYM_KID_HP,lead:GYM_LEAD_HP,leader:'Pikachu'})));
   await expect(page.locator('.gym-name')).toHaveText('Pikachu');
 
   const before=await state(page,()=>activeTM().xp);
@@ -289,7 +289,7 @@ test('answering inside a Gym still grows a streak',async({page})=>{
   await enableAllSubjects(page);
   await offerGym(page,'science',1);
   await page.click('[data-gym-start="science"]');
-  await expect(page.locator('.gym-name')).toHaveText('Psyduck');
+  await expect(page.locator('.gym-name')).toHaveText('Pikachu');
   await answer(page,true);
   expect(await state(page,()=>st.streak)).toBe(1);
   expect(await state(page,()=>st.lastXp)).toBe(await state(page,()=>xpForStreak(1)));
@@ -603,7 +603,7 @@ test('a grade 1 science Gym has no timer',async({page})=>{
   expect(await state(page,()=>maxLevel('science'))).toBe(3);
   await offerGym(page,'science',2);
   await page.click('[data-gym-start="science"]');
-  await expect(page.locator('.gym-name')).toHaveText('Psyduck');
+  await expect(page.locator('.gym-name')).toHaveText('Pikachu');
   await expect(page.locator('#gym-time')).toHaveCount(0);
 });
 
@@ -697,3 +697,36 @@ test('a Rare Candy on a nearly full bar levels exactly once',async({page})=>{
   });
 });
 
+
+test('each Gym battle has a new leader, and a win brings that leader home',async({page})=>{
+  await pinXp(page);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  // A loss, then a rematch: someone new each time.
+  await offerGym(page,'math',1);
+  await expect(page.locator('.gym-invite-txt')).toHaveText('Pikachu wants a Gym battle!');
+  await page.click('[data-gym-start="math"]');
+  await expect(page.locator('.gym-name')).toHaveText('Pikachu');
+  await state(page,()=>{st.gym.kid=1;});
+  await answer(page,false);
+  await expect(page.locator('#gym-back')).toBeVisible();
+  await expect(page.locator('.gym-end')).toContainText('A new leader will be waiting');
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#gym-back');
+  await offerGym(page,'math',1);
+  await expect(page.locator('.gym-invite-txt')).toHaveText('Eevee wants a Gym battle!');
+  await page.click('[data-gym-start="math"]');
+  await expect(page.locator('.gym-name')).toHaveText('Eevee');
+  // Reloading mid-battle keeps the same leader.
+  await page.reload();
+  await expect(page.locator('.gym-name')).toHaveText('Eevee');
+  await state(page,()=>{st.gym.lead=1;});
+  await answer(page,true);
+  await expect(page.locator('.award-card')).toContainText('Eevee joined your team!');
+  expect(await state(page,()=>st.team.some(t=>PKM[t.pi].n==='Eevee'))).toBe(true);
+  expect(await state(page,()=>nextGymLeader())).toBe('Psyduck');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data);
+  expect(saved.gymLeaderNext).toBe(2);
+  expect(saved.award.leader).toBe('Eevee');
+  expect(errors).toEqual([]);
+});
