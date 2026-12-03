@@ -1699,13 +1699,11 @@ function subjTitle(s){return s===SUBJ_MIX?"Mix it up":SNAME[s];}
 // add them back to this list to show the chooser, their questions, and their
 // Gyms again. One line. An empty or unknown list falls back to math so a
 // question can always be dealt.
-// Tests can narrow the list through localStorage, so the math-only checks keep
-// running against a math-only game.
+// Tests can narrow the list with window.__PKQ_SUBJECTS, so the math-only
+// checks keep running against a math-only game.
 const ENABLED_SUBJECTS=(()=>{
-  try{
-    const v=JSON.parse(localStorage.getItem('pkq-test-subjects')||'null');
-    if(Array.isArray(v)){const ok=v.filter(x=>SUBS.indexOf(x)>=0);if(ok.length)return ok;}
-  }catch(e){}
+  const v=typeof window!=='undefined'?window.__PKQ_SUBJECTS:null;
+  if(Array.isArray(v)){const ok=v.filter(x=>SUBS.indexOf(x)>=0);if(ok.length)return ok;}
   return ['math','roots'];
 })();
 function enabledSubjects(){

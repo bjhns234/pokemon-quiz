@@ -12,7 +12,9 @@ async function openGame(page,{save,subjects=['math']}={}){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
-  await page.addInitScript(v=>{localStorage.setItem('pkq-test-subjects',v);},JSON.stringify(subjects));
+  // A page variable, not localStorage: a storage write at page start can race
+  // the save the previous page just made, and lose it on a reload.
+  await page.addInitScript(v=>{window.__PKQ_SUBJECTS=v;},subjects);
   if(save)await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
   await page.goto(GAME_URL);
   return errors;
