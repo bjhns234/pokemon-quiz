@@ -2822,9 +2822,11 @@ const GYM_BONUS_XP=80;
 const GYM_PARTNER_LEVEL=8; // under every gym partner's evoAt, so the prize still gets to grow
 // A different Gym leader each battle, in this order, for every subject. Each
 // is a first-stage Pokémon that evolves after GYM_PARTNER_LEVEL, because a win
-// brings the leader home as a partner that still gets to grow.
-const GYM_LEADERS=['Pikachu','Eevee','Psyduck','Growlithe','Riolu','Gible','Vulpix','Dratini','Shinx','Machop','Ralts','Larvitar','Mareep','Bagon','Axew','Dreepy'];
-function knownLeader(name){return GYM_LEADERS.indexOf(name)>=0?name:GYM_LEADERS[0];}
+// brings the leader home as a partner that still gets to grow. Pikachu was the
+// only leader before, so it waits at the end.
+const GYM_LEADERS=['Eevee','Psyduck','Growlithe','Riolu','Gible','Vulpix','Dratini','Shinx','Machop','Ralts','Larvitar','Mareep','Bagon','Axew','Dreepy','Pikachu'];
+// A Gym or prize saved before leaders rotated has no name: it was Pikachu.
+function knownLeader(name){return GYM_LEADERS.indexOf(name)>=0?name:'Pikachu';}
 // Who the next Gym invite and battle are with. A rematch is someone new.
 function nextGymLeader(){return GYM_LEADERS[(st.gymLeaderNext|0)%GYM_LEADERS.length];}
 function gymLeaderName(g){return g&&g.leader?knownLeader(g.leader):nextGymLeader();}
@@ -3347,7 +3349,7 @@ function parseGameSave(data){
         const wrong=Array.isArray(g.wrong)?g.wrong.map(i=>i|0).filter(i=>i>=0&&i<4):[];
         gym={
           sub:g.sub,tier:g.tier|0,queue,qi,kid,lead,solved:!!g.solved,over:null,
-          // Saves from before rotating leaders have none: the first one stands in.
+          // Saves from before rotating leaders have none: that was Pikachu.
           leader:knownLeader(g.leader),
           tries:Math.max(0,g.tries|0),helped:!!g.helped,wrong,
           armLeft:Math.max(0,g.armLeft|0),
