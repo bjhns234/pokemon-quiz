@@ -329,7 +329,9 @@ test('the Pokédex badge case shows each grade, earned or locked',async({page})=
   const got=page.locator('.badge-slot.got');
   await expect(got).toHaveCount(1);
   await expect(got).toHaveText(/Kindergarten/);
-  await expect(got).toHaveAttribute('aria-label','Kindergarten Math Badge, earned');
+  // Saved before leaders were kept with badges, so it was won against Pikachu.
+  await expect(got).toHaveAttribute('aria-label','Kindergarten Math Badge, won against Pikachu');
+  await expect(got.locator('.badge-art')).toHaveClass(/m-bronze/);
   await expect(page.locator('.badge-slot.locked')).toHaveText([/1st grade/,/2nd grade/]);
   expect(errors).toEqual([]);
 });

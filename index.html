@@ -422,12 +422,6 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .gym-time-fill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#C4B5FD,#A78BFA);transform-origin:left center;border-radius:99px}
 .gym-end{text-align:center}
 .gym-end p{font-size:16px;font-weight:650;color:#5B21B6;margin:8px 0 14px;line-height:1.4}
-
-.badge{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:800;background:#F5F3FF;color:#5B21B6}
-.badge.b-math{background:#FEF3C7;color:#92400E}
-.badge.b-reading{background:#DBEAFE;color:#1E40AF}
-.badge.b-science{background:#D1FAE5;color:#065F46}
-.badge.big{font-size:18px;padding:10px 16px;margin:8px 0}
 .award-card{text-align:center;background:radial-gradient(circle at 50% 0%,#FEF3C7,#fff 55%);overflow:hidden}
 .award-kicker{font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#B45309}
 .award-title{font-size:26px;font-weight:800;color:#1A1A2E;margin:6px 0}
@@ -442,14 +436,29 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .team-tally{text-align:center;margin:0 0 14px;padding:0 4px}
 .team-tally-n{font-size:26px;font-weight:800;line-height:1.25;color:#1A1A2E}
 .team-tally-shiny{margin-top:2px;font-size:18px;font-weight:700;line-height:1.3;color:#92400E}
-.badge-case{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.badge-case{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
 .badge-case:last-child{margin-bottom:0}
-.badge-slot{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:999px;font-size:15px;font-weight:800;border:2px solid transparent}
-.badge-slot.got.b-math{background:#FEF3C7;color:#92400E;border-color:#F59E0B}
-.badge-slot.got.b-reading{background:#DBEAFE;color:#1E40AF;border-color:#60A5FA}
-.badge-slot.got.b-science{background:#D1FAE5;color:#065F46;border-color:#34D399}
-.badge-slot.locked{background:#F3F4F6;color:#6B7280;border:2px dashed #D1D5DB}
-.badge-check{font-size:16px}
+.badge-slot{display:inline-flex}
+/* Medal: a metal rim around the leader, the grade on a ribbon across the bottom. */
+.badge-art{position:relative;display:inline-flex;flex-direction:column;align-items:center;width:calc(var(--rim) + 24px)}
+.badge-rim{width:var(--rim);height:var(--rim);border-radius:50%;display:flex;align-items:center;justify-content:center;border:calc(var(--rim) * 0.07) solid var(--metal);background:var(--face);box-shadow:inset 0 0 0 3px var(--shine)}
+.badge-rim img{display:block}
+.badge-ribbon{margin-top:calc(var(--rim) * -0.14);position:relative;padding:3px 10px;border-radius:6px;background:var(--metal);color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;border:2px solid #fff}
+.m-bronze{--metal:#B87333;--face:#FBE7D3;--shine:#E8B98A;--ink:#fff}
+.m-silver{--metal:#8A94A6;--face:#EEF1F5;--shine:#CBD2DC;--ink:#fff}
+.m-gold{--metal:#C99A06;--face:#FEF6D8;--shine:#F5D76E;--ink:#fff}
+.m-locked{--metal:#D1D5DB;--face:#F3F4F6;--shine:#F3F4F6;--ink:#6B7280}
+.m-locked .badge-rim{border-style:dashed;font-size:24px}
+.badge-medal{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}
+.badge-medal-name{font-size:15px;font-weight:800;color:#92400E}
+.badge-medal.big .badge-ribbon{font-size:15px}
+.badge-medal.big .badge-medal-name{font-size:18px}
+@media (max-width:400px){
+  .badge-case{gap:6px}
+  .badge-slot .badge-art{--rim:52px !important}
+  .badge-slot .badge-rim img{width:40px;height:40px}
+  .badge-slot .badge-ribbon{font-size:12px;padding:2px 7px}
+}
 .pdx-badge-hd{font-size:14px;font-weight:800;color:#374151;margin-bottom:8px}
 .dex-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 .dex-tools .switch-btn{position:static;width:100%;justify-content:center;font-size:16px;padding:12px;min-height:44px}
@@ -961,7 +970,10 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   .award-kicker{font-size:11px}
   .award-title{font-size:16px;margin:2px 0}
   .award-sub,.award-prize{font-size:13px;margin:2px 0}
-  .badge.big{font-size:14px;padding:4px 8px;margin:2px 0}
+  .badge-medal.big .badge-art{--rim:64px !important}
+  .badge-medal.big .badge-rim img{width:50px;height:50px}
+  .badge-medal{margin:2px 0;gap:2px}
+  .badge-medal.big .badge-medal-name{font-size:14px}
   .award-scroll .psvg{margin:2px 0}
   .award-scroll .psvg img{width:48px;height:48px}
 }
@@ -1024,7 +1036,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game .hint-visual{margin-top:4px;padding:4px 4px 2px}
   .help-btn,.help-box,.help-keep,.result-msg,.gym-hint,.prize-line,.nxt-btn{font-size:16px}
   .nxt-btn{font-size:20px}
-  .lvl-badge,.streak-pill,.shiny-badge,.subj-btn,.who-btn,.subj-btn-car,.gym-time-lbl,.hv-cap,.pad-note,.badge,.reset-btn,.gym-role,.wild-badge,.catch-counter,.flee-btn,.catch-balls-lbl,.starter-opt-name,.subj-opt-sub,.who-sub,.parent-kicker,.hang-on,.award-kicker,.switch-opt-out,.pdx-num,.pdx-name,.pdx-fact,.gen-label,.pdx-gen-label{font-size:14px}
+  .lvl-badge,.streak-pill,.shiny-badge,.subj-btn,.who-btn,.subj-btn-car,.gym-time-lbl,.hv-cap,.pad-note,.reset-btn,.gym-role,.wild-badge,.catch-counter,.flee-btn,.catch-balls-lbl,.starter-opt-name,.subj-opt-sub,.who-sub,.parent-kicker,.hang-on,.award-kicker,.switch-opt-out,.pdx-num,.pdx-name,.pdx-fact,.gen-label,.pdx-gen-label{font-size:14px}
   .pname,.mon-strip .pname{font-size:22px}
   /* The picture takes the height left after the name, the streak, the
      question, and the pad, from 120px up to 200px. The card stops at the
@@ -2904,6 +2916,8 @@ function mkState(saved){
     // counts as earned even in old saves, so nobody replays a step they cleared
     // before Gyms existed.
     badges:{math:[],reading:[],science:[]},
+    // Who was beaten for each badge: {math:{1:'Eevee'}}. Older badges have none.
+    badgeLeaders:{},
     // A pending Gym offer: {tier, cool}. cool is practice questions left before
     // a rematch. Not now does not set this.
     gymOffer:{math:null,reading:null,science:null},
@@ -2960,6 +2974,7 @@ function mkState(saved){
     s.sdx=saved.sdx;
     s.stats=saved.stats;
     s.badges=saved.badges;
+    s.badgeLeaders=saved.badgeLeaders||{};
     s.gymOffer=saved.gymOffer;
     s.gym=saved.gym;
     s.gymLeaderNext=Math.max(0,saved.gymLeaderNext|0);
@@ -3056,6 +3071,7 @@ function gamePayload(){
     review:st.review.map(r=>({sub:r.sub,lv:r.lv,idx:r.idx,q:QB[r.sub][r.lv][r.idx][0],wins:r.wins,why:r.why==='help'?'help':'miss'})),
     seen:seenPayload(),
     badges:st.badges,
+    badgeLeaders:hasBadgeLeaders()?st.badgeLeaders:undefined,
     gymOffer:st.gymOffer,
     items:{candy:Math.max(0,st.items.candy|0),great:Math.max(0,st.items.great|0)},
     prizes:st.prizes,
@@ -3422,6 +3438,7 @@ function parseGameSave(data){
       // existing Pokedex to add a feature almost no save has yet used.
       team,pdx,sdx,stats,badges,gymOffer,gym,award,prizes,gymSnooze,
       gymLeaderNext:Math.max(0,data.gymLeaderNext|0)%GYM_LEADERS.length,
+      badgeLeaders:parseBadgeLeaders(data.badgeLeaders),
       items,
       practice:parsePractice(data.practice),
       grade:mathLock,
@@ -5549,15 +5566,50 @@ function badgeCaseHTML(){
       const got=hasBadge(sub,t);
       const grade=practiceGradeName(t);
       h+=got
-        ?`<span class="badge-slot got b-${sub}" data-badge="${sub}-${t}" aria-label="${escapeHtml(badgeName(sub,t))}, earned"><span aria-hidden="true">${SUBJ_ICON[sub]}</span>${grade}<span class="badge-check" aria-hidden="true">&#10003;</span></span>`
-        :`<span class="badge-slot locked" data-slot="${sub}-${t}" aria-label="${escapeHtml(badgeName(sub,t))}, not yet"><span aria-hidden="true">&#128274;</span>${grade}</span>`;
+        ?`<span class="badge-slot got" data-badge="${sub}-${t}" role="img" aria-label="${escapeHtml(badgeName(sub,t))}, won against ${badgeLeader(sub,t)}">${badgeArtHTML(sub,t,72)}</span>`
+        :`<span class="badge-slot locked" data-slot="${sub}-${t}" role="img" aria-label="${escapeHtml(badgeName(sub,t))}, not yet"><span class="badge-art m-locked" style="--rim:72px"><span class="badge-rim" aria-hidden="true">&#128274;</span><span class="badge-ribbon">${grade}</span></span></span>`;
     }
     h+='</div>';
   });
   return h+'</div>';
 }
+function hasBadgeLeaders(){
+  const b=st.badgeLeaders||{};
+  return Object.keys(b).some(sub=>b[sub]&&Object.keys(b[sub]).length);
+}
+function parseBadgeLeaders(raw){
+  const out={};
+  if(!raw||typeof raw!=='object')return out;
+  SUBS.forEach(sub=>{
+    const m=raw[sub];
+    if(!m||typeof m!=='object')return;
+    Object.keys(m).forEach(k=>{
+      const t=k|0;
+      if(t>=1&&t<=(GYM_TIERS[sub]||0)&&GYM_LEADERS.indexOf(m[k])>=0){
+        if(!out[sub])out[sub]={};
+        out[sub][t]=m[k];
+      }
+    });
+  });
+  return out;
+}
+// A badge from before leaders were saved was won against Pikachu.
+function badgeLeader(sub,tier){
+  const m=(st.badgeLeaders||{})[sub]||{};
+  return knownLeader(m[tier]);
+}
+// The metal says how far along: bronze, then silver, then gold.
+const BADGE_METALS=['bronze','silver','gold'];
+function badgeMetal(tier){return BADGE_METALS[Math.max(0,Math.min(BADGE_METALS.length-1,tier-1))];}
+// A medal with the leader he beat in the middle and the grade on a ribbon.
+function badgeArtHTML(sub,tier,size){
+  const leader=badgeLeader(sub,tier);
+  const art=PKM[piByName(leader)].svg(Math.round(size*0.78));
+  return `<span class="badge-art m-${badgeMetal(tier)}" style="--rim:${size}px"><span class="badge-rim">${art}</span><span class="badge-ribbon">${practiceGradeName(tier)}</span></span>`;
+}
 function badgeHTML(sub,tier,big){
-  return `<span class="badge${big?' big':''} b-${sub}" data-badge="${sub}-${tier}">${SUBJ_ICON[sub]} ${badgeName(sub,tier)}</span>`;
+  const leader=badgeLeader(sub,tier);
+  return `<span class="badge-medal${big?' big':''}" data-badge="${sub}-${tier}" aria-label="${escapeHtml(badgeName(sub,tier))}, won against ${leader}">${badgeArtHTML(sub,tier,big?120:64)}<span class="badge-medal-name">${badgeName(sub,tier)}</span></span>`;
 }
 function grantGymPartner(leader){
   const pi=piByName(knownLeader(leader));
@@ -5574,7 +5626,12 @@ function finishGymWin(){
   if(!g||g.sealed)return;
   g.sealed=true;
   const sub=g.sub,tier=g.tier;
-  if(!hasBadge(sub,tier))st.badges[sub].push(tier);
+  if(!hasBadge(sub,tier)){
+    st.badges[sub].push(tier);
+    if(!st.badgeLeaders)st.badgeLeaders={};
+    if(!st.badgeLeaders[sub])st.badgeLeaders[sub]={};
+    st.badgeLeaders[sub][tier]=gymLeaderName(g);
+  }
   st.badges[sub].sort((a,b)=>a-b);
   if(st.stats[sub].level===tier&&st.stats[sub].level<maxLevel(sub)){
     const lock=sub==='math'?mathLock():0;
