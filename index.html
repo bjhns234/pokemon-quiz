@@ -134,6 +134,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 @keyframes streak-pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
 .tagm{background:#DBEAFE;color:#1D4ED8}
 .tagr{background:#D1FAE5;color:#065F46}
+.tagx{background:#EDE9FE;color:#5B21B6}
 .tags{background:#FEF3C7;color:#92400E}
 .qtext{font-size:22px;color:#1A1A2E;line-height:1.45;margin-bottom:16px;font-weight:700}
 .ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
@@ -222,6 +223,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .subj-opt.sel{border-color:#1A1A2E;background:#fff}
 .optm:hover{border-color:#1D4ED8;background:#EFF6FF}
 .optr:hover{border-color:#065F46;background:#ECFDF5}
+.optroot:hover{border-color:#5B21B6;background:#F5F3FF}
 .opts:hover{border-color:#92400E;background:#FFFBEB}
 .optx:hover{border-color:#6D28D9;background:#F5F3FF}
 .hdr-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:nowrap}
@@ -1678,18 +1680,18 @@ function dexId(pi){return parseInt(PKM[pi].num.slice(1));}
 function pkSprite(pi,size,shiny){return pkImg(dexId(pi),size,shiny);}
 const SHINY_STAR='&#10024;';
 
-const SUBS=["math","reading","science"];
-const SNAME={math:"Math",reading:"Reading",science:"Science"};
-const SCLS={math:"tagm",reading:"tagr",science:"tags"};
+const SUBS=["math","reading","science","roots"];
+const SNAME={math:"Math",reading:"Reading",science:"Science",roots:"Roots"};
+const SCLS={math:"tagm",reading:"tagr",science:"tags",roots:"tagx"};
 
 // What the player can pick in the subject chooser: one subject, or "mix" for
 // the shuffled-bag rotation across all three.
 const SUBJ_MIX="mix";
 const SUBJ_CHOICES=[...SUBS,SUBJ_MIX];
 // Emoji chosen for colour: the heavy-plus U+2795 renders as a flat black glyph.
-const SUBJ_ICON={math:"&#128290;",reading:"&#128214;",science:"&#128300;",mix:"&#127922;"};
-const SUBJ_BLURB={math:"Numbers and counting",reading:"Words and letters",science:"How the world works",mix:"A bit of everything"};
-const SUBJ_OPT_CLS={math:"optm",reading:"optr",science:"opts",mix:"optx"};
+const SUBJ_ICON={math:"&#128290;",reading:"&#128214;",science:"&#128300;",roots:"&#127963;",mix:"&#127922;"};
+const SUBJ_BLURB={math:"Numbers and counting",reading:"Words and letters",science:"How the world works",roots:"Word parts from long ago",mix:"A bit of everything"};
+const SUBJ_OPT_CLS={math:"optm",reading:"optr",science:"opts",roots:"optroot",mix:"optx"};
 function subjShort(s){return s===SUBJ_MIX?"Mix":SNAME[s];}
 function subjTitle(s){return s===SUBJ_MIX?"Mix it up":SNAME[s];}
 
@@ -1697,7 +1699,15 @@ function subjTitle(s){return s===SUBJ_MIX?"Mix it up":SNAME[s];}
 // add them back to this list to show the chooser, their questions, and their
 // Gyms again. One line. An empty or unknown list falls back to math so a
 // question can always be dealt.
-const ENABLED_SUBJECTS=['math'];
+// Tests can narrow the list through localStorage, so the math-only checks keep
+// running against a math-only game.
+const ENABLED_SUBJECTS=(()=>{
+  try{
+    const v=JSON.parse(localStorage.getItem('pkq-test-subjects')||'null');
+    if(Array.isArray(v)){const ok=v.filter(x=>SUBS.indexOf(x)>=0);if(ok.length)return ok;}
+  }catch(e){}
+  return ['math','roots'];
+})();
 function enabledSubjects(){
   const list=SUBS.filter(s=>ENABLED_SUBJECTS.indexOf(s)>=0);
   return list.length?list:['math'];
@@ -2469,6 +2479,55 @@ science:{
   ["What does a SEED need to start growing?",["Water and warmth","Ice and darkness","Sand and salt","Wind and snow"],0,"Seed scientist!","Think of a garden in spring after a rain."],
 ],
 },
+// Greek and Latin roots. Levels are Stella, Luna, and Sol; every level ends
+// in a Gym. Only Stella is written so far.
+roots:{
+1:[
+  ["The root SOL means…", ["Sun ☀️", "Moon 🌙", "Water 💧", "Fire 🔥"], 0, "Sunny thinking!", "Solar panels soak up light from the sky all day."],
+  ["The root LUNA means…", ["Star ⭐", "Moon 🌙", "Sun ☀️", "Rock 🪨"], 1, "Moon master!", "Lunar rovers drive on the thing that glows at night."],
+  ["The root STELLA means…", ["Tree 🌳", "Fish 🐟", "Star ⭐", "Rain 🌧️"], 2, "You shine!", "Stella twinkles in the night sky."],
+  ["The root ASTRO means…", ["Star ⭐", "Shoe 👟", "Tooth 🦷", "Sound 🔊"], 0, "Out of this world!", "An astronaut flies up toward them."],
+  ["The root AERO means…", ["Ground", "Air", "Ice", "Sand"], 1, "Flying high!", "Airplanes are also called aeroplanes."],
+  ["Which root means SUN?", ["LUNA", "AQUA", "SOL", "GEO"], 2, "Root champ!", "Think of solar power."],
+  ["Which root means MOON?", ["LUNA", "PYRO", "PED", "BIO"], 0, "Moon master!", "Think of a lunar landing."],
+  ["Which root means STAR?", ["DENT", "STELLA", "AQUA", "PHON"], 1, "Star power!", "It sounds like a girl's name that means 'star.'"],
+  ["An ASTRONAUT travels to the…", ["Ocean", "Stars and space", "Desert", "Jungle"], 1, "Blast off!", "ASTRO is a sky root."],
+  ["A LUNAR eclipse happens to the…", ["Moon", "Ocean", "Mountains", "Wind"], 0, "Moon master!", "LUNA is the root in LUNAR."],
+  ["SOLAR power comes from the…", ["Wind", "Ocean", "Sun", "Ground"], 2, "Sunny thinking!", "SOL is the root in SOLAR."],
+  ["Something AERIAL is up in the…", ["Air", "Water", "Dirt", "Cave"], 0, "Flying high!", "AERO is hiding in AERIAL."],
+  ["The root AQUA means…", ["Fire 🔥", "Water 💧", "Sun ☀️", "Rock 🪨"], 1, "Splash-tastic!", "Fish swim in an aquarium."],
+  ["The root HYDRO means…", ["Water 💧", "Air 💨", "Star ⭐", "Life 🌱"], 0, "Splash-tastic!", "Firefighters hook hoses to a hydrant."],
+  ["The root PYRO means…", ["Ice 🧊", "Moon 🌙", "Fire 🔥", "Tooth 🦷"], 2, "Hot stuff!", "Fire-type Pokémon love this root."],
+  ["Which root means FIRE?", ["AQUA", "PYRO", "LUNA", "TERRA"], 1, "Hot stuff!", "Think of fireworks shows."],
+  ["Which root means WATER?", ["PYRO", "SOL", "AQUA", "PED"], 2, "Splash-tastic!", "Fish live in an aquarium."],
+  ["An AQUARIUM is full of…", ["Sand", "Water", "Fire", "Feathers"], 1, "Splash-tastic!", "AQUA is the root in AQUARIUM."],
+  ["A fire HYDRANT gives firefighters…", ["Water", "Ladders", "Lights", "Hats"], 0, "Splash-tastic!", "HYDRO is hiding in HYDRANT."],
+  ["The root GEO means…", ["Earth 🌍", "Moon 🌙", "Fire 🔥", "Sound 🔊"], 0, "Down to earth!", "Geography is learning about maps of our world."],
+  ["The root TERRA means…", ["Sky", "Land", "Water", "Light"], 1, "Down to earth!", "A terrarium is a little garden with dirt inside."],
+  ["The root BIO means…", ["Life", "Rock", "Star", "Fire"], 0, "Lively thinking!", "Biology is learning about living things."],
+  ["The root ZOO means…", ["Food", "Animal", "Water", "Sun"], 1, "Wild thinking!", "Think of where you go to see lions and zebras."],
+  ["Which root means EARTH?", ["GEO", "AERO", "LUNA", "PHON"], 0, "Down to earth!", "Think of geography and maps."],
+  ["Which root means LIFE?", ["PYRO", "SOL", "BIO", "DENT"], 2, "Lively thinking!", "Think of biology."],
+  ["A TERRARIUM is a tiny garden with…", ["Soil and plants", "Only water", "Only air", "Fire"], 0, "Down to earth!", "TERRA is the root in TERRARIUM."],
+  ["GEOGRAPHY is learning about the…", ["Earth and its places", "Moon", "Ocean animals only", "Music"], 0, "Map master!", "GEO is the root in GEOGRAPHY."],
+  ["The root PED means…", ["Hand ✋", "Foot 🦶", "Eye 👁️", "Ear 👂"], 1, "Step right up!", "You push bike pedals with them."],
+  ["The root DENT means…", ["Tooth 🦷", "Hair 💇", "Nose 👃", "Knee 🦵"], 0, "Bright smile!", "A dentist checks them at your visit."],
+  ["Which root means FOOT?", ["PED", "DENT", "BIO", "SOL"], 0, "Step right up!", "Think of bike pedals."],
+  ["Which root means TOOTH?", ["AQUA", "DENT", "GEO", "LUNA"], 1, "Bright smile!", "Think of who cleans them at a checkup."],
+  ["A DENTIST takes care of your…", ["Feet", "Teeth", "Hair", "Eyes"], 1, "Bright smile!", "DENT is the root in DENTIST."],
+  ["You push bike PEDALS with your…", ["Hands", "Elbows", "Feet", "Nose"], 2, "Step right up!", "PED is the root in PEDALS."],
+  ["The root PHON means…", ["Sound 🔊", "Light 💡", "Water 💧", "Foot 🦶"], 0, "Sound smart!", "Headphones let you listen to music."],
+  ["The root PHOTO means…", ["Sound", "Dark", "Light", "Cold"], 2, "Bright idea!", "A camera catches it to make a picture."],
+  ["The root TELE means…", ["Far away", "Very small", "Under water", "Very hot"], 0, "Far-out thinking!", "A telescope shows things a long, long way off."],
+  ["The root MICRO means…", ["Huge", "Tiny", "Loud", "Fast"], 1, "Tiny but mighty!", "A microscope shows things too small to see."],
+  ["The root MEGA means…", ["Tiny", "Quiet", "Huge", "Wet"], 2, "Mega smart!", "Mega Evolution makes a Pokémon bigger and stronger."],
+  ["A MICROSCOPE helps you see things that are…", ["Very far away", "Very tiny", "Under the bed", "Very loud"], 1, "Tiny but mighty!", "MICRO is the root at the start."],
+  ["A TELESCOPE helps you see things that are…", ["Very tiny", "Inside you", "Very far away", "Very hot"], 2, "Far-out thinking!", "TELE is the root at the start."],
+  ["A PHOTO is made with…", ["Light", "Water", "Sound", "Wind"], 0, "Bright idea!", "Cameras need it to make a picture."],
+  ["DINO means 'terrible' and SAUR means…", ["Bird", "Lizard", "Fish", "Bug"], 1, "Roar-some!", "Dinosaurs were giant reptiles."],
+  ["Bulbasaur ends with SAUR. What does SAUR mean?", ["Flower", "Lizard", "Water", "Sun"], 1, "Roar-some!", "Dinosaurs end the same way."]
+],
+}
 };
 
 function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
@@ -2844,16 +2903,27 @@ function nextGymLeader(){return GYM_LEADERS[(st.gymLeaderNext|0)%GYM_LEADERS.len
 function gymLeaderName(g){return g&&g.leader?knownLeader(g.leader):nextGymLeader();}
 // Tiers that end in a Gym, and so have a badge. The badge is named for the
 // grade it finishes, so a child and a parent can both read what it means.
-const GYM_TIERS={math:3,reading:3,science:2};
+// Roots has a Gym at every level. The others stop one short, because their
+// top level is where practice goes on after the last badge.
+const GYM_EVERY_LEVEL={roots:true};
+function gymTiers(sub){return GYM_EVERY_LEVEL[sub]?maxLevel(sub):maxLevel(sub)-1;}
+// Levels with names instead of grades. The badge is named for the level.
+const LEVEL_NAMES={roots:['Stella','Luna','Sol']};
+function tierName(sub,tier){
+  const names=LEVEL_NAMES[sub];
+  if(names)return names[Math.max(0,Math.min(names.length-1,(tier|0)-1))];
+  return practiceGradeName(tier);
+}
 function piByName(name){const i=PKM.findIndex(p=>p.n===name);return i<0?0:i;}
 // "Kindergarten Math Badge", "1st Grade Math Badge".
 function badgeName(sub,tier){
+  if(LEVEL_NAMES[sub])return `${tierName(sub,tier)} Badge`;
   const g=practiceGradeName(tier).replace(/ grade$/,' Grade');
   return `${g} ${SNAME[sub]||''} Badge`;
 }
 // "Kindergarten math", "1st grade math". Lower-case it mid-sentence.
 function gradeSubject(sub,tier){
-  return `${practiceGradeName(tier)} ${(SNAME[sub]||'').toLowerCase()}`;
+  return `${tierName(sub,tier)} ${(SNAME[sub]||'').toLowerCase()}`;
 }
 function midSentence(text){return text.replace(/^Kindergarten/,'kindergarten');}
 function hasBadge(sub,tier){return (st.badges[sub]||[]).indexOf(tier)>=0;}
@@ -2911,23 +2981,23 @@ function mkState(saved){
     // The running streak is deliberately not restored (a session starts fresh),
     // but the record it set is the one streak fact worth keeping.
     bestStreak:0,newRecord:false,streakMsg:null,
-    stats:{math:mkStat(),reading:mkStat(),science:mkStat()},
+    stats:{math:mkStat(),reading:mkStat(),science:mkStat(),roots:mkStat()},
     // Badges already earned, per subject. A tier below the current difficulty
     // counts as earned even in old saves, so nobody replays a step they cleared
     // before Gyms existed.
-    badges:{math:[],reading:[],science:[]},
+    badges:{math:[],reading:[],science:[],roots:[]},
     // Who was beaten for each badge: {math:{1:'Eevee'}}. Older badges have none.
     badgeLeaders:{},
     // A pending Gym offer: {tier, cool}. cool is practice questions left before
     // a rematch. Not now does not set this.
-    gymOffer:{math:null,reading:null,science:null},
+    gymOffer:{math:null,reading:null,science:null,roots:null},
     gym:null,
     gymLeaderNext:0,
     award:null,
     items:{candy:0,great:0},
     // Tiers whose Gym prize was already paid. Survives a level drop, so winning
     // the same badge again does not hand out another candy, ball, or partner.
-    prizes:{math:[],reading:[],science:[]},
+    prizes:{math:[],reading:[],science:[],roots:[]},
     // Not now, kept across a reload. Cleared when the next practice question is dealt.
     gymSnooze:{math:false,reading:false,science:false},
     holdSnooze:false,
@@ -2942,7 +3012,7 @@ function mkState(saved){
     grade:0,
     // Regular questions dealt per subject while the tier is past 1. Every
     // 5th one is a review. Not a score.
-    reviewCount:{math:0,reading:0,science:0},
+    reviewCount:{math:0,reading:0,science:0,roots:0},
     // Miss topics and the last few answers, for the parent page. Empty on old
     // saves: those answers still live in stats, they just were not tagged.
     practice:freshPractice(),
@@ -3337,14 +3407,14 @@ function parseGameSave(data){
       const locked=sub==='math'&&mathLock;
       for(let t=1;t<level;t++)set.add(t);
       const raw=(data.badges||{})[sub];
-      if(Array.isArray(raw))raw.forEach(t=>{t=t|0;if(t>=1&&t<maxLevel(sub))set.add(t);});
+      if(Array.isArray(raw))raw.forEach(t=>{t=t|0;if(t>=1&&t<=gymTiers(sub))set.add(t);});
       // A badge never raises the saved level. A 3-miss drop keeps the
       // badge, and loading must not climb back up to it. Tiers below the
       // saved level were already earned, so those badges are filled in.
       stats[sub].level=Math.min(maxLevel(sub),level);
       if(locked&&stats[sub].level>mathLock)stats[sub].level=mathLock;
       for(let t=1;t<stats[sub].level;t++)set.add(t);
-      badges[sub]=[...set].filter(t=>t>=1&&t<maxLevel(sub)).sort((a,b)=>a-b);
+      badges[sub]=[...set].filter(t=>t>=1&&t<=gymTiers(sub)).sort((a,b)=>a-b);
     });
     const gymOffer={};
     SUBS.forEach(sub=>{
@@ -3352,7 +3422,7 @@ function parseGameSave(data){
       if(!raw){gymOffer[sub]=null;return;}
       const tier=raw.tier|0;
       const cool=Math.max(0,raw.cool|0);
-      if(tier!==stats[sub].level||tier<1||tier>=maxLevel(sub)||badges[sub].indexOf(tier)>=0){gymOffer[sub]=null;return;}
+      if(tier!==stats[sub].level||tier<1||tier>gymTiers(sub)||badges[sub].indexOf(tier)>=0){gymOffer[sub]=null;return;}
       gymOffer[sub]={tier,cool};
     });
     let gym=null;
@@ -3378,7 +3448,7 @@ function parseGameSave(data){
     SUBS.forEach(sub=>{
       const raw=(data.prizes||{})[sub];
       const set=new Set();
-      if(Array.isArray(raw))raw.forEach(t=>{t=t|0;if(t>=1&&t<maxLevel(sub))set.add(t);});
+      if(Array.isArray(raw))raw.forEach(t=>{t=t|0;if(t>=1&&t<=gymTiers(sub))set.add(t);});
       prizes[sub]=[...set].sort((a,b)=>a-b);
     });
     const gymSnooze={};
@@ -3387,7 +3457,7 @@ function parseGameSave(data){
     if(!gym&&data.award&&SUBS.includes(data.award.sub)){
       const a=data.award;
       const tier=a.tier|0;
-      if(tier>=1&&tier<maxLevel(a.sub)){
+      if(tier>=1&&tier<=gymTiers(a.sub)){
         let partner=null;
         if(a.partner&&NUM_TO_PI[a.partner.num]!==undefined){
           partner={num:a.partner.num,shiny:!!a.partner.shiny,level:Math.max(1,a.partner.level|0)};
@@ -3485,6 +3555,9 @@ const TIER_PLAIN={
     2:'1st-grade letters, rhymes, and vowel sounds',
     3:'2nd-grade missing words and syllables',
     4:'3rd-grade nouns, verbs, and punctuation',
+  },
+  roots:{
+    1:'Stella roots: sun, moon, stars, water, fire, earth, and more',
   },
   science:{
     1:'kindergarten animals, weather, and senses',
@@ -3843,6 +3916,15 @@ function questionTopic(sub,stem){
     if(/canyon|landslide|earthquake|fossil|earth|happens quickly/.test(l))return 'How the Earth changes';
     if(/eyes|ears|nose|skin|taste|smell|breathe|gills|wings|beak|webbed|fur|\bsee\b|hear|sense|alive|living|animal|legs|stripes|fly\b|warm|chameleon|fireflies|turtle|monkey|bird|coat|\beat\b/.test(l))return 'Animals and senses';
     return 'Science questions';
+  }
+  if(sub==='roots'){
+    if(/\b(sol|solar|luna|lunar|stella|astro|astronaut|aero|aerial)\b|\bsun\b|\bmoon\b|\bstar\b|\bair\b/.test(l))return 'Sky roots: sun, moon, stars, air';
+    if(/\b(aqua|aquarium|hydro|hydrant|pyro)\b|water|fire/.test(l))return 'Water and fire roots';
+    if(/\b(geo|geography|terra|terrarium|bio|zoo)\b|earth|life/.test(l))return 'Earth and life roots';
+    if(/\b(ped|pedals|dent|dentist)\b|foot|tooth/.test(l))return 'Body roots';
+    if(/\b(dino|saur)\b|bulbasaur/.test(l))return 'Dinosaur roots';
+    if(/\b(phon|photo|tele|telescope|micro|microscope|mega)\b/.test(l))return 'Sound, light, and size roots';
+    return 'Roots questions';
   }
   return 'Questions';
 }
@@ -4437,7 +4519,7 @@ function subjectSnap(data,sub){
   const s=(data.stats||{})[sub]||{};
   const level=Math.min(maxLevel(sub),Math.max(1,s.level|0||1));
   let badges=[];
-  if(data.badges&&Array.isArray(data.badges[sub]))badges=data.badges[sub].map(t=>t|0).filter(t=>t>=1&&t<maxLevel(sub));
+  if(data.badges&&Array.isArray(data.badges[sub]))badges=data.badges[sub].map(t=>t|0).filter(t=>t>=1&&t<=gymTiers(sub));
   else for(let t=1;t<level;t++)badges.push(t);
   badges=[...new Set(badges)].sort((a,b)=>a-b);
   return{level,cor:Math.max(0,s.cor|0),att:Math.max(0,s.att|0),badges};
@@ -4534,7 +4616,8 @@ function gradeShort(tier){
   if((tier|0)===4)return '3rd grade';
   return 'Grade '+(tier|0);
 }
-function gymGradeLabel(tier){
+function gymGradeLabel(tier,sub){
+  if(sub&&LEVEL_NAMES[sub])return tierName(sub,tier);
   if((tier|0)<=1)return 'Kindergarten';
   if((tier|0)===2)return '1st-grade';
   if((tier|0)===3)return '2nd-grade';
@@ -4716,7 +4799,7 @@ function gradePillHTML(){
   const sub=gradePillSubject();
   const tier=st.phase==='gym'&&st.gym?(st.gym.tier|0):((st.stats[sub]&&st.stats[sub].level)|0);
   if(!tier)return '';
-  const name=practiceGradeName(tier);
+  const name=tierName(sub,tier);
   const label=multiSubject()?`${SNAME[sub]}: ${name}`:name;
   return `<span class="grade-pill" id="grade-pill" aria-label="Playing at ${label}"><span class="grade-pill-ico" aria-hidden="true">&#127891;</span>${name}</span>`;
 }
@@ -4740,13 +4823,13 @@ function tallyPhrase(sum){
 // is a climb, not another Gym. A grade lock is still a ceiling.
 function gymLineText(sub,tier,log,extra){
   extra=extra||{};
-  if((tier|0)>=maxLevel(sub))return 'Top level reached.';
+  if((tier|0)>=maxLevel(sub)&&((tier|0)>gymTiers(sub)||extra.badge))return 'Top level reached.';
   const redo=extra.redo&&(extra.redo.tier|0)===(tier|0)?extra.redo:null;
   const snap=masterySnapshot(log,sub,tier|0,redo);
   const sum=snap.gate||snap;
   const phrase=tallyPhrase(sum);
-  const here=practiceGradeName(tier);
-  const next=practiceGradeName((tier|0)+1);
+  const here=tierName(sub,tier);
+  const next=tierName(sub,(tier|0)+1);
   const lock=extra.lock|0;
   // The tier at the ceiling already returned above. The one just under it
   // still climbs, same as maybeMasteryAdvance. Only a grade lock holds him.
@@ -4759,9 +4842,9 @@ function gymLineText(sub,tier,log,extra){
   if(extra.badge&&fresh)return `${here}: just started.`;
   if(extra.badge&&canClimb)return `${here}: ${phrase}. Back to ${next} ${bar}.`;
   if(extra.badge)return `${here}: ${phrase}.`;
-  if(sum.open)return `${gymGradeLabel(tier)} Gym: ready! ${phrase}.`;
-  if(fresh)return `${gymGradeLabel(tier)} Gym: just started. Opens at 85% right (needs 30+ tries on 2+ days).`;
-  return `${gymGradeLabel(tier)} Gym: ${phrase}. Opens at 85% (needs 30+ tries on 2+ days).`;
+  if(sum.open)return `${gymGradeLabel(tier,sub)} Gym: ready! ${phrase}.`;
+  if(fresh)return `${gymGradeLabel(tier,sub)} Gym: just started. Opens at 85% right (needs 30+ tries on 2+ days).`;
+  return `${gymGradeLabel(tier,sub)} Gym: ${phrase}. Opens at 85% (needs 30+ tries on 2+ days).`;
 }
 function gymLineHTML(kid){
   if(!MASTERY_GYM)return '';
@@ -4911,9 +4994,9 @@ function progressCardHTML(kid){
   return h+`</div>`;
 }
 function moveSentence(m){
-  const to=practiceGradeName(m.tier);
+  const to=tierName(m.sub,m.tier);
   const when=`on ${monthDayLabel(m.day)} (under 60% right on his last 20 tries).`;
-  if(m.from)return `Moved from ${practiceGradeName(m.from)} to ${to} practice ${when}`;
+  if(m.from)return `Moved from ${tierName(m.sub,m.from)} to ${to} practice ${when}`;
   return `Moved to ${to} practice ${when}`;
 }
 function movesHTML(kid){
@@ -5362,7 +5445,9 @@ function mathLock(){
 // back onto a badge he already holds, waits for mastery on this tier.
 function maybeMasteryAdvance(sub){
   const s=st.stats[sub];
-  if(!s||s.level>=maxLevel(sub))return;
+  if(!s)return;
+  // At the top level only a subject with a Gym there still has one to offer.
+  if(s.level>=maxLevel(sub)&&(s.level>gymTiers(sub)||hasBadge(sub,s.level)))return;
   const cur=st.gymOffer[sub];
   if(cur&&cur.tier===s.level)return;
   const snap=masterySnapshot(st.log,sub,s.level,st.redo&&st.redo[sub]);
@@ -5559,12 +5644,12 @@ function heartsHTML(n,max,cls){
 function badgeCaseHTML(){
   let h='<div class="card pdx-badges">';
   enabledSubjects().forEach(sub=>{
-    const n=GYM_TIERS[sub]||0;
+    const n=gymTiers(sub);
     if(!n)return;
     h+=`<div class="pdx-badge-hd">${SNAME[sub]} badges</div><div class="badge-case">`;
     for(let t=1;t<=n;t++){
       const got=hasBadge(sub,t);
-      const grade=practiceGradeName(t);
+      const grade=tierName(sub,t);
       h+=got
         ?`<span class="badge-slot got" data-badge="${sub}-${t}" role="img" aria-label="${escapeHtml(badgeName(sub,t))}, won against ${badgeLeader(sub,t)}">${badgeArtHTML(sub,t,72)}</span>`
         :`<span class="badge-slot locked" data-slot="${sub}-${t}" role="img" aria-label="${escapeHtml(badgeName(sub,t))}, not yet"><span class="badge-art m-locked" style="--rim:72px"><span class="badge-rim" aria-hidden="true">&#128274;</span><span class="badge-ribbon">${grade}</span></span></span>`;
@@ -5585,7 +5670,7 @@ function parseBadgeLeaders(raw){
     if(!m||typeof m!=='object')return;
     Object.keys(m).forEach(k=>{
       const t=k|0;
-      if(t>=1&&t<=(GYM_TIERS[sub]||0)&&GYM_LEADERS.indexOf(m[k])>=0){
+      if(t>=1&&t<=(gymTiers(sub))&&GYM_LEADERS.indexOf(m[k])>=0){
         if(!out[sub])out[sub]={};
         out[sub][t]=m[k];
       }
@@ -5605,7 +5690,7 @@ function badgeMetal(tier){return BADGE_METALS[Math.max(0,Math.min(BADGE_METALS.l
 function badgeArtHTML(sub,tier,size){
   const leader=badgeLeader(sub,tier);
   const art=PKM[piByName(leader)].svg(Math.round(size*0.78));
-  return `<span class="badge-art m-${badgeMetal(tier)}" style="--rim:${size}px"><span class="badge-rim">${art}</span><span class="badge-ribbon">${practiceGradeName(tier)}</span></span>`;
+  return `<span class="badge-art m-${badgeMetal(tier)}" style="--rim:${size}px"><span class="badge-rim">${art}</span><span class="badge-ribbon">${tierName(sub,tier)}</span></span>`;
 }
 function badgeHTML(sub,tier,big){
   const leader=badgeLeader(sub,tier);
@@ -6737,10 +6822,11 @@ function render(){
     // A grade lock still celebrates the badge. It does not pretend the next
     // tier opened, because the questions stay where the parent set them.
     const held=a.sub==='math'&&mathLock()&&st.stats.math.level===a.tier;
+    const top=a.tier>=maxLevel(a.sub);
     const waiting=held
       ?'You earned the badge!'
-      :`${gradeSubject(a.sub,a.tier+1)} is next.`;
-    h+=`<div class="card award-card"><div class="award-scroll"><div class="award-kicker">Gym prize</div><div class="award-pop">${badgeHTML(a.sub,a.tier,true)}</div><div class="award-title">You passed ${midSentence(gradeSubject(a.sub,a.tier))}!</div><div class="award-sub">${waiting}</div>${prizeBit}${grew}</div><div class="round-actions"><button class="award-go round-again" id="award-go" type="button">Keep playing</button><button class="round-leave" id="award-done" type="button">Done</button></div></div>`;
+      :top?(LEVEL_NAMES[a.sub]?'More roots are on the way!':'You reached the top!'):`${gradeSubject(a.sub,a.tier+1)} is next.`;
+    h+=`<div class="card award-card"><div class="award-scroll"><div class="award-kicker">Gym prize</div><div class="award-pop">${badgeHTML(a.sub,a.tier,true)}</div><div class="award-title">${LEVEL_NAMES[a.sub]?`You earned the ${badgeName(a.sub,a.tier)}!`:`You passed ${midSentence(gradeSubject(a.sub,a.tier))}!`}</div><div class="award-sub">${waiting}</div>${prizeBit}${grew}</div><div class="round-actions"><button class="award-go round-again" id="award-go" type="button">Keep playing</button><button class="round-leave" id="award-done" type="button">Done</button></div></div>`;
   }
 
   gameEl.innerHTML=h;

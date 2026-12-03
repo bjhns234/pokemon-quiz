@@ -149,8 +149,10 @@ test('a reading or science save loads into math with the same progress',async({p
     expect(got.best).toBe(9);
     const placed=JSON.parse(JSON.stringify(progressSave(subject).kids[0].data.stats));
     placed.math.level=1;placed.reading.level=1;placed.science.level=1;
+    // A save from before Roots gets a fresh Roots entry.
+    placed.roots={cor:0,att:0,level:1,cs:0,ws:0};
     expect(got.stats).toEqual(placed);
-    expect(got.badges).toEqual(progressSave(subject).kids[0].data.badges);
+    expect(got.badges).toEqual({...progressSave(subject).kids[0].data.badges,roots:[]});
     expect(got.gym).toBeNull();
     const disk=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data.subject);
     expect(disk).toBe(subject);
