@@ -342,7 +342,7 @@ test('the gym line reads the last 40 eligible tries, and the top tier says so',a
   expect(errors).toEqual([]);
 });
 
-test('the top math tier says top level reached',async({page})=>{
+test('3rd grade math has a Gym, and says top level reached once its badge is won',async({page})=>{
   const errors=await openSeeded(page,{
     stats:{
       math:{cor:5,att:5,level:4,cs:0,ws:0},
@@ -351,9 +351,11 @@ test('the top math tier says top level reached',async({page})=>{
     },
     log:{'2026-11-18':{'math|@|4':'11111','math|Adding|4':[5,5,0]}},
   });
-  const line=await state(page,()=>gymLineText('math',4,{'2026-11-18':{'math|@|4':'11111'}}));
+  const open=await state(page,()=>gymLineText('math',4,{'2026-11-18':{'math|@|4':'11111'}}));
+  expect(open).toContain('3rd-grade Gym:');
+  expect(open).toContain('Opens at 85%');
+  const line=await state(page,()=>gymLineText('math',4,{'2026-11-18':{'math|@|4':'11111'}},{badge:true}));
   expect(line).toBe('Top level reached.');
-  expect(line).not.toContain('Opens at 85%');
   expect(errors).toEqual([]);
 });
 
@@ -796,7 +798,7 @@ test('the Gym banner is on and uses the same numbers as the gate',async({page})=
   await expect(page.locator('.prog-gym')).toContainText(`${shown.pct}% right over ${shown.att} ${tries} on ${days}`);
   const sample=await state(page,saved=>masterySnapshot(saved,'math',3),log);
   expect(sample).toMatchObject({pct:75,att:40,days:2,open:false});
-  const top=await state(page,()=>gymLineText('math',4,{'2026-11-18':{'math|@|4':'11111'}}));
+  const top=await state(page,()=>gymLineText('math',4,{'2026-11-18':{'math|@|4':'11111'}},{badge:true}));
   expect(top).toBe('Top level reached.');
   expect(errors).toEqual([]);
 });

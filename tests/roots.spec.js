@@ -43,7 +43,7 @@ test('every Stella question names a topic for the Parents report',async({page})=
 
 test('the Stella Gym is a Gym on the top level, and its badge does not move him on',async({page})=>{
   const errors=await boot(page);
-  expect(await state(page,()=>({top:maxLevel('roots'),gyms:gymTiers('roots'),mathGyms:gymTiers('math')}))).toEqual({top:1,gyms:1,mathGyms:3});
+  expect(await state(page,()=>({top:maxLevel('roots'),gyms:gymTiers('roots'),mathGyms:gymTiers('math')}))).toEqual({top:1,gyms:1,mathGyms:4});
   // Mastery at the top level still opens a Gym, because Roots has one there.
   await state(page,()=>{
     st.log={'2026-11-17':{'roots|@|1':'1'.repeat(20)},'2026-11-18':{'roots|@|1':'1'.repeat(20)}};

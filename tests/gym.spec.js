@@ -751,3 +751,34 @@ test('a Gym saved before leaders rotated still shows Pikachu',async({page})=>{
   await expect(page.locator('.gym-name')).toHaveText('Pikachu');
   expect(await state(page,()=>nextGymLeader())).toBe('Eevee');
 });
+
+test('3rd grade math has a Gym, a platinum badge, and he stays at 3rd grade',async({page})=>{
+  await pinXp(page);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await state(page,()=>{st.stats.math.level=4;st.badges.math=[1,2,3];});
+  // Mastery at 3rd grade opens a Gym now.
+  await state(page,()=>{
+    st.log={'2026-11-17':{'math|@|4':'1'.repeat(20)},'2026-11-18':{'math|@|4':'1'.repeat(20)}};
+    st.gymOffer.math=null;
+    maybeMasteryAdvance('math');
+  });
+  expect(await state(page,()=>st.gymOffer.math)).toEqual({tier:4,cool:0});
+  await state(page,()=>{st.cor=true;render();});
+  await page.click('[data-gym-start="math"]');
+  await state(page,()=>{st.gym.lead=1;});
+  await answer(page,true);
+  await expect(page.locator('.award-title')).toHaveText('You passed 3rd grade math!');
+  await expect(page.locator('.award-sub')).toHaveText('That is every math badge!');
+  await expect(page.locator('[data-badge="math-4"]')).toContainText('3rd Grade Math Badge');
+  await expect(page.locator('[data-badge="math-4"] .badge-art')).toHaveClass(/m-platinum/);
+  expect(await state(page,()=>({level:st.stats.math.level,badges:st.badges.math}))).toEqual({level:4,badges:[1,2,3,4]});
+  // No more Gyms after that.
+  await state(page,()=>{st.gymOffer.math=null;maybeMasteryAdvance('math');});
+  expect(await state(page,()=>st.gymOffer.math)).toBeNull();
+  await state(page,()=>{st.armAt=0;});
+  await page.click('#award-go');
+  await page.reload();
+  expect(await state(page,()=>st.badges.math)).toEqual([1,2,3,4]);
+  expect(errors).toEqual([]);
+});

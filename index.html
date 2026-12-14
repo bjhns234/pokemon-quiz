@@ -449,6 +449,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .m-bronze{--metal:#B87333;--face:#FBE7D3;--shine:#E8B98A;--ink:#fff}
 .m-silver{--metal:#8A94A6;--face:#EEF1F5;--shine:#CBD2DC;--ink:#fff}
 .m-gold{--metal:#C99A06;--face:#FEF6D8;--shine:#F5D76E;--ink:#fff}
+.m-platinum{--metal:#5B7C99;--face:#EEF6FB;--shine:#B9D3E6;--ink:#fff}
 .m-locked{--metal:#D1D5DB;--face:#F3F4F6;--shine:#F3F4F6;--ink:#6B7280}
 .m-locked .badge-rim{border-style:dashed;font-size:24px}
 .badge-medal{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}
@@ -2903,9 +2904,10 @@ function nextGymLeader(){return GYM_LEADERS[(st.gymLeaderNext|0)%GYM_LEADERS.len
 function gymLeaderName(g){return g&&g.leader?knownLeader(g.leader):nextGymLeader();}
 // Tiers that end in a Gym, and so have a badge. The badge is named for the
 // grade it finishes, so a child and a parent can both read what it means.
-// Roots has a Gym at every level. The others stop one short, because their
-// top level is where practice goes on after the last badge.
-const GYM_EVERY_LEVEL={roots:true};
+// Math and Roots have a Gym at every level, the top one included, so 3rd
+// grade math earns a badge too. Reading and science stop one short: their top
+// level is where practice goes on after the last badge.
+const GYM_EVERY_LEVEL={math:true,roots:true};
 function gymTiers(sub){return GYM_EVERY_LEVEL[sub]?maxLevel(sub):maxLevel(sub)-1;}
 // Levels with names instead of grades. The badge is named for the level.
 const LEVEL_NAMES={roots:['Stella','Luna','Sol']};
@@ -5688,8 +5690,8 @@ function badgeLeader(sub,tier){
   const m=(st.badgeLeaders||{})[sub]||{};
   return knownLeader(m[tier]);
 }
-// The metal says how far along: bronze, then silver, then gold.
-const BADGE_METALS=['bronze','silver','gold'];
+// The metal says how far along: bronze, then silver, then gold, then platinum.
+const BADGE_METALS=['bronze','silver','gold','platinum'];
 function badgeMetal(tier){return BADGE_METALS[Math.max(0,Math.min(BADGE_METALS.length-1,tier-1))];}
 // A medal with the leader he beat in the middle and the grade on a ribbon.
 function badgeArtHTML(sub,tier,size){
@@ -6830,7 +6832,7 @@ function render(){
     const top=a.tier>=maxLevel(a.sub);
     const waiting=held
       ?'You earned the badge!'
-      :top?(LEVEL_NAMES[a.sub]?'More roots are on the way!':'You reached the top!'):`${gradeSubject(a.sub,a.tier+1)} is next.`;
+      :top?(LEVEL_NAMES[a.sub]?'More roots are on the way!':'That is every math badge!'):`${gradeSubject(a.sub,a.tier+1)} is next.`;
     h+=`<div class="card award-card"><div class="award-scroll"><div class="award-kicker">Gym prize</div><div class="award-pop">${badgeHTML(a.sub,a.tier,true)}</div><div class="award-title">${LEVEL_NAMES[a.sub]?`You earned the ${badgeName(a.sub,a.tier)}!`:`You passed ${midSentence(gradeSubject(a.sub,a.tier))}!`}</div><div class="award-sub">${waiting}</div>${prizeBit}${grew}</div><div class="round-actions"><button class="award-go round-again" id="award-go" type="button">Keep playing</button><button class="round-leave" id="award-done" type="button">Done</button></div></div>`;
   }
 
