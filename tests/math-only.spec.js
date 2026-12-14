@@ -289,7 +289,7 @@ test('a hidden subject badge stays out of the badge case and Parents',async({pag
   const errors=await openGame(page,{save});
   await page.click('#nav-pdx');
   // Math only: three locked math slots, no reading slot.
-  await expect(page.locator('.badge-slot.locked')).toHaveCount(3);
+  await expect(page.locator('.badge-slot.locked')).toHaveCount(4);
   await expect(page.locator('.badge-slot.got')).toHaveCount(0);
   await expect(page.locator('#pokedex-page')).not.toContainText('Reading');
   await page.click('#parents-link');
@@ -327,6 +327,6 @@ test('the Pokédex badge case shows each grade, earned or locked',async({page})=
   // Saved before leaders were kept with badges, so it was won against Pikachu.
   await expect(got).toHaveAttribute('aria-label','Kindergarten Math Badge, won against Pikachu');
   await expect(got.locator('.badge-art')).toHaveClass(/m-bronze/);
-  await expect(page.locator('.badge-slot.locked')).toHaveText([/1st grade/,/2nd grade/]);
+  await expect(page.locator('.badge-slot.locked')).toHaveText([/1st grade/,/2nd grade/,/3rd grade/]);
   expect(errors).toEqual([]);
 });
