@@ -352,7 +352,7 @@ test('a future date counts as today, so it is not a second day',async({page})=>{
 test('an empty log starts at Kindergarten, and a weak tier 3 moves below the grade lock',async({page})=>{
   const emptyErrors=await boot(page,kid({}));
   expect(await state(page,()=>({level:st.stats.math.level,grade:st.grade,badges:[...st.badges.math]}))).toEqual({
-    level:1,grade:3,badges:[1,2],
+    level:1,grade:0,badges:[1,2],
   });
   expect(emptyErrors).toEqual([]);
 
@@ -380,7 +380,7 @@ test('an empty log starts at Kindergarten, and a weak tier 3 moves below the gra
   expect(await state(weak,()=>({
     level:st.stats.math.level,grade:st.grade,badges:[...st.badges.math].sort(),
     tape:((st.log['2026-11-18']||{})['math|@|3']||'').length,
-  }))).toEqual({level:1,grade:3,badges:[1,2],tape:20});
+  }))).toEqual({level:1,grade:0,badges:[1,2],tape:20});
   expect(weakErrors).toEqual([]);
   await weak.close();
 });

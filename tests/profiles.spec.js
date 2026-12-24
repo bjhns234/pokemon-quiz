@@ -173,8 +173,10 @@ test('resetting one trainer does not wipe the other',async({page})=>{
   await page.locator('[data-pick]').filter({hasText:'Maya'}).click();
   expect(await state(page,()=>st.items.candy)).toBe(3);
 
-  await page.click('#nav-pdx');
+  await openParents(page);
+  await passParentGate(page);
   const btn=page.locator('#reset-btn');
+  await btn.scrollIntoViewIfNeeded();
   const box=await btn.boundingBox();
   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
   await page.mouse.down();
@@ -196,6 +198,7 @@ test('resetting one trainer does not wipe the other',async({page})=>{
   await expect(page.locator('#reset-confirm')).toHaveCount(0);
   expect(await state(page,()=>st.items.candy)).toBe(3);
 
+  await btn.scrollIntoViewIfNeeded();
   const again=await btn.boundingBox();
   await page.mouse.move(again.x+again.width/2,again.y+again.height/2);
   await page.mouse.down();

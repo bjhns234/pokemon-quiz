@@ -153,9 +153,8 @@ test('Switch trainer can add Noa without touching Simon unreadable save',async({
   await page.click('#pick-0');
   await expect(page.locator('#welcome-overlay.active')).toBeVisible();
   await page.click('#welcome-go');
-  await expect(page.locator('[data-subj="math"]')).toBeVisible();
-  await page.click('[data-subj="math"]');
   await expect(page.locator('.qtext')).toBeVisible();
+  await expect(page.getByText('What do you want to practice?')).toHaveCount(0);
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
   const noa=stored.kids.find(k=>k.name==='Noa');
   expect(noa).toBeTruthy();

@@ -673,7 +673,7 @@ test('battle answers are as tall as the tablet question buttons',async({page})=>
 test('a hit sits beside the partner, and a miss turns its dot grey',async({page})=>{
   const errors=await boot(page);
   await dueBattle(page);
-  await expect(page.locator('#trainer-card .trainer-icon')).toBeVisible();
+  await expect(page.locator('#trainer-card .trainer-icon')).toHaveCount(0);
   await page.click('#trainer-go');
   await answer(page,true);
   await expect(page.locator('.trainer-partner #trainer-hit')).toBeVisible();

@@ -5,9 +5,6 @@ const {test,expect}=require('@playwright/test');
 const {openGame,startGame,state}=require('./helpers');
 
 const KINDERGARTEN='Answer questions to level up your Pokémon and master Kindergarten Math!';
-const FIRST='Answer questions to level up your Pokémon and master 1st Grade Math!';
-const SECOND='Answer questions to level up your Pokémon and master 2nd Grade Math!';
-const THIRD='Answer questions to level up your Pokémon and master 3rd Grade Math!';
 
 function kidSlice(raw,id){
   const at=raw.indexOf(`"id":"${id}"`);
@@ -139,15 +136,14 @@ test("Let's go! lands on question 1 and Back from there is Who's playing",async(
   expect(errors).toEqual([]);
 });
 
-test('a grade lock renames the line, and Auto stays Kindergarten',async({page})=>{
+test('the welcome line stays Kindergarten for every new trainer',async({page})=>{
   const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page,{grade:3});
-  await expect(page.locator('#welcome-line')).toHaveText(SECOND);
-  expect(await state(page,()=>activeKid().data.settings.grade)).toBe(3);
-  const names=[[1,KINDERGARTEN],[2,FIRST],[4,THIRD],[0,KINDERGARTEN]];
-  for(const [grade,text] of names){
+  await expect(page.locator('#welcome-line')).toHaveText(KINDERGARTEN);
+  expect(await state(page,()=>activeKid().data.settings.grade)).toBe('auto');
+  for(const grade of [1,2,3,4,0]){
     await state(page,g=>{st.grade=g;showWelcome();},grade);
-    await expect(page.locator('#welcome-line')).toHaveText(text);
+    await expect(page.locator('#welcome-line')).toHaveText(KINDERGARTEN);
   }
   expect(errors).toEqual([]);
 });

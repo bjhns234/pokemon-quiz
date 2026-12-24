@@ -175,20 +175,21 @@ test('a right answer and a wrong answer each say so with an icon',async({page})=
   await expect(page.locator('.verdict')).toContainText('✓');
   await expect(page.locator('#answer-live')).toContainText('Correct!');
   await expect(page.locator('.xp-earn')).toContainText('XP');
-  await expect(page.locator('.nxt-btn')).toHaveCount(1);
+  await expect(page.locator('.gym-invite')).toBeVisible();
+  await expect(page.locator('[data-gym-start="math"]')).toHaveText('Battle!');
+  await expect(page.locator('.nxt-btn')).toHaveCount(0);
   const wide=await page.evaluate(()=>{
     const buttons=[...document.querySelectorAll('#game button')].filter(el=>{
       if(el.closest('.ans-grid, .numpad, #bottom-nav'))return false;
-      const card=document.querySelector('.qcard');
-      if(!card)return false;
-      const pad=parseFloat(getComputedStyle(card).paddingLeft)+parseFloat(getComputedStyle(card).paddingRight);
-      const inner=card.getBoundingClientRect().width-pad;
+      const invite=document.querySelector('.gym-invite');
+      if(!invite)return false;
+      const pad=parseFloat(getComputedStyle(invite).paddingLeft)+parseFloat(getComputedStyle(invite).paddingRight);
+      const inner=invite.getBoundingClientRect().width-pad;
       return el.getBoundingClientRect().width>=inner*0.9;
     });
-    return buttons.map(el=>el.id);
+    return buttons.map(el=>el.dataset.gymStart||el.id);
   });
-  expect(wide).toEqual(['nxt']);
-  await expect(page.locator('.gym-invite')).toBeVisible();
+  expect(wide).toEqual(['math']);
   await expect(page.locator('.prize-line')).toHaveCount(1);
   await expect(page.locator('.prize-line')).toContainText('Rematch won');
   await expect(page.locator('.prize-line')).toContainText('in a row');
