@@ -3021,6 +3021,10 @@ function mkState(saved){
     // Per-day skill totals for the parent report, and the eligible tape the
     // Gym line (and a later mastery check) reads. Missing on old saves.
     log:{},
+    // Highest tier per subject that mastery (or a Gym win) has already proved.
+    // Optional on old saves. SAVE_V stays 1. Aging the 30-day log must not
+    // drop a child who already showed the work.
+    proven:{math:0,reading:0,science:0,roots:0},
     // Day tracking began for this child. Optional on old saves.
     logSince:'',
     // Optional. A warm-up in progress, parent notes about a one-tier move,
@@ -3060,6 +3064,7 @@ function mkState(saved){
     s.seen=saved.seen||[];
     s.practice=saved.practice||freshPractice();
     s.log=saved.log||{};
+    s.proven=saved.proven||{math:0,reading:0,science:0,roots:0};
     s.logSince=saved.logSince||'';
     s.grade=saved.grade|0;
     s.warmup=saved.warmup||null;
@@ -3162,6 +3167,7 @@ function gamePayload(){
     practice:parsePractice(st.practice),
     // Optional. Old saves have none; an empty log is the same as missing.
     log:pruneLog(st.log),
+    proven:provenPayload(),
     logSince:/^\d{4}-\d{2}-\d{2}$/.test(st.logSince)?st.logSince:LOG_EPOCH,
     // Auto when missing. A number 1–4 keeps math at that tier. SAVE_V stays 1.
     settings:{grade:st.grade>=1&&st.grade<=4?st.grade:'auto'},
@@ -3211,6 +3217,7 @@ function save(){
     if(st.team.length===0)return;
     ensureProfile();
   }
+  SUBS.forEach(refreshProvenFromLog);
   captureActive();
   writeRoster();
 }
@@ -3487,10 +3494,11 @@ function parseGameSave(data){
     // is not solid. A Gym in progress and a saved invite stay where they are.
     // Badges, tallies, and the log stay. The grade lock is not a floor.
     const placedLog=parseLog(data.log);
+    const proven=migrateProven(data.proven,placedLog,stats);
     SUBS.forEach(sub=>{
       if(gym&&gym.sub===sub)return;
       if(gymOffer[sub])return;
-      const next=placementTarget(stats,placedLog,sub);
+      const next=placementTarget(stats,placedLog,sub,proven);
       if(next<stats[sub].level)stats[sub].level=next;
     });
 
@@ -3521,6 +3529,7 @@ function parseGameSave(data){
       grade:mathLock,
       reviewCount,
       log:placedLog,
+      proven,
       logSince:/^\d{4}-\d{2}-\d{2}$/.test(data.logSince)?data.logSince:LOG_EPOCH,
       warmup:parseWarmup(data.warmup),
       moves:parseMoves(data.moves),
@@ -4670,8 +4679,8 @@ function progressSubtitle(kid){
 // for that tier (no review, no gym, no rematch). The Parents line and the
 // Gym gate both read this. `att`/`days`/`pct` are the last 40. `total` and
 // `qualified` are the whole stored tape (a day counts once it has 5+).
-function masterySnapshot(log,sub,tier,redo){
-  log=pruneLog(log);
+function masterySnapshot(log,sub,tier,redo,keepOld){
+  log=keepOld?parseLog(log):pruneLog(log);
   const days=Object.keys(log||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   const tapeKey=sub+'|@|'+tier;
   const countKey=tapeKey+'|n';
@@ -4771,15 +4780,83 @@ function gymWindow(log,sub,tier){
 function accuracyFailed(snap){
   return !!(snap&&snap.fromTape&&snap.total>=30&&snap.att>0&&snap.right*100<snap.att*85);
 }
-function placementTarget(stats,log,sub){
+function emptyProven(){
+  const out={};
+  SUBS.forEach(sub=>{out[sub]=0;});
+  return out;
+}
+function parseProven(raw){
+  const out=emptyProven();
+  if(!raw||typeof raw!=='object')return out;
+  SUBS.forEach(sub=>{
+    const n=raw[sub]|0;
+    if(n>=1&&n<=8)out[sub]=n;
+  });
+  return out;
+}
+function provenPayload(){
+  const src=st.proven||emptyProven();
+  const out={};
+  let any=false;
+  SUBS.forEach(sub=>{
+    const n=Math.max(0,src[sub]|0);
+    out[sub]=n;
+    if(n)any=true;
+  });
+  return any?out:undefined;
+}
+// Highest tier whose unpruned tape is currently solid. Used to migrate old
+// saves whose 30-day window has already rolled past the days they proved.
+function inferProvenFromLog(log){
+  const out=emptyProven();
+  SUBS.forEach(sub=>{
+    let high=0;
+    const top=maxLevel(sub);
+    for(let t=1;t<=top;t++){
+      if(masterySnapshot(log,sub,t,null,true).open)high=t;
+    }
+    out[sub]=high;
+  });
+  return out;
+}
+function migrateProven(raw,log,stats){
+  const proven=parseProven(raw);
+  const inferred=inferProvenFromLog(log);
+  SUBS.forEach(sub=>{
+    proven[sub]=Math.max(proven[sub]|0,inferred[sub]|0);
+    const cap=stats&&stats[sub]?Math.max(0,(stats[sub].level|0)):8;
+    if(proven[sub]>cap)proven[sub]=cap;
+  });
+  return proven;
+}
+function noteProven(sub,tier){
+  if(!sub||!st.stats[sub])return;
+  if(!st.proven)st.proven=emptyProven();
+  const n=tier|0;
+  if(n>(st.proven[sub]|0))st.proven[sub]=n;
+}
+function refreshProvenFromLog(sub){
+  if(!sub)return;
+  const top=maxLevel(sub);
+  for(let t=1;t<=top;t++){
+    if(masterySnapshot(st.log,sub,t).open)noteProven(sub,t);
+  }
+}
+function tierHolds(log,sub,tier,proven){
+  const snap=masterySnapshot(log,sub,tier);
+  if(snap.open)return true;
+  if(accuracyFailed(snap))return false;
+  return ((proven&&proven[sub])|0)>=(tier|0);
+}
+function placementTarget(stats,log,sub,proven){
   const level=(stats[sub]&&stats[sub].level)|0;
   if(level<1)return 1;
-  const cur=masterySnapshot(log,sub,level);
-  // Solid stays. Anything else, including a save with no tape, starts at
-  // the first tier that is not solid and has to prove each step.
-  if(cur.open)return level;
+  const held=proven||(typeof st!=='undefined'&&st&&st.proven)||emptyProven();
+  // Solid stays. A previously proved tier also stays once the rolling log
+  // has aged out, unless the current tape shows he is no longer solid.
+  if(tierHolds(log,sub,level,held))return level;
   for(let t=1;t<=level;t++){
-    if(!masterySnapshot(log,sub,t).open)return t;
+    if(!tierHolds(log,sub,t,held))return t;
   }
   return level;
 }
@@ -4787,8 +4864,12 @@ function applyPlacement(sub){
   if(!sub||!st.stats[sub])return;
   if(st.gym&&st.gym.sub===sub)return;
   if(st.gymOffer[sub])return;
-  const next=placementTarget(st.stats,st.log,sub);
-  if(next<st.stats[sub].level)st.stats[sub].level=next;
+  refreshProvenFromLog(sub);
+  const next=placementTarget(st.stats,st.log,sub,st.proven);
+  if(next<st.stats[sub].level){
+    st.stats[sub].level=next;
+    if(st.proven&&(st.proven[sub]|0)>next)st.proven[sub]=next;
+  }
 }
 // Which grade he is playing at, shown in the header while he plays. It is the
 // tier of the subject in front of him: the Gym's own tier during a Gym, the
@@ -5459,6 +5540,7 @@ function maybeMasteryAdvance(sub){
   if(cur&&cur.tier===s.level)return;
   const snap=masterySnapshot(st.log,sub,s.level,st.redo&&st.redo[sub]);
   if(!snap.gate.open)return;
+  noteProven(sub,s.level);
   const lock=sub==='math'?mathLock():0;
   if(hasBadge(sub,s.level)){
     if((lock&&s.level>=lock)||s.level+1>maxLevel(sub))return;
@@ -5564,9 +5646,10 @@ function maybeAccuracyDrop(sub){
   if(!s||s.level<=1)return false;
   if(st.gymOffer[sub]&&st.gymOffer[sub].tier===s.level)return false;
   const before=s.level|0;
-  const placed=placementTarget(st.stats,st.log,sub);
+  const placed=placementTarget(st.stats,st.log,sub,st.proven);
   if(placed<before){
     s.level=placed;
+    if(st.proven&&(st.proven[sub]|0)>placed)st.proven[sub]=placed;
     const off=st.gymOffer[sub];
     if(off&&off.tier!==s.level)st.gymOffer[sub]=null;
     return true;
@@ -5575,6 +5658,7 @@ function maybeAccuracyDrop(sub){
   if(!recent||recent.att<DROP_WINDOW||recent.days<2)return false;
   if(recent.right*100>=recent.att*60)return false;
   s.level=before-1;
+  if(st.proven&&(st.proven[sub]|0)>=before)st.proven[sub]=s.level;
   s.ws=0;
   const off=st.gymOffer[sub];
   if(off&&off.tier!==s.level)st.gymOffer[sub]=null;
@@ -5725,6 +5809,7 @@ function finishGymWin(){
     st.badgeLeaders[sub][tier]=gymLeaderName(g);
   }
   st.badges[sub].sort((a,b)=>a-b);
+  noteProven(sub,tier);
   if(st.stats[sub].level===tier&&st.stats[sub].level<maxLevel(sub)){
     const lock=sub==='math'?mathLock():0;
     // A win still earns the badge and the celebration. The lock is what
