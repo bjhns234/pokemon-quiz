@@ -975,6 +975,8 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game:has(.gym-end) .heart{font-size:16px}
   #game:has(.gym-end) .hp{margin-top:0}
   #game:has(.gym-end) > .you-row{flex:0 0 auto;margin:0 0 2px}
+  #game:has(.gym-end) > .you-row img{width:28px;height:28px}
+  #game:has(.gym-end) .gym-you-name{font-size:13px}
   #game:has(.gym-end) > .gym-end,
   #game:has(.award-card) > .award-card{flex:1 1 auto;min-height:0;margin-bottom:0;display:flex;flex-direction:column;overflow:hidden;padding:6px 8px}
   .gym-end-scroll,.award-scroll{flex:1 1 auto;min-height:0;overflow:auto}
@@ -1064,10 +1066,10 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game>.mon-strip{
     flex:1 1 auto;
     /* 120px picture, the 4px gap, 8px of card padding, a 28px name line,
-       and the 8px XP bar with its 4px gap. The picture row will not go
+       and the 14px XP bar with its 4px gap. The picture row will not go
        under 120, so the card must not go under this or the name paints
        on top of the question. */
-    min-height:calc(120px + 4px + 8px + 28px + 4px + 8px);
+    min-height:calc(120px + 4px + 8px + 28px + 4px + 14px);
     max-height:max-content;
     display:grid;
     grid-template-rows:minmax(120px,200px) auto;
