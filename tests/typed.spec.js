@@ -288,7 +288,11 @@ test('a typed catch fills a pip, a miss spends a ball, and help fills nothing',a
 test('typed first-tries still pay the streak and do not open a Gym',async({page})=>{
   await state(page,()=>{
     st.stats.math.level=3;st.stats.math.cs=4;st.streak=4;
-    st.log={'2026-11-16':{'math|@|1':'1'.repeat(20),'math|@|2':'1'.repeat(20)},'2026-11-17':{'math|@|1':'1'.repeat(20),'math|@|2':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    const solid={'math|@|1':'1'.repeat(20),'math|@|2':'1'.repeat(20)};
+    st.log={[localISO(a)]:solid,[localISO(b)]:solid};
   });
   await serve(page,{sub:'math',lv:3,idx:0});
   expect(await state(page,()=>isTypedQuestion(st.q))).toBe(true);

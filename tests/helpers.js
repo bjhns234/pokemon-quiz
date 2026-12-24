@@ -2,6 +2,26 @@ const path=require('path');
 const {pathToFileURL}=require('url');
 const GAME_URL=pathToFileURL(path.join(__dirname,'..','index.html')).href;
 
+// Local YYYY-MM-DD, matching the game's localISO. Tests that used to hardcode
+// November 2026 dates now build them from today so the suite stays inside the
+// 30-day log window on any future calendar day.
+function localISO(d){
+  const y=d.getFullYear();
+  const m=String(d.getMonth()+1).padStart(2,'0');
+  const day=String(d.getDate()).padStart(2,'0');
+  return y+'-'+m+'-'+day;
+}
+function recentDays(n){
+  const out=[];
+  const today=new Date();
+  for(let i=n;i>=1;i--){
+    const d=new Date(today);
+    d.setDate(today.getDate()-i);
+    out.push(localISO(d));
+  }
+  return out;
+}
+
 // Opens the game with every network request refused, so a run never depends on
 // the sprite CDN being up -- a missing sprite is just a broken image. `save`, if
 // given, is written to localStorage before the page's own script runs, which is
@@ -52,7 +72,7 @@ function answer(page,correct){
 // encounter roll, so a test decides for itself when an encounter happens.
 const nextQuestion=page=>page.evaluate(()=>loadQuestion());
 
-module.exports={GAME_URL,openGame,startGame,enableAllSubjects,state,answer,nextQuestion};
+module.exports={GAME_URL,openGame,startGame,enableAllSubjects,state,answer,nextQuestion,localISO,recentDays};
 
 // Line index for each starter the old avatar grid used to offer.
 const STARTER_LINE={

@@ -1,7 +1,16 @@
 // Gym Leaders gate a difficulty step. Five clean answers in a row unlock a
 // battle for the tier he is already on; the next tier opens only after a win.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,enableAllSubjects,state,answer,nextQuestion,pinXp}=require('./helpers');
+const {openGame,startGame,enableAllSubjects,state,answer,nextQuestion,pinXp,recentDays}=require('./helpers');
+
+// Two recent local days, each with a solid tape for the given keys.
+function solidTape(keys){
+  const tape={};
+  keys.forEach(k=>{tape[k]='1'.repeat(20);});
+  const log={};
+  recentDays(2).forEach(d=>{log[d]=Object.assign({},tape);});
+  return log;
+}
 
 let errors;
 test.beforeEach(async({page})=>{
@@ -245,7 +254,7 @@ test('a save that turned the timer off still loads, and tier 3 stays quiet',asyn
   const save={v:1,starter:0,activeIdx:0,team:[{num:'#001',level:7,xp:3}],dex:['#001'],
     timerOff:true,gateMisses:2,gateLock:Date.now()+120000,
     stats:{math:{cor:5,att:6,level:3,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
-    log:{'2026-11-17':{'math|@|1':'1'.repeat(20),'math|@|2':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20),'math|@|2':'1'.repeat(20)}}};
+    log:solidTape(['math|@|1','math|@|2'])};
   const p2=await page.context().newPage();
   const err=await openGame(p2,{save});
   expect(err).toEqual([]);
@@ -759,7 +768,10 @@ test('3rd grade math has a Gym, a platinum badge, and he stays at 3rd grade',asy
   await state(page,()=>{st.stats.math.level=4;st.badges.math=[1,2,3];});
   // Mastery at 3rd grade opens a Gym now.
   await state(page,()=>{
-    st.log={'2026-11-17':{'math|@|4':'1'.repeat(20)},'2026-11-18':{'math|@|4':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'math|@|4':'1'.repeat(20)},[localISO(b)]:{'math|@|4':'1'.repeat(20)}};
     st.gymOffer.math=null;
     maybeMasteryAdvance('math');
   });

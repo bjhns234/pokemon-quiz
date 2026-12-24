@@ -439,7 +439,10 @@ test('a warm-up in progress deals those questions and hides the Warm-up tag',asy
   await state(page,()=>{
     st.stats.math.level=2;
     st.badges.math=[1];
-    st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'math|@|1':'1'.repeat(20)},[localISO(b)]:{'math|@|1':'1'.repeat(20)}};
     st.stats.math.ws=0;
   });
   // A battle does not start during a warm-up, but a battle miss can start one.
@@ -470,7 +473,10 @@ test('the battle uses the same review mix as practice',async({page})=>{
   await state(page,()=>{
     st.stats.math.level=2;
     st.badges.math=[1];
-    st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'math|@|1':'1'.repeat(20)},[localISO(b)]:{'math|@|1':'1'.repeat(20)}};
   });
   await dueBattle(page);
   await state(page,()=>{st.reviewCount.math=4;st.review=[];st.warmup=null;});
