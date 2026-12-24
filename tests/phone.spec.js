@@ -96,7 +96,7 @@ async function expectMuteClear(page,size){
 
 test('trainer, answers, and Next stay 44px, and sound stays clear',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   for(const size of SIZES){
     await page.setViewportSize(size);
@@ -139,7 +139,7 @@ test('trainer, answers, and Next stay 44px, and sound stays clear',async({page})
 });
 
 test('each wrong answer is its own announcement',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await showReading(page);
   await expect(page.locator('#answer-live')).toHaveText('');
@@ -164,7 +164,7 @@ test('each wrong answer is its own announcement',async({page})=>{
 });
 
 test('Switch Pokémon stays on the Pokédex, and the picker stays easy to read',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await state(page,()=>{
     st.team.push({pi:LINES[1][0],level:5,xp:0,shiny:false});
@@ -224,7 +224,7 @@ async function expectSwitchClear(page,size){
 }
 
 test('tapping the Pokémon on the Game tab opens the picker',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await state(page,()=>{
     st.team.push({pi:LINES[1][0],level:5,xp:0,shiny:false});
@@ -271,7 +271,7 @@ test('tapping the Pokémon on the Game tab opens the picker',async({page})=>{
 });
 
 test('one Pokémon does not turn the strip into a button',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   const strip=page.locator('#game .mon-strip');
   await expect(strip).toBeVisible();
@@ -330,7 +330,7 @@ test('one Pokémon does not turn the strip into a button',async({page})=>{
 });
 
 test('switching from the Game tab keeps the same question',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await state(page,()=>{st.team.push({pi:LINES[1][0],level:5,xp:0,shiny:false});});
   await serve(page,{sub:'reading'});
@@ -351,7 +351,7 @@ test('switching from the Game tab keeps the same question',async({page})=>{
 
 test('a long answer scrolls Next above the bar',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await page.setViewportSize({width:568,height:320});
   const cases=await state(page,()=>{
@@ -437,7 +437,7 @@ test('a long answer scrolls Next above the bar',async({page})=>{
 });
 
 test('Next does not scroll when it already fits',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await page.setViewportSize({width:568,height:320});
   await state(page,()=>{
@@ -472,7 +472,7 @@ test('Next does not scroll when it already fits',async({page})=>{
 
 test('long questions keep the answers and Ask for help above the bar',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   await page.setViewportSize({width:568,height:320});
   const picked=await state(page,()=>{
@@ -554,7 +554,7 @@ test('long questions keep the answers and Ask for help above the bar',async({pag
 
 test('Next fits above the bar without scrolling on the other small screens',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'reading');
   async function deal(two){
     await state(page,two=>{

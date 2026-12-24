@@ -30,7 +30,7 @@ function kid(data){
 
 async function boot(page,save){
   await page.clock.install({time:save?DAY2:DAY1});
-  const errors=await openGame(page,save?{save}:undefined);
+  const errors=await openGame(page,save?{save,subjects:['math']}:{subjects:['math']});
   if(!save)await startGame(page,'math');
   await state(page,()=>{
     const tm=activeTM();
@@ -358,7 +358,7 @@ test('an empty log starts at Kindergarten, and a weak tier 3 moves below the gra
 
   const thin=await page.context().newPage();
   await thin.clock.install({time:DAY2});
-  const thinErrors=await openGame(thin,{save:kid({
+  const thinErrors=await openGame(thin,{subjects:['math'],save:kid({
     log:{'2026-11-18':{'math|@|3':'1'.repeat(12)}},
   })});
   expect(await state(thin,()=>({
@@ -371,7 +371,7 @@ test('an empty log starts at Kindergarten, and a weak tier 3 moves below the gra
 
   const weak=await page.context().newPage();
   await weak.clock.install({time:DAY2});
-  const weakErrors=await openGame(weak,{save:kid({
+  const weakErrors=await openGame(weak,{subjects:['math'],save:kid({
     log:{
       '2026-11-17':{'math|@|3':'0'.repeat(20)},
       '2026-11-18':{'math|@|3':'0'.repeat(20)},

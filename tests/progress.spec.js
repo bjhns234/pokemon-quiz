@@ -63,7 +63,7 @@ async function openParents(page){
 
 async function openSeeded(page,data,{time=TODAY,name='Simon',id='simon'}={}){
   await page.clock.install({time});
-  const errors=await openGame(page,{save:kidSave(name,id,data)});
+  const errors=await openGame(page,{subjects:['math'],save:kidSave(name,id,data)});
   await openParents(page);
   return errors;
 }
@@ -103,7 +103,7 @@ test('a seeded log shows Solid, Practicing, and New',async({page})=>{
 });
 
 test('review mix is marked review and a rematch does not change the numbers',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{st.stats.math.level=3;});
   await serve(page,{sub:'math',lv:2,idx:1});
@@ -141,7 +141,7 @@ test('review mix is marked review and a rematch does not change the numbers',asy
 });
 
 test('a right answer after a hint counts as an attempt and not as right',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serve(page,{sub:'math',lv:1,idx:0});
   await state(page,()=>askForHelp());
@@ -161,7 +161,7 @@ test('a right answer after a hint counts as an attempt and not as right',async({
 });
 
 test('a gym answer counts on the skill and not in the eligible tape',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serve(page,{sub:'math',lv:1,idx:0});
   await state(page,()=>{st.phase='gym';});
@@ -182,7 +182,7 @@ test('a gym answer counts on the skill and not in the eligible tape',async({page
 });
 
 test('a hidden subject is stored on the log and left off the card',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const topic=await state(page,()=>questionTopic('reading',QB.reading[1][0][0]));
   await serve(page,{sub:'reading',lv:1,idx:0});
@@ -197,7 +197,7 @@ test('a hidden subject is stored on the log and left off the card',async({page})
 
 test('a day older than 30 days is dropped on the next save',async({page})=>{
   await page.clock.install({time:TODAY});
-  const errors=await openGame(page,{save:kidSave('Simon','simon',{
+  const errors=await openGame(page,{subjects:['math'],save:kidSave('Simon','simon',{
     log:{
       '2026-10-18':{'math|Money|4':[1,1,0]},
       '2026-10-19':{'math|Adding|3':[2,2,0]},
@@ -235,7 +235,7 @@ test('only the last 7 days fill the column and the last 14 decide the status',as
 
 test('an Auto save at tier 3 with no tape starts at Kindergarten and keeps the team',async({page})=>{
   await page.clock.install({time:TODAY});
-  const errors=await openGame(page,{save:kidSave('Simon','simon',{})});
+  const errors=await openGame(page,{subjects:['math'],save:kidSave('Simon','simon',{})});
   expect(await state(page,()=>({
     level:st.stats.math.level,
     grade:st.grade,
@@ -286,7 +286,7 @@ test('the tracking note is gone once seven days have passed',async({page})=>{
 test('a child who has not played yet has no skill table',async({page})=>{
   await page.clock.install({time:TODAY});
   const simon=kidSave('Simon','simon',{}).kids[0];
-  const errors=await openGame(page,{save:{
+  const errors=await openGame(page,{subjects:['math'],save:{
     v:1,roster:1,activeId:null,
     kids:[{id:'pip',name:'Pip',avatar:'#004',data:null},simon],
   }});
@@ -533,7 +533,7 @@ function miniData(level,log){
 }
 
 test('the progress table replaces the missed-topics box',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serve(page,{sub:'math',lv:1,idx:0});
   await answer(page,false);
@@ -573,7 +573,7 @@ test('tracking started stays for seven days after the first logged answer',async
   const later=await (async()=>{
     const next=await page.context().newPage();
     await next.clock.install({time:new Date(2026,10,24,12,0,0)});
-    const err=await openGame(next,{save:kidSave('Simon','simon',{
+    const err=await openGame(next,{subjects:['math'],save:kidSave('Simon','simon',{
       log:{'2026-11-18':{'math|Adding|3':[4,5,0]}},
     })});
     if(!(await next.locator('#parents-link').isVisible()))await next.click('#nav-pdx');
@@ -593,7 +593,7 @@ test('tracking started stays for seven days after the first logged answer',async
 
 test('a sibling card folds a future day and drops a day older than 30 without a save',async({page})=>{
   await page.clock.install({time:TODAY});
-  const errors=await openGame(page,{save:{
+  const errors=await openGame(page,{subjects:['math'],save:{
     v:1,roster:1,activeId:null,
     kids:[
       {id:'simon',name:'Simon',avatar:'#025',data:miniData(3,{
@@ -702,7 +702,7 @@ test('the gym line follows the tape when the skill totals disagree',async({page}
 
 test('each trainer card reads only that child\'s log',async({page})=>{
   await page.clock.install({time:TODAY});
-  const errors=await openGame(page,{save:{
+  const errors=await openGame(page,{subjects:['math'],save:{
     v:1,roster:1,activeId:null,
     kids:[
       {id:'maya',name:'Maya',avatar:'#001',data:miniData(3,{

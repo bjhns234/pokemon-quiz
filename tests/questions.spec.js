@@ -25,7 +25,7 @@ const escapeRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const hasWord=(text,word)=>new RegExp(`(^|[^A-Za-z0-9])${escapeRe(word)}($|[^A-Za-z0-9])`,'i').test(text);
 
 test('every subject has questions at every tier from 1 up',()=>{
-  for(const sub of ['math','reading','science']){
+  for(const sub of ['math','reading','science','roots']){
     const tiers=Object.keys(QB[sub]).map(Number).sort((a,b)=>a-b);
     expect(tiers[0],sub).toBe(1);
     tiers.forEach((t,i)=>{

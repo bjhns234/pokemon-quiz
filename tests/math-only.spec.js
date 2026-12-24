@@ -25,7 +25,7 @@ function playControls(){
 }
 
 test('the play screen has no subject control at the five sizes',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page);
   for(const size of SIZES){
     await page.setViewportSize(size);
@@ -43,7 +43,7 @@ test('the play screen has no subject control at the five sizes',async({page})=>{
 
 test('two hundred questions in practice, the wild, and a Gym are all math',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page);
   const run=await state(page,()=>{
     const subs=[];
@@ -127,7 +127,7 @@ function progressSave(subject){
 
 test('a reading or science save loads into math with the same progress',async({page})=>{
   for(const subject of ['reading','science']){
-    const errors=await openGame(page,{save:progressSave(subject)});
+    const errors=await openGame(page,{save:progressSave(subject),subjects:['math']});
     const got=await state(page,()=>({
       subject:st.subject,
       phase:st.phase,
@@ -163,14 +163,14 @@ test('a reading or science save loads into math with the same progress',async({p
 test('a reading Gym still in progress does not deal a reading question',async({page})=>{
   const save=progressSave('reading');
   save.kids[0].data.gym={sub:'reading',tier:2,queue:[0,1,2,3],qi:1,kid:4,lead:5,solved:false,tries:0,helped:false,wrong:[]};
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   const got=await state(page,()=>({phase:st.phase,sub:st.q&&st.q.subject,level:st.stats.reading.level,badge:st.badges.reading.slice(),gym:st.gym}));
   expect(got).toEqual({phase:'play',sub:'math',level:2,badge:[1],gym:null});
   expect(errors).toEqual([]);
 });
 
 test('short screens keep a small gap between the answers',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.setViewportSize({width:568,height:320});
   const gap=await page.locator('.ans-grid').evaluate(el=>{
@@ -188,7 +188,7 @@ test('short screens keep a small gap between the answers',async({page})=>{
 });
 
 test('putting every subject back in the flag restores the old game',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page);
   await expect(page.locator('#subj-btn')).toHaveCount(0);
   await enableAllSubjects(page);
@@ -252,7 +252,7 @@ test('putting every subject back in the flag restores the old game',async({page}
 });
 
 test('a reading save stays reading after math play and returns when the flag does',async({page})=>{
-  const errors=await openGame(page,{save:progressSave('reading')});
+  const errors=await openGame(page,{save:progressSave('reading'),subjects:['math']});
   expect(await state(page,()=>st.subject)).toBe('reading');
   expect(await state(page,()=>st.q.subject)).toBe('math');
   const kept=await state(page,()=>({level:st.team[0].level,xp:st.team[0].xp,best:st.bestStreak,badges:JSON.parse(JSON.stringify(st.badges))}));
@@ -286,7 +286,7 @@ test('a hidden subject badge stays out of the badge case and Parents',async({pag
   save.kids[0].data.stats.science={cor:0,att:0,level:1,cs:0,ws:0};
   save.kids[0].data.badges={math:[],reading:[1],science:[]};
   save.kids[0].data.review=[];
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   await page.click('#nav-pdx');
   // Math only: three locked math slots, no reading slot.
   await expect(page.locator('.badge-slot.locked')).toHaveCount(4);
@@ -305,7 +305,7 @@ test('a hidden subject badge stays out of the badge case and Parents',async({pag
 });
 
 test('a gym prize names the grade passed and the one that is next',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page);
   await state(page,()=>{
     st.phase='award';
@@ -317,7 +317,7 @@ test('a gym prize names the grade passed and the one that is next',async({page})
 });
 
 test('the Pokédex badge case shows each grade, earned or locked',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   await state(page,()=>{st.badges.math=[1];save();});
   await page.click('#nav-pdx');

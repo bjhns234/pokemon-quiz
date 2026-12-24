@@ -7,7 +7,7 @@ const {openGame,startGame,state}=require('./helpers');
 
 let errors;
 test.beforeEach(async({page})=>{
-  errors=await openGame(page);
+  errors=await openGame(page,{subjects:['math']});
 });
 test.afterEach(()=>expect(errors,'uncaught page errors').toEqual([]));
 

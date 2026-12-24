@@ -119,7 +119,7 @@ const MC={sub:'reading',lv:1,idx:0,longName:false,kind:'mc'};
 
 test('a tablet hero fits the streak, the pad, and the home indicator',async({page})=>{
   test.setTimeout(90000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   for(const size of TABLETS){
     await page.setViewportSize({width:size.width,height:size.height});
@@ -213,7 +213,7 @@ test('a tablet hero fits the streak, the pad, and the home indicator',async({pag
 });
 
 test('a missed answer keeps its hint above the bar',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const sizes=[
     {width:1024,height:768,safe:0},
@@ -264,7 +264,7 @@ test('a missed answer keeps its hint above the bar',async({page})=>{
 });
 
 test('a missed typed answer does not clip the readout',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.setViewportSize({width:1024,height:768});
   await show(page,{...LONG,streak:5,tries:1,draft:'12'});

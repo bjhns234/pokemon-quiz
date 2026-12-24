@@ -512,6 +512,13 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   .who-form .who-go{padding:10px}
 }
 .who-danger{display:block;margin:16px auto 0;background:none;border:none;color:#991B1B;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px}
+#save-warn{display:none;background:#FEF3C7;color:#92400E;border-bottom:2px solid #F59E0B;padding:10px 16px;font-size:16px;font-weight:800;line-height:1.35;text-align:center}
+#save-warn.on{display:block}
+#save-recover{padding:22px}
+#save-recover .parent-title{text-align:center}
+#save-recover-switch{display:block;margin:14px auto 0;background:none;border:none;color:#1A1A2E;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px}
+#save-recover-switch[hidden]{display:none}
+#save-import{display:block;width:100%;margin-top:10px;background:#fff;color:#1A1A2E;border:2px solid #1A1A2E;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;text-align:center;box-sizing:border-box}
 .who-label{font-size:13px;font-weight:800;color:#374151;text-align:left}
 .form-hint{font-size:14px;font-weight:700;color:#374151;text-align:center;margin:4px 0 8px}
 .confirm-ava{margin-bottom:16px}
@@ -1177,6 +1184,7 @@ body:has(#welcome-overlay.active) .wrap{visibility:hidden}
 </head>
 <body>
 <div class="wrap">
+<div id="save-warn" role="status">Progress is not saving on this iPad. Ask a grown-up to check storage.</div>
 <button type="button" id="mute-btn" class="mute-btn" aria-pressed="false" aria-label="Sound on"><span class="mute-ico" aria-hidden="true">&#128266;</span><span class="mute-lbl">On</span></button>
 <div id="answer-live" class="sr-only" role="status" aria-live="polite"></div>
 <main id="app-main">
@@ -1234,7 +1242,7 @@ const SHINY_BASE=BASE+"shiny/";
 function spriteURL(id,shiny){return`${shiny?SHINY_BASE:BASE}${id}.png`}
 // `shiny` is trailing and optional, so the 237 `svg:s=>pkImg(n,s)` closures in
 // PKM keep meaning "the regular sprite" with no edit.
-function pkImg(id,s,shiny){return`<img src="${spriteURL(id,shiny)}" width="${s}" height="${s}" alt="" style="object-fit:contain;display:block">`}
+function pkImg(id,s,shiny,lazy){return`<img src="${spriteURL(id,shiny)}" width="${s}" height="${s}" alt=""${lazy?' loading="lazy"':''} style="object-fit:contain;display:block">`}
 
 const PKM=[
 // Gen 1 — Kanto
@@ -1669,16 +1677,37 @@ const GENS=[
 const GEN_NAMES=["Kanto","Johto","Hoenn","Sinnoh","Unova","Kalos","Alola","Galar","Paldea"];
 const GEN_ROMAN=["I","II","III","IV","V","VI","VII","VIII","IX"];
 
-PKM.forEach(p=>{const i=new Image();i.src=`${BASE}${parseInt(p.num.slice(1))}.png`;});
 // Shiny sprites are deliberately NOT preloaded: 237 extra fetches to cover a
 // comparatively rare event would cost every player bandwidth up front.
 // They load on demand, which is also why the overlays set .src before animating.
+const PRELOADED_SPRITES=new Set();
+function preloadSprite(pi,shiny){
+  if(pi==null||!PKM[pi])return;
+  const id=dexId(pi);
+  const key=(shiny?'s':'r')+id;
+  if(PRELOADED_SPRITES.has(key))return;
+  PRELOADED_SPRITES.add(key);
+  const i=new Image();
+  i.src=spriteURL(id,!!shiny);
+}
+function preloadNeeded(){
+  if(typeof st!=='undefined'&&st&&st.team&&st.team.length){
+    const tm=typeof activeTM==='function'?activeTM():st.team[st.activeIdx|0];
+    if(tm)preloadSprite(tm.pi,!!tm.shiny);
+  }else{
+    LINES.forEach(line=>preloadSprite(line[0],false));
+  }
+  if(typeof nextGymLeader==='function'&&typeof st!=='undefined'&&st){
+    const pi=piByName(nextGymLeader());
+    if(pi>=0)preloadSprite(pi,false);
+  }
+}
 
 function dexId(pi){return parseInt(PKM[pi].num.slice(1));}
 // The shiny-aware way to draw a Pokemon. `p.svg(size)` still exists and still
 // means the regular sprite; every render site that can show a shiny goes
 // through here instead.
-function pkSprite(pi,size,shiny){return pkImg(dexId(pi),size,shiny);}
+function pkSprite(pi,size,shiny,lazy){return pkImg(dexId(pi),size,shiny,lazy);}
 const SHINY_STAR='&#10024;';
 
 const SUBS=["math","reading","science","roots"];
@@ -3021,6 +3050,10 @@ function mkState(saved){
     // Per-day skill totals for the parent report, and the eligible tape the
     // Gym line (and a later mastery check) reads. Missing on old saves.
     log:{},
+    // Highest tier per subject that mastery (or a Gym win) has already proved.
+    // Optional on old saves. SAVE_V stays 1. Aging the 30-day log must not
+    // drop a child who already showed the work.
+    proven:{math:0,reading:0,science:0,roots:0},
     // Day tracking began for this child. Optional on old saves.
     logSince:'',
     // Optional. A warm-up in progress, parent notes about a one-tier move,
@@ -3060,6 +3093,7 @@ function mkState(saved){
     s.seen=saved.seen||[];
     s.practice=saved.practice||freshPractice();
     s.log=saved.log||{};
+    s.proven=saved.proven||{math:0,reading:0,science:0,roots:0};
     s.logSince=saved.logSince||'';
     s.grade=saved.grade|0;
     s.warmup=saved.warmup||null;
@@ -3115,6 +3149,13 @@ function parkHiddenSubject(s){
 // An open Gym question is kept: tries, help, ruled-out answers, thinking time.
 const SAVE_KEY='pkq-save';
 const SAVE_V=1;
+const SAVE_PAYLOAD_KEYS=new Set([
+  'v','starter','activeIdx','team','dex','shinyDex','stats','subject','bestStreak','review','seen',
+  'badges','badgeLeaders','gymOffer','items','prizes','gymSnooze','gym','gymLeaderNext','award',
+  'practice','log','proven','logSince','settings','reviewCount','warmup','moves','redo','backPending',
+  'sinceBattle','battleOwed','trainerNext','trainerWins','trainer',
+  'round','roundsDone','trainerStars','route',
+]);
 const NUM_TO_PI={};PKM.forEach((p,i)=>{NUM_TO_PI[p.num]=i;});
 
 // The one place that decides which of the two Pokedexes an entry lands in.
@@ -3162,6 +3203,7 @@ function gamePayload(){
     practice:parsePractice(st.practice),
     // Optional. Old saves have none; an empty log is the same as missing.
     log:pruneLog(st.log),
+    proven:provenPayload(),
     logSince:/^\d{4}-\d{2}-\d{2}$/.test(st.logSince)?st.logSince:LOG_EPOCH,
     // Auto when missing. A number 1–4 keeps math at that tier. SAVE_V stays 1.
     settings:{grade:st.grade>=1&&st.grade<=4?st.grade:'auto'},
@@ -3169,6 +3211,7 @@ function gamePayload(){
       math:Math.max(0,(st.reviewCount&&st.reviewCount.math)|0),
       reading:Math.max(0,(st.reviewCount&&st.reviewCount.reading)|0),
       science:Math.max(0,(st.reviewCount&&st.reviewCount.science)|0),
+      roots:Math.max(0,(st.reviewCount&&st.reviewCount.roots)|0),
     },
   };
   // Optional. Missing on old saves, and omitted again while they're empty,
@@ -3204,13 +3247,16 @@ function seenPayload(){
   }
   return list.slice(-RECENT_WINDOW);
 }
+let importingSave=false;
 function save(){
+  if(importingSave)return;
   // A brand-new tablet has no trainer until the first starter is picked, unless
   // someone already made a profile from the "who's playing" screen.
   if(!activeKid()){
     if(st.team.length===0)return;
     ensureProfile();
   }
+  SUBS.forEach(refreshProvenFromLog);
   captureActive();
   writeRoster();
 }
@@ -3487,10 +3533,11 @@ function parseGameSave(data){
     // is not solid. A Gym in progress and a saved invite stay where they are.
     // Badges, tallies, and the log stay. The grade lock is not a floor.
     const placedLog=parseLog(data.log);
+    const proven=migrateProven(data.proven,placedLog,stats);
     SUBS.forEach(sub=>{
       if(gym&&gym.sub===sub)return;
       if(gymOffer[sub])return;
-      const next=placementTarget(stats,placedLog,sub);
+      const next=placementTarget(stats,placedLog,sub,proven);
       if(next<stats[sub].level)stats[sub].level=next;
     });
 
@@ -3521,6 +3568,7 @@ function parseGameSave(data){
       grade:mathLock,
       reviewCount,
       log:placedLog,
+      proven,
       logSince:/^\d{4}-\d{2}-\d{2}$/.test(data.logSince)?data.logSince:LOG_EPOCH,
       warmup:parseWarmup(data.warmup),
       moves:parseMoves(data.moves),
@@ -3805,22 +3853,51 @@ function ensureProfile(){
 }
 // Copies the trainer on screen into the roster. An empty team means they have
 // not picked a starter yet, so the stored game stays empty rather than a stub.
+function kidSaveUnreadable(kid){
+  return !!(kid&&kid.data&&!parseGameSave(kid.data));
+}
 function captureActive(){
   const kid=activeKid();
   if(!kid)return;
+  if(kidSaveUnreadable(kid))return;
   if(st.team.length){
     const t=st.team[Math.min(Math.max(0,st.activeIdx|0),st.team.length-1)]||st.team[0];
     kid.avatar=PKM[t.pi].num;
   }
   if(st.team.length){
+    const prev=kid.data;
     kid.data=gamePayload();
+    if(prev&&typeof prev==='object'){
+      Object.keys(prev).forEach(k=>{
+        // Keep fields this version does not know about. Do not put back
+        // optional keys the payload left out on purpose, or retired keys
+        // such as round and trainerStars.
+        if(SAVE_PAYLOAD_KEYS.has(k))return;
+        if(!Object.prototype.hasOwnProperty.call(kid.data,k))kid.data[k]=prev[k];
+      });
+    }
     delete kid.settings;
   } else {
     kid.data=null;
     kid.settings={grade:st.grade>=1&&st.grade<=4?st.grade:'auto'};
   }
 }
+let saveFailed=false;
+let unreadableActive=false;
+function paintSaveWarn(){
+  const el=document.getElementById('save-warn');
+  if(!el)return;
+  el.classList.toggle('on',!!saveFailed);
+  if(saveFailed)el.setAttribute('aria-live','polite');
+  else el.removeAttribute('aria-live');
+}
+function noteSaveFailure(){
+  saveFailed=true;
+  paintSaveWarn();
+}
 function writeRoster(){
+  if(importingSave)return;
+  if(kidSaveUnreadable(activeKid()))return;
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       v:SAVE_V,
@@ -3835,7 +3912,9 @@ function writeRoster(){
         return row;
       }),
     }));
-  }catch(e){/* storage full or unavailable — keep playing unsaved */}
+    saveFailed=false;
+    paintSaveWarn();
+  }catch(e){noteSaveFailure();}
 }
 function reshuffleDecks(){
   SUBS.forEach(sub=>{
@@ -3870,7 +3949,9 @@ function loadSaved(){
   const kid=kids[0];
   profiles.activeId=kid.id;
   if(!kid.data)return null;
-  return parseGameSave(kid.data);
+  const parsed=parseGameSave(kid.data);
+  if(!parsed){unreadableActive=true;return null;}
+  return parsed;
 }
 // A plain label for a missed question, for a parent. It does not affect
 // which question is dealt or how it scores.
@@ -4137,6 +4218,7 @@ function selectProfile(id){
     whoMode='list';
     pendingDelete=null;
     view='game';
+    if(unreadableActive){renderRecover();histPush('game');return;}
     if((st.phase==='play'&&!st.q)||(st.phase==='gym'&&st.gym&&!st.q)){bootInto();histPush('game');return;}
     render();
     if(st.phase==='gym')armGymTimer();
@@ -4146,6 +4228,14 @@ function selectProfile(id){
   captureActive();
   profiles.activeId=id;
   const parsed=kid.data?parseGameSave(kid.data):null;
+  if(kid.data&&!parsed){
+    unreadableActive=true;
+    view='game';
+    renderRecover();
+    histPush('game');
+    return;
+  }
+  unreadableActive=false;
   st=mkState(parsed);
   if(!parsed&&kid.settings){
     st.grade=gradeValue(kid.settings.grade);
@@ -4290,7 +4380,7 @@ function parkForNewTrainer(){
     try{
       const next=localStorage.getItem(SAVE_KEY);
       if(raw&&rosterUntouched(raw,next)){
-        localStorage.setItem(SAVE_KEY,raw);
+        try{localStorage.setItem(SAVE_KEY,raw);}catch(e){noteSaveFailure();}
         const parsed=JSON.parse(raw);
         profiles.kids.forEach(k=>{
           const row=(parsed.kids||[]).find(r=>r.id===k.id);
@@ -4372,6 +4462,7 @@ function commitNewTrainer(){
   }
   addingTrainer=false;
   heldTrainer=null;
+  unreadableActive=false;
   whoDraft={name:'',avatar:null,editId:null};
   whoMode='list';
   const tm=st.team[0];
@@ -4670,8 +4761,8 @@ function progressSubtitle(kid){
 // for that tier (no review, no gym, no rematch). The Parents line and the
 // Gym gate both read this. `att`/`days`/`pct` are the last 40. `total` and
 // `qualified` are the whole stored tape (a day counts once it has 5+).
-function masterySnapshot(log,sub,tier,redo){
-  log=pruneLog(log);
+function masterySnapshot(log,sub,tier,redo,keepOld){
+  log=keepOld?parseLog(log):pruneLog(log);
   const days=Object.keys(log||{}).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
   const tapeKey=sub+'|@|'+tier;
   const countKey=tapeKey+'|n';
@@ -4771,15 +4862,83 @@ function gymWindow(log,sub,tier){
 function accuracyFailed(snap){
   return !!(snap&&snap.fromTape&&snap.total>=30&&snap.att>0&&snap.right*100<snap.att*85);
 }
-function placementTarget(stats,log,sub){
+function emptyProven(){
+  const out={};
+  SUBS.forEach(sub=>{out[sub]=0;});
+  return out;
+}
+function parseProven(raw){
+  const out=emptyProven();
+  if(!raw||typeof raw!=='object')return out;
+  SUBS.forEach(sub=>{
+    const n=raw[sub]|0;
+    if(n>=1&&n<=8)out[sub]=n;
+  });
+  return out;
+}
+function provenPayload(){
+  const src=st.proven||emptyProven();
+  const out={};
+  let any=false;
+  SUBS.forEach(sub=>{
+    const n=Math.max(0,src[sub]|0);
+    out[sub]=n;
+    if(n)any=true;
+  });
+  return any?out:undefined;
+}
+// Highest tier whose unpruned tape is currently solid. Used to migrate old
+// saves whose 30-day window has already rolled past the days they proved.
+function inferProvenFromLog(log){
+  const out=emptyProven();
+  SUBS.forEach(sub=>{
+    let high=0;
+    const top=maxLevel(sub);
+    for(let t=1;t<=top;t++){
+      if(masterySnapshot(log,sub,t,null,true).open)high=t;
+    }
+    out[sub]=high;
+  });
+  return out;
+}
+function migrateProven(raw,log,stats){
+  const proven=parseProven(raw);
+  const inferred=inferProvenFromLog(log);
+  SUBS.forEach(sub=>{
+    proven[sub]=Math.max(proven[sub]|0,inferred[sub]|0);
+    const cap=stats&&stats[sub]?Math.max(0,(stats[sub].level|0)):8;
+    if(proven[sub]>cap)proven[sub]=cap;
+  });
+  return proven;
+}
+function noteProven(sub,tier){
+  if(!sub||!st.stats[sub])return;
+  if(!st.proven)st.proven=emptyProven();
+  const n=tier|0;
+  if(n>(st.proven[sub]|0))st.proven[sub]=n;
+}
+function refreshProvenFromLog(sub){
+  if(!sub)return;
+  const top=maxLevel(sub);
+  for(let t=1;t<=top;t++){
+    if(masterySnapshot(st.log,sub,t).open)noteProven(sub,t);
+  }
+}
+function tierHolds(log,sub,tier,proven){
+  const snap=masterySnapshot(log,sub,tier);
+  if(snap.open)return true;
+  if(accuracyFailed(snap))return false;
+  return ((proven&&proven[sub])|0)>=(tier|0);
+}
+function placementTarget(stats,log,sub,proven){
   const level=(stats[sub]&&stats[sub].level)|0;
   if(level<1)return 1;
-  const cur=masterySnapshot(log,sub,level);
-  // Solid stays. Anything else, including a save with no tape, starts at
-  // the first tier that is not solid and has to prove each step.
-  if(cur.open)return level;
+  const held=proven||(typeof st!=='undefined'&&st&&st.proven)||emptyProven();
+  // Solid stays. A previously proved tier also stays once the rolling log
+  // has aged out, unless the current tape shows he is no longer solid.
+  if(tierHolds(log,sub,level,held))return level;
   for(let t=1;t<=level;t++){
-    if(!masterySnapshot(log,sub,t).open)return t;
+    if(!tierHolds(log,sub,t,held))return t;
   }
   return level;
 }
@@ -4787,8 +4946,12 @@ function applyPlacement(sub){
   if(!sub||!st.stats[sub])return;
   if(st.gym&&st.gym.sub===sub)return;
   if(st.gymOffer[sub])return;
-  const next=placementTarget(st.stats,st.log,sub);
-  if(next<st.stats[sub].level)st.stats[sub].level=next;
+  refreshProvenFromLog(sub);
+  const next=placementTarget(st.stats,st.log,sub,st.proven);
+  if(next<st.stats[sub].level){
+    st.stats[sub].level=next;
+    if(st.proven&&(st.proven[sub]|0)>next)st.proven[sub]=next;
+  }
 }
 // Which grade he is playing at, shown in the header while he plays. It is the
 // tier of the subject in front of him: the Gym's own tier during a Gym, the
@@ -5269,6 +5432,88 @@ function openParent(){
   renderParent();
   histPush('parent');
 }
+let pendingImport=null;
+let backupMsg='';
+function backupCardHTML(){
+  return `<div class="card" id="save-backup"><div class="parent-title" style="font-size:20px">Backup and restore</div><p class="parent-lead">Download a copy of every trainer on this iPad, or put a saved copy back. Import asks before it replaces what is here now.</p><button type="button" class="who-go" id="save-export">Download a backup</button><label id="save-import">Choose a backup file<input type="file" id="save-import-file" accept="application/json,.json" hidden></label>${backupMsg?`<p class="parent-err" id="save-import-msg">${escapeHtml(backupMsg)}</p>`:''}${pendingImport?`<div id="save-import-confirm"><p class="parent-lead">Replace the trainers on this iPad with this backup?</p><button type="button" class="who-go" id="save-import-no">Keep what is here</button><button type="button" class="who-danger" id="save-import-yes">Replace with the backup</button></div>`:''}</div>`;
+}
+function parseBackup(text){
+  let data;
+  try{data=JSON.parse(text);}catch(e){return null;}
+  if(!data||typeof data!=='object'||data.v!==SAVE_V)return null;
+  if(data.roster){
+    if(!Array.isArray(data.kids)||!data.kids.length)return null;
+    for(let i=0;i<data.kids.length;i++){
+      const kid=sanitizeKid(data.kids[i]);
+      if(!kid)return null;
+      if(kid.data&&!parseGameSave(kid.data))return null;
+    }
+    return data;
+  }
+  if(Array.isArray(data.team)&&parseGameSave(data))return data;
+  return null;
+}
+function exportBackup(){
+  if(activeKid()){captureActive();}
+  let raw=null;
+  try{raw=localStorage.getItem(SAVE_KEY);}catch(e){noteSaveFailure();return;}
+  if(!raw){
+    writeRoster();
+    try{raw=localStorage.getItem(SAVE_KEY);}catch(e){noteSaveFailure();return;}
+  }
+  if(!raw)return;
+  const blob=new Blob([raw],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='pkq-save.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function wireBackupCard(){
+  const exp=document.getElementById('save-export');
+  if(exp)exp.addEventListener('click',exportBackup);
+  const file=document.getElementById('save-import-file');
+  if(file)file.addEventListener('change',()=>{
+    const f=file.files&&file.files[0];
+    if(!f)return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const parsed=parseBackup(String(reader.result||''));
+      if(!parsed){
+        pendingImport=null;
+        backupMsg='That file is not a save this game can read.';
+        renderParent();
+        return;
+      }
+      pendingImport=parsed;
+      backupMsg='';
+      renderParent();
+    };
+    reader.readAsText(f);
+  });
+  const no=document.getElementById('save-import-no');
+  if(no)no.addEventListener('click',()=>{pendingImport=null;backupMsg='';renderParent();});
+  const yes=document.getElementById('save-import-yes');
+  if(yes)yes.addEventListener('click',()=>{
+    if(!pendingImport)return;
+    importingSave=true;
+    try{
+      localStorage.setItem(SAVE_KEY,JSON.stringify(pendingImport));
+    }catch(e){
+      importingSave=false;
+      noteSaveFailure();
+      backupMsg='This iPad could not save the backup.';
+      pendingImport=null;
+      renderParent();
+      return;
+    }
+    pendingImport=null;
+    backupMsg='Backup restored.';
+    location.reload();
+  });
+}
 function renderParent(){
   const scroller=document.getElementById('app-main');
   const scrollTop=scroller?scroller.scrollTop:0;
@@ -5312,8 +5557,10 @@ function renderParent(){
     profiles.kids.forEach(kid=>{h+=parentKidHTML(kid);});
     h+=`</div>`;
   }
+  h+=backupCardHTML();
   h+=`</div>`;
   parentEl.innerHTML=h;
+  wireBackupCard();
   document.getElementById('parent-back').addEventListener('click',closeParent);
   const timerBtn=document.getElementById('gym-timer-toggle');
   if(timerBtn)timerBtn.addEventListener('click',()=>{setGymTimerEnabled(!gymTimerEnabled());renderParent();});
@@ -5459,6 +5706,7 @@ function maybeMasteryAdvance(sub){
   if(cur&&cur.tier===s.level)return;
   const snap=masterySnapshot(st.log,sub,s.level,st.redo&&st.redo[sub]);
   if(!snap.gate.open)return;
+  noteProven(sub,s.level);
   const lock=sub==='math'?mathLock():0;
   if(hasBadge(sub,s.level)){
     if((lock&&s.level>=lock)||s.level+1>maxLevel(sub))return;
@@ -5564,9 +5812,10 @@ function maybeAccuracyDrop(sub){
   if(!s||s.level<=1)return false;
   if(st.gymOffer[sub]&&st.gymOffer[sub].tier===s.level)return false;
   const before=s.level|0;
-  const placed=placementTarget(st.stats,st.log,sub);
+  const placed=placementTarget(st.stats,st.log,sub,st.proven);
   if(placed<before){
     s.level=placed;
+    if(st.proven&&(st.proven[sub]|0)>placed)st.proven[sub]=placed;
     const off=st.gymOffer[sub];
     if(off&&off.tier!==s.level)st.gymOffer[sub]=null;
     return true;
@@ -5575,6 +5824,7 @@ function maybeAccuracyDrop(sub){
   if(!recent||recent.att<DROP_WINDOW||recent.days<2)return false;
   if(recent.right*100>=recent.att*60)return false;
   s.level=before-1;
+  if(st.proven&&(st.proven[sub]|0)>=before)st.proven[sub]=s.level;
   s.ws=0;
   const off=st.gymOffer[sub];
   if(off&&off.tier!==s.level)st.gymOffer[sub]=null;
@@ -5725,6 +5975,7 @@ function finishGymWin(){
     st.badgeLeaders[sub][tier]=gymLeaderName(g);
   }
   st.badges[sub].sort((a,b)=>a-b);
+  noteProven(sub,tier);
   if(st.stats[sub].level===tier&&st.stats[sub].level<maxLevel(sub)){
     const lock=sub==='math'?mathLock():0;
     // A win still earns the badge and the celebration. The lock is what
@@ -6619,6 +6870,7 @@ function dockMute(){
 function render(){
   shelterMute();
   syncAnswerLive();
+  if(unreadableActive&&view==='game'&&!addingTrainer&&activeKid()){renderRecover();return;}
   if(view==='who'){renderWho();return;}
   if(view==='parent'){renderParent();return;}
   // A Pokédex visit must not be kicked back to the game just because a timer
@@ -6891,7 +7143,7 @@ function pdxEntryHTML(pi,shiny){
   const pk=PKM[pi];const u=(shiny?st.sdx:st.pdx)[pi];
   if(shiny&&!u)return'';
   const name=u?(shiny?`Shiny ${pk.n}`:pk.n):'???';
-  return`<div class="pdx-entry${u?'':' locked'}${shiny?' shiny':''}">${pkSprite(pi,52,shiny)}<div class="pdx-num">${pk.num}${shiny?` ${SHINY_STAR}`:''}</div><div class="pdx-name">${name}</div>${u?`<div class="pdx-fact">${pk.fact}</div>`:''}</div>`;
+  return`<div class="pdx-entry${u?'':' locked'}${shiny?' shiny':''}">${pkSprite(pi,52,shiny,true)}<div class="pdx-num">${pk.num}${shiny?` ${SHINY_STAR}`:''}</div><div class="pdx-name">${name}</div>${u?`<div class="pdx-fact">${pk.fact}</div>`:''}</div>`;
 }
 
 // One wording for the team size, so the Pokédex, the switch picker, and the
@@ -6989,8 +7241,10 @@ function switchView(v){
   if(v!=='game'){pauseGymTimer();hideMoments();}
   view=v;
   if(v==='game'){
-    if(gameStale){gameStale=false;render();}
-    else showGameChrome();
+    gameStale=false;
+    showGameChrome();
+    if((st.phase==='play'&&!st.q)||(st.phase==='gym'&&st.gym&&!st.q))bootInto();
+    else render();
     dockMute();
     armGymTimer();
     return;
@@ -7470,61 +7724,76 @@ const BALL_SHAKE_MS=1900;
 const BALL_SHAKE_BEATS=[140,780,1410];
 
 function playCatch(pkIdx,shiny,onDone){
-  const token=momentGen;
-  const later=(fn,ms)=>setTimeout(()=>{if(token!==momentGen)return;fn();},ms);
   const ov=document.getElementById('catch-overlay');
   const pkmImg=document.getElementById('catch-pkm-img');
   const ball=document.getElementById('catch-ball');
   const lbl=document.getElementById('catch-lbl');
   const sparkleHost=document.getElementById('catch-pkm');
   const pkId=parseInt(PKM[pkIdx].num.slice(1));
-  ov.style.cssText='';ov.style.opacity='1';ov.classList.add('active');
-  sparkleHost.querySelectorAll('.sparkle').forEach(s=>s.remove());
-  _clearFanfare(ov);
-  pkmImg.src=spriteURL(pkId,shiny);
-  pkmImg.style.cssText='display:block;object-fit:contain;width:180px;height:180px;filter:none;transition:none;transform:none;opacity:1;animation:none';
-  ball.innerHTML=BALL_SVG;ball.style.display='none';ball.style.animation='none';
-  lbl.textContent=`A wild ${shiny?'SHINY ':''}${PKM[pkIdx].n} appeared!`;
-  later(()=>{
-    ball.style.display='block';ball.offsetWidth;
-    ball.style.animation='ball-fly 0.75s cubic-bezier(0.15,0.5,0.5,1) forwards';
-    playSfx('throw');
+  const token=momentGen;
+  let done=false,watchdog=null;
+  function finish(){
+    if(done)return;done=true;
+    if(watchdog)clearTimeout(watchdog);
+    _clearFanfare(ov);
+    ov.classList.remove('active');
+    ov.style.cssText='';
+    pkmImg.style.cssText='';
+    ball.style.display='none';ball.style.animation='none';
+    sparkleHost.querySelectorAll('.sparkle').forEach(s=>s.remove());
+    if(token!==momentGen)return;
+    onDone();
+  }
+  const later=(fn,ms)=>setTimeout(()=>{
+    if(done)return;
+    if(token!==momentGen){finish();return;}
+    try{fn();}catch(e){finish();}
+  },ms);
+  const TOTAL=500+750+550+1900+(shiny?2600:1200)+400;
+  watchdog=setTimeout(finish,Math.max(10000,TOTAL+2500));
+  try{
+    ov.style.cssText='';ov.style.opacity='1';ov.classList.add('active');
+    sparkleHost.querySelectorAll('.sparkle').forEach(s=>s.remove());
+    _clearFanfare(ov);
+    pkmImg.src=spriteURL(pkId,shiny);
+    pkmImg.style.cssText='display:block;object-fit:contain;width:180px;height:180px;filter:none;transition:none;transform:none;opacity:1;animation:none';
+    ball.innerHTML=BALL_SVG;ball.style.display='none';ball.style.animation='none';
+    lbl.textContent=`A wild ${shiny?'SHINY ':''}${PKM[pkIdx].n} appeared!`;
     later(()=>{
-      pkmImg.style.cssText='display:block;object-fit:contain;width:180px;height:180px;animation:pkm-absorb 0.55s ease-in forwards';
-      playSfx('capture');
-      lbl.textContent='...';
+      ball.style.display='block';ball.offsetWidth;
+      ball.style.animation='ball-fly 0.75s cubic-bezier(0.15,0.5,0.5,1) forwards';
+      playSfx('throw');
       later(()=>{
-        ball.style.animation='ball-wobble-seq 1.9s ease-in-out forwards';
-        later(()=>playSfx('wobble'),140);
-        later(()=>playSfx('wobble'),780);
-        later(()=>playSfx('wobble'),1410);
+        pkmImg.style.cssText='display:block;object-fit:contain;width:180px;height:180px;animation:pkm-absorb 0.55s ease-in forwards';
+        playSfx('capture');
+        lbl.textContent='...';
         later(()=>{
-          ball.style.animation='ball-pop 0.45s ease forwards';
-          playSfx('gotcha');
-          lbl.replaceChildren();
-          const got=document.createElement('div');
-          got.textContent=`Gotcha! ${shiny?'SHINY ':''}${PKM[pkIdx].n} was caught!`;
-          const total=document.createElement('div');
-          total.className='catch-total';
-          total.textContent=thatsTeamLine(st.team.length);
-          lbl.append(got,total);
-          speakCatch(pkIdx,shiny);
-          // The shiny storm replaces the ordinary burst rather than joining it:
-          // both would clear each other's sparkles anyway, since _spawnSparkles
-          // wipes the host first.
-          if(shiny)_shinyFanfare(ov,sparkleHost,'&#10024; SHINY! &#10024;');
-          else _spawnSparkles(sparkleHost);
-          // A shiny needs the overlay held open long enough for the banner to
-          // finish; at the regular pace it would be cut off mid-animation on the
-          // one catch that most deserves to be seen.
+          ball.style.animation='ball-wobble-seq 1.9s ease-in-out forwards';
+          later(()=>playSfx('wobble'),140);
+          later(()=>playSfx('wobble'),780);
+          later(()=>playSfx('wobble'),1410);
           later(()=>{
-            ov.style.transition='opacity 0.4s ease';ov.style.opacity='0';
-            later(()=>{_clearFanfare(ov);ov.classList.remove('active');ov.style.cssText='';onDone();},400);
-          },shiny?2600:1200);
-        },1900);
-      },550);
-    },750);
-  },500);
+            ball.style.animation='ball-pop 0.45s ease forwards';
+            playSfx('gotcha');
+            lbl.replaceChildren();
+            const got=document.createElement('div');
+            got.textContent=`Gotcha! ${shiny?'SHINY ':''}${PKM[pkIdx].n} was caught!`;
+            const total=document.createElement('div');
+            total.className='catch-total';
+            total.textContent=thatsTeamLine(st.team.length);
+            lbl.append(got,total);
+            speakCatch(pkIdx,shiny);
+            if(shiny)_shinyFanfare(ov,sparkleHost,'&#10024; SHINY! &#10024;');
+            else _spawnSparkles(sparkleHost);
+            later(()=>{
+              ov.style.transition='opacity 0.4s ease';ov.style.opacity='0';
+              later(()=>finish(),400);
+            },shiny?2600:1200);
+          },1900);
+        },550);
+      },750);
+    },500);
+  }catch(e){finish();}
 }
 
 // The reveal is a Poke Ball, not a slot machine. The old version flicked candidate
@@ -7698,7 +7967,45 @@ function pickRandomStarter(){
   });
 }
 
+function renderRecover(){
+  shelterMute();
+  view='game';
+  gameEl.style.display='flex';
+  pdxEl.style.display='none';
+  profilesEl.style.display='none';
+  parentEl.style.display='none';
+  document.getElementById('bottom-nav').style.display='none';
+  const kid=activeKid();
+  const name=kid?kid.name:'this trainer';
+  const switchBtn=profiles.kids.length>1?`<button type="button" id="save-recover-switch">Switch trainer</button>`:'';
+  gameEl.innerHTML=`<div class="card" id="save-recover"><div class="parent-kicker">Grown-ups</div><div class="parent-title">Could not read ${escapeHtml(name)}'s save</div><p class="parent-lead">The saved game is still on this iPad, but it could not be opened. Nothing has been overwritten. A grown-up can reset this trainer if they want to start over.</p><button type="button" class="who-go" id="save-recover-reset">Reset ${escapeHtml(name)}'s game</button><div id="save-recover-confirm" hidden><p class="remove-copy">${escapeHtml(name)}'s Pokémon, badges, and answers would be gone. Everyone else stays safe.</p><button type="button" class="who-go" id="save-recover-no">Keep the saved game</button><button type="button" class="who-danger" id="save-recover-yes">Yes, reset ${escapeHtml(name)}'s game</button></div>${switchBtn}</div>`;
+  document.getElementById('save-recover-reset').addEventListener('click',()=>{
+    document.getElementById('save-recover-reset').hidden=true;
+    document.getElementById('save-recover-confirm').hidden=false;
+    const sw=document.getElementById('save-recover-switch');
+    if(sw)sw.hidden=true;
+  });
+  document.getElementById('save-recover-no').addEventListener('click',()=>{
+    document.getElementById('save-recover-confirm').hidden=true;
+    document.getElementById('save-recover-reset').hidden=false;
+    const sw=document.getElementById('save-recover-switch');
+    if(sw)sw.hidden=false;
+  });
+  const sw=document.getElementById('save-recover-switch');
+  if(sw)sw.addEventListener('click',()=>openProfiles());
+  document.getElementById('save-recover-yes').addEventListener('click',()=>{
+    unreadableActive=false;
+    const cur=activeKid();
+    if(cur)cur.data=null;
+    st=mkState();
+    writeRoster();
+    view='game';
+    render();
+  });
+  dockMute();
+}
 function pickStarter(lineIdx,shiny){
+  if(unreadableActive&&!addingTrainer)return;
   st.starter=lineIdx;
   const startPi=LINES[lineIdx][0];
   shiny=!!shiny;
@@ -8438,6 +8745,7 @@ function applyHistory(screen,extra){
   }
   closePickers();
   view='game';
+  if(unreadableActive&&!addingTrainer&&activeKid()){renderRecover();return;}
   showGameChrome();
   if((st.phase==='play'&&!st.q)||(st.phase==='gym'&&st.gym&&!st.q))bootInto();
   else{render();if(st.phase==='gym')armGymTimer();}
@@ -8488,8 +8796,29 @@ paintMute();
 document.addEventListener('keydown',e=>{
   const t=e.target;
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
-  if(view!=='game'||!st.q||!isTypedQuestion(st.q)||st.cor||st.wildEscape)return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(view==='parent'&&!parentUnlocked){
+    if(/^[0-9]$/.test(e.key)){
+      e.preventDefault();
+      if(parentDraft.length>=3)return;
+      parentDraft+=e.key;
+      const read=document.getElementById('parent-read');
+      if(read){read.textContent=parentDraft;read.classList.remove('empty');}
+    }else if(e.key==='Enter'){
+      e.preventDefault();
+      submitParentQuiz();
+    }else if(e.key==='Backspace'){
+      e.preventDefault();
+      parentDraft=parentDraft.slice(0,-1);
+      const read=document.getElementById('parent-read');
+      if(read){
+        read.textContent=parentDraft||'—';
+        read.classList.toggle('empty',!parentDraft);
+      }
+    }
+    return;
+  }
+  if(view!=='game'||!st.q||!isTypedQuestion(st.q)||st.cor||st.wildEscape)return;
   if(/^[0-9]$/.test(e.key)){
     e.preventDefault();
     typeDigit(e.key,0);
@@ -8513,7 +8842,10 @@ document.addEventListener('visibilitychange',()=>{
 // a save from before profiles) goes straight back into their game.
 // Browser Back steps through these screens and only leaves from who's playing.
 installHistory();
-if(view==='who')renderWho();
+paintSaveWarn();
+preloadNeeded();
+if(unreadableActive)renderRecover();
+else if(view==='who')renderWho();
 else bootInto();
 </script>
 </body>

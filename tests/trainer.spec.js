@@ -5,7 +5,7 @@ const {openGame,startGame,state,answer}=require('./helpers');
 
 
 async function boot(page){
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     activeKid().name='Simon';
@@ -439,7 +439,10 @@ test('a warm-up in progress deals those questions and hides the Warm-up tag',asy
   await state(page,()=>{
     st.stats.math.level=2;
     st.badges.math=[1];
-    st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'math|@|1':'1'.repeat(20)},[localISO(b)]:{'math|@|1':'1'.repeat(20)}};
     st.stats.math.ws=0;
   });
   // A battle does not start during a warm-up, but a battle miss can start one.
@@ -470,7 +473,10 @@ test('the battle uses the same review mix as practice',async({page})=>{
   await state(page,()=>{
     st.stats.math.level=2;
     st.badges.math=[1];
-    st.log={'2026-11-17':{'math|@|1':'1'.repeat(20)},'2026-11-18':{'math|@|1':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'math|@|1':'1'.repeat(20)},[localISO(b)]:{'math|@|1':'1'.repeat(20)}};
   });
   await dueBattle(page);
   await state(page,()=>{st.reviewCount.math=4;st.review=[];st.warmup=null;});
@@ -526,7 +532,7 @@ test('an old save without the new fields loads and still saves as version 1',asy
       },
     }],
   };
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   expect(await state(page,()=>({
     phase:st.phase,
     mon:PKM[activeTM().pi].n,
@@ -581,7 +587,7 @@ test('a save from the rounds days keeps its owed battle and its trainer stars',a
       },
     }],
   };
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   // The owed battle starts on load, with the next trainer in turn.
   await expect(page.locator('#trainer-title')).toHaveText('Bug Catcher Sam wants to battle!');
   expect(await state(page,()=>({wins:st.trainerWins,next:st.trainerNext,owed:st.battleOwed}))).toEqual({wins:2,next:3,owed:false});
