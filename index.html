@@ -512,6 +512,10 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   .who-form .who-go{padding:10px}
 }
 .who-danger{display:block;margin:16px auto 0;background:none;border:none;color:#991B1B;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px}
+#save-warn{display:none;background:#FEF3C7;color:#92400E;border-bottom:2px solid #F59E0B;padding:10px 16px;font-size:16px;font-weight:800;line-height:1.35;text-align:center}
+#save-warn.on{display:block}
+#save-recover{padding:8px 0 16px}
+#save-recover .parent-title{text-align:center}
 .who-label{font-size:13px;font-weight:800;color:#374151;text-align:left}
 .form-hint{font-size:14px;font-weight:700;color:#374151;text-align:center;margin:4px 0 8px}
 .confirm-ava{margin-bottom:16px}
@@ -1177,6 +1181,7 @@ body:has(#welcome-overlay.active) .wrap{visibility:hidden}
 </head>
 <body>
 <div class="wrap">
+<div id="save-warn" role="status" aria-live="polite">Progress is not saving on this iPad. Ask a grown-up to check storage.</div>
 <button type="button" id="mute-btn" class="mute-btn" aria-pressed="false" aria-label="Sound on"><span class="mute-ico" aria-hidden="true">&#128266;</span><span class="mute-lbl">On</span></button>
 <div id="answer-live" class="sr-only" role="status" aria-live="polite"></div>
 <main id="app-main">
@@ -3817,6 +3822,7 @@ function ensureProfile(){
 function captureActive(){
   const kid=activeKid();
   if(!kid)return;
+  if(unreadableActive)return;
   if(st.team.length){
     const t=st.team[Math.min(Math.max(0,st.activeIdx|0),st.team.length-1)]||st.team[0];
     kid.avatar=PKM[t.pi].num;
@@ -3829,7 +3835,19 @@ function captureActive(){
     kid.settings={grade:st.grade>=1&&st.grade<=4?st.grade:'auto'};
   }
 }
+let saveFailed=false;
+let unreadableActive=false;
+function paintSaveWarn(){
+  const el=document.getElementById('save-warn');
+  if(!el)return;
+  el.classList.toggle('on',!!saveFailed);
+}
+function noteSaveFailure(){
+  saveFailed=true;
+  paintSaveWarn();
+}
 function writeRoster(){
+  if(unreadableActive)return;
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       v:SAVE_V,
@@ -3844,7 +3862,9 @@ function writeRoster(){
         return row;
       }),
     }));
-  }catch(e){/* storage full or unavailable — keep playing unsaved */}
+    saveFailed=false;
+    paintSaveWarn();
+  }catch(e){noteSaveFailure();}
 }
 function reshuffleDecks(){
   SUBS.forEach(sub=>{
@@ -3879,7 +3899,9 @@ function loadSaved(){
   const kid=kids[0];
   profiles.activeId=kid.id;
   if(!kid.data)return null;
-  return parseGameSave(kid.data);
+  const parsed=parseGameSave(kid.data);
+  if(!parsed){unreadableActive=true;return null;}
+  return parsed;
 }
 // A plain label for a missed question, for a parent. It does not affect
 // which question is dealt or how it scores.
@@ -4155,6 +4177,14 @@ function selectProfile(id){
   captureActive();
   profiles.activeId=id;
   const parsed=kid.data?parseGameSave(kid.data):null;
+  if(kid.data&&!parsed){
+    unreadableActive=true;
+    view='game';
+    renderRecover();
+    histPush('game');
+    return;
+  }
+  unreadableActive=false;
   st=mkState(parsed);
   if(!parsed&&kid.settings){
     st.grade=gradeValue(kid.settings.grade);
@@ -4299,7 +4329,7 @@ function parkForNewTrainer(){
     try{
       const next=localStorage.getItem(SAVE_KEY);
       if(raw&&rosterUntouched(raw,next)){
-        localStorage.setItem(SAVE_KEY,raw);
+        try{localStorage.setItem(SAVE_KEY,raw);}catch(e){noteSaveFailure();}
         const parsed=JSON.parse(raw);
         profiles.kids.forEach(k=>{
           const row=(parsed.kids||[]).find(r=>r.id===k.id);
@@ -7783,7 +7813,36 @@ function pickRandomStarter(){
   });
 }
 
+function renderRecover(){
+  shelterMute();
+  view='game';
+  gameEl.style.display='flex';
+  pdxEl.style.display='none';
+  profilesEl.style.display='none';
+  parentEl.style.display='none';
+  document.getElementById('bottom-nav').style.display='none';
+  const kid=activeKid();
+  const name=kid?kid.name:'this trainer';
+  gameEl.innerHTML=`<div class="card" id="save-recover"><div class="parent-kicker">Grown-ups</div><div class="parent-title">Could not read ${escapeHtml(name)}'s save</div><p class="parent-lead">The saved game is still on this iPad, but it could not be opened. Nothing has been overwritten. A grown-up can reset this trainer if they want to start over.</p><button type="button" class="who-go" id="save-recover-reset">Reset ${escapeHtml(name)}'s game</button><div id="save-recover-confirm" hidden><p class="remove-copy">${escapeHtml(name)}'s Pokémon, badges, and answers would be gone. Everyone else stays safe.</p><button type="button" class="who-go" id="save-recover-no">Keep the saved game</button><button type="button" class="who-danger" id="save-recover-yes">Reset ${escapeHtml(name)}'s game</button></div></div>`;
+  document.getElementById('save-recover-reset').addEventListener('click',()=>{
+    document.getElementById('save-recover-confirm').hidden=false;
+  });
+  document.getElementById('save-recover-no').addEventListener('click',()=>{
+    document.getElementById('save-recover-confirm').hidden=true;
+  });
+  document.getElementById('save-recover-yes').addEventListener('click',()=>{
+    unreadableActive=false;
+    const cur=activeKid();
+    if(cur)cur.data=null;
+    st=mkState();
+    writeRoster();
+    view='game';
+    render();
+  });
+  dockMute();
+}
 function pickStarter(lineIdx,shiny){
+  if(unreadableActive)return;
   st.starter=lineIdx;
   const startPi=LINES[lineIdx][0];
   shiny=!!shiny;
@@ -8598,7 +8657,9 @@ document.addEventListener('visibilitychange',()=>{
 // a save from before profiles) goes straight back into their game.
 // Browser Back steps through these screens and only leaves from who's playing.
 installHistory();
-if(view==='who')renderWho();
+paintSaveWarn();
+if(unreadableActive)renderRecover();
+else if(view==='who')renderWho();
 else bootInto();
 </script>
 </body>

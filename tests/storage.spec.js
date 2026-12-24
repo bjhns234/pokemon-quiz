@@ -1,0 +1,67 @@
+// Saving can fail (quota, private browsing) and a trainer payload can be
+// unreadable. Neither case may crash the game or silently wipe a Pokédex.
+const {test,expect}=require('@playwright/test');
+const {openGame,startGame,state,answer}=require('./helpers');
+
+function rosterWithKid(data){
+  return {
+    v:1,roster:1,activeId:'simon',
+    kids:[{id:'simon',name:'Simon',avatar:'#001',data}],
+  };
+}
+
+const unreadable={
+  v:1,starter:0,activeIdx:0,
+  team:[{num:'#999',level:12,xp:4}],
+  dex:['#999'],
+  stats:{math:{cor:8,att:9,level:2,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
+};
+
+test('a localStorage write failure keeps play going and shows that progress is not saving',async({page})=>{
+  const errors=await openGame(page);
+  await startGame(page,'math');
+  await page.evaluate(()=>{
+    const orig=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(key,value){
+      if(key==='pkq-save'){
+        const err=new Error('quota');
+        err.name='QuotaExceededError';
+        throw err;
+      }
+      return orig.call(this,key,value);
+    };
+  });
+  await answer(page,true);
+  expect(errors).toEqual([]);
+  await expect(page.locator('#save-warn')).toBeVisible();
+  await expect(page.locator('#save-warn')).toContainText(/not saving|isn't saving|cannot save|can't save/i);
+  expect(await state(page,()=>st.stats.math.att)).toBeGreaterThan(0);
+});
+
+test('an unreadable trainer payload is kept and a starter pick does not overwrite it',async({page})=>{
+  const save=rosterWithKid(unreadable);
+  await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  const errors=await openGame(page);
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await expect(page.locator('#save-recover')).toContainText(/could not read|can't read|unreadable|couldn’t read/i);
+  expect(await state(page,()=>st.phase)).not.toBe('play');
+  const before=await page.evaluate(()=>localStorage.getItem('pkq-save'));
+  expect(before).toContain('#999');
+  const pick=page.locator('#pick-0');
+  if(await pick.count())await page.evaluate(()=>pickStarter(0,false));
+  const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
+  expect(after.kids[0].data.team[0].num).toBe('#999');
+  expect(errors).toEqual([]);
+});
+
+test('a parent can confirm a reset of an unreadable trainer, and only then is it replaced',async({page})=>{
+  const save=rosterWithKid(unreadable);
+  await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  const errors=await openGame(page);
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await page.click('#save-recover-reset');
+  await expect(page.locator('#save-recover-confirm')).toBeVisible();
+  await page.click('#save-recover-yes');
+  await expect(page.locator('.starter-card, #profile-new, #who-screen')).toBeVisible();
+  expect(errors).toEqual([]);
+});
