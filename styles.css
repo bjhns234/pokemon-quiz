@@ -1,0 +1,1170 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+/* One column: scrolling questions, then the Game / Pokédex bar.
+   The bar is in the flow, so it can never sit on top of a question,
+   an answer, or Ask for help. 100dvh tracks the real screen when a
+   phone browser shows or hides its own bars. */
+body{font-family:system-ui,-apple-system,sans-serif;background:#F0F4F8;height:100dvh;max-height:100dvh;display:flex;align-items:stretch;justify-content:center;overflow:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.wrap{width:100%;max-width:520px;height:100%;min-height:0;display:flex;flex-direction:column;position:relative}
+.wrap.wide{max-width:980px}
+#app-main{flex:1 1 auto;min-height:0;overflow:auto;padding:12px 16px 10px;padding-top:max(12px,env(safe-area-inset-top,0px));scroll-padding-bottom:12px}
+#game{display:none;flex-direction:column;min-height:0}
+#pokedex-page{display:none}
+/* The sound button sits in this row, beside the trainer,
+   so it cannot cover the question, the card, or Parents' Back. */
+.hdr{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.hdr .app-name{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hdr-tight{flex-wrap:nowrap;align-items:stretch}
+.hdr-tight .app-name{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+.hdr-tight .hdr-right{display:flex;align-items:center;flex:0 0 auto}
+.hdr-tight .who-btn{min-width:0;overflow:hidden}
+.hdr-tight .who-btn span{min-width:0}
+.hdr-tight>.big-back{flex:1 1 auto;width:auto;min-width:0;margin-bottom:0}
+.hdr-tight>#starter-back{flex:0 0 auto;width:auto;max-width:40%;margin-bottom:0}
+.new-trainer-pill{display:inline-flex;align-items:center;justify-content:center;background:#F5F3FF;color:#4C1D95;border:2px solid #7C3AED;border-radius:999px;padding:8px 14px;min-height:44px;font-size:16px;font-weight:800;white-space:nowrap;line-height:1.2}
+.app-name{font-size:15px;font-weight:600;color:#1A1A2E;min-width:0}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+/* The extra top padding is only applied when the corner button is actually there.
+   Without it the button overlaps the centred dex line: at a 1440px viewport the
+   line clears it comfortably, but at 320-360px -- the width this is actually
+   played at -- "#001 - Grass / Poison Type" runs under the button. Measured, not
+   guessed; a card with no button keeps its original spacing. */
+.pcard{text-align:center;position:relative}
+.pcard.has-switch{padding-top:42px}
+.pnum{font-size:14px;color:#4B5563;margin-bottom:2px;font-weight:500}
+.pname{font-size:22px;font-weight:700;color:#1A1A2E}
+/* A short row: picture, name, level, and one thin bar. No dex line and no XP numbers. */
+.mon-strip{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;cursor:default}
+.mon-strip .psvg{position:relative;margin:0;flex:0 0 auto;animation:none}
+button.mon-strip{width:100%;border:none;font-family:inherit;color:inherit;cursor:pointer;min-width:44px;min-height:44px}
+button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
+.mon-strip .psvg img{width:96px;height:96px}
+/* The only hint that this picture opens the picker. It stays off unless a switch is allowed.
+   Parked on the lower-left corner, mostly off the picture, so the face stays clear.
+   The mark itself stays at least 14px. */
+.switch-mark{position:absolute;left:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:#fff;border:1.5px solid #E5E7EB;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
+.mon-meta{flex:1 1 auto;min-width:0}
+.mon-strip .pname{font-size:22px;line-height:1.2}
+.mon-strip .xp-track{height:14px;margin-top:8px}
+.psvg{display:flex;justify-content:center;align-items:center;margin:8px 0;animation:float 3s ease-in-out infinite}
+.psvg img{display:block}
+.psvg.bk{animation:bounce 0.5s ease forwards}
+.psvg.sk{animation:shake 0.45s ease forwards}
+/* min-height reserves the badge's height so the bar doesn't hop down 2px every time
+   one lands and back up on the next question. */
+.xp-row{display:flex;justify-content:space-between;align-items:center;min-height:17px;font-size:14px;color:#4B5563;margin-bottom:5px;font-weight:500}
+.xp-right{display:inline-flex;align-items:center;gap:6px}
+.xp-track{height:14px;background:#F3F4F6;border-radius:999px;overflow:hidden}
+.xp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FF5722,#FF8A65);transition:width 0.7s cubic-bezier(0.4,0,0.2,1)}
+/* Wraps because the shiny-odds pill can make this a four-pill row, which overflows
+   a phone width on one line -- and every pill is white-space:nowrap, so without this
+   the last one is simply clipped off the right edge rather than moving down. */
+.q-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-bottom:10px}
+.subj-tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:0.03em}
+/* Sits beside the subject pill rather than up in the header: the streak is what
+   the XP ladder pays for, so it has to be in his eyeline while he reads. */
+.streak-pill{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;background:#FEF3C7;color:#92400E;letter-spacing:0.03em;white-space:nowrap}
+/* Warm-up sits in the streak slot. Sky, not red: nothing was lost. */
+.warmup-tag{display:inline-flex;align-items:center;box-sizing:border-box;height:24px;padding:0 10px;border-radius:20px;background:#E0F2FE;color:#075985;font-size:14px;font-weight:700;letter-spacing:0.03em;white-space:nowrap}
+.warmup-say,.warmup-back{background:#EFF6FF;color:#1E3A8A;border-radius:12px;padding:8px 12px;font-size:16px;font-weight:700;text-align:center;margin:0 0 8px;line-height:1.3}
+.rematch-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:#EDE9FE;color:#6D28D9;letter-spacing:0.03em;white-space:nowrap}
+.rematch-toast{background:linear-gradient(90deg,#8B5CF6,#6D28D9);color:#fff;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:700;margin-bottom:12px;text-align:center;box-shadow:0 4px 16px rgba(109,40,217,0.35);animation:lvl-up-flash 0.55s cubic-bezier(0.34,1.56,0.64,1)}
+/* Quiet on purpose: it sits under the answers on every question, so it has to be
+   findable when he's stuck without shouting at him when he isn't. */
+.help-btn{display:flex;align-items:center;justify-content:center;width:100%;background:transparent;border:none;color:#0369A1;border-radius:12px;padding:8px;min-height:44px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;text-decoration:underline;text-underline-offset:3px}
+.help-btn:hover{background:#F0F9FF}
+.help-box{background:#F0F9FF;border:1.5px solid #7DD3FC;border-radius:12px;padding:11px 14px;color:#0C4A6E;font-size:16px;line-height:1.5}
+.help-keep{font-size:14px;font-weight:700;color:#0369A1;margin-top:5px}
+/* Picture aid that sits with the text hint. Sized for a phone-width tablet: loose
+   icons wrap, and a ten-frame stays under ~180px so two of them stack instead of
+   forcing a sideways scroll. */
+.hint-visual{margin-top:10px;background:#F0F9FF;border:1.5px solid #7DD3FC;border-radius:12px;padding:10px 8px 8px}
+.help-box .hint-visual{background:rgba(255,255,255,.62);margin-top:8px}
+.hv-eq,.hv-ten,.hv-groups,.hv-split,.hv-ones{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.hv-split{gap:6px}
+.hv-ones{gap:3px;max-width:148px}
+.hv-group{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;max-width:100%;background:rgba(255,255,255,.88);border-radius:14px;padding:6px}
+.hv-group.hv-empty{width:40px;height:40px;padding:0;border:1.5px dashed #7DD3FC;background:transparent;box-sizing:border-box}
+.hv-op{font-size:22px;font-weight:800;color:#0369A1;line-height:1;padding:0 2px}
+.hv-cap{margin-top:8px;font-size:14px;font-weight:700;color:#0369A1;text-align:center}
+.hv-mark{position:relative;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:0 0 auto}
+.hv-mark svg{width:30px;height:30px;display:block}
+.hv-mark.gone svg{opacity:.32}
+.hv-mark.gone::after{content:"";position:absolute;left:-1px;right:-1px;top:50%;height:3px;margin-top:-1.5px;background:#B91C1C;border-radius:2px;transform:rotate(-32deg);box-shadow:0 0 0 1px rgba(255,255,255,.85)}
+.ten-frame{display:grid;grid-template-columns:repeat(5,30px);grid-auto-rows:30px;gap:4px;padding:6px;background:#fff;border:2px solid #38BDF8;border-radius:12px;box-sizing:border-box}
+.ten-frame .hv-mark,.tf-cell.empty{width:30px;height:30px}
+.ten-frame .hv-mark svg{width:22px;height:22px}
+.ten-frame .hv-mark{background:#F8FAFC;border-radius:8px}
+.ten-frame .hv-mark.gone{background:#FEE2E2}
+.tf-cell.empty{box-sizing:border-box;border:1.5px dashed #7DD3FC;border-radius:8px;background:#F8FAFC}
+/* Make-10 spaces are trays the berries fill, not holes to count. The dashed
+   cell above is only for "how many more to make 10", whose caption says to
+   count the empty spots. */
+.tf-cell.slot{box-sizing:border-box;border-radius:8px;border:2px solid #FB923C;background:repeating-linear-gradient(135deg,#FFEDD5,#FFEDD5 3px,#FFF7ED 3px,#FFF7ED 6px)}
+.hv-group.hv-bridge{box-shadow:0 0 0 2px #FB923C;background:#FFF7ED}
+.hv-group.hv-count{box-shadow:0 0 0 3px #F59E0B;background:#FFFBEB}
+.pad-note{text-align:center;font-size:14px;font-weight:700;color:#9A3412;margin:-2px 0 8px}
+.pad-note[hidden]{display:none}
+.streak-pill.maxed{background:#FFEDD5;color:#C2410C}
+.streak-pill.bump{animation:streak-pop 0.45s ease}
+.streak-pill.record{background:linear-gradient(90deg,#FDE68A,#FCD34D);color:#92400E;box-shadow:0 0 0 1.5px #F59E0B}
+.best-pill{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;padding:3px 10px;border-radius:20px;background:#F3F4F6;color:#1F2937;letter-spacing:0.03em;white-space:nowrap}
+/* Violet, not the gold the rest of the shiny vocabulary uses, for two reasons. The
+   sparkle is itself gold, so on a gold pill it simply vanished -- and gold already
+   MEANS a shiny here (the badge, the wild frame, the Pokedex entry). This pill is
+   about the odds of one, which is a different promise, so it gets a different colour
+   and lets the gold sparkle be the thing that connects them. It also stops the header
+   being three amber pills in a row beside the streak.
+   Both gradients run dark-to-LIGHT so the sparkle, which sits at the left edge, gets
+   the deepest ground on offer: it is the whole reason the colour changed. */
+.shiny-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;background:linear-gradient(90deg,#6D28D9,#7C3AED);color:#fff;letter-spacing:0.03em;white-space:nowrap}
+/* Darker still, with a light ring reading as a glow off the deeper ground. */
+.shiny-pill.maxed{background:linear-gradient(90deg,#4C1D95,#6D28D9);box-shadow:0 0 0 1.5px #C4B5FD,0 2px 10px rgba(109,40,217,0.45)}
+.shiny-pill.bump{animation:streak-pop 0.45s ease}
+/* Hotter than the level-up toast on purpose: a milestone run is rarer than a level. */
+.streak-toast{background:linear-gradient(90deg,#F97316,#EF4444);color:#fff;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:700;margin-bottom:12px;text-align:center;box-shadow:0 4px 16px rgba(239,68,68,0.4);animation:lvl-up-flash 0.55s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes streak-pop{0%{transform:scale(1)}40%{transform:scale(1.28)}100%{transform:scale(1)}}
+.tagm{background:#DBEAFE;color:#1D4ED8}
+.tagr{background:#D1FAE5;color:#065F46}
+.tagx{background:#EDE9FE;color:#5B21B6}
+.tags{background:#FEF3C7;color:#92400E}
+.qtext{font-size:22px;color:#1A1A2E;line-height:1.45;margin-bottom:16px;font-weight:700}
+.ans-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.ans-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;background:#F9FAFB;border:2px solid #E5E7EB;border-radius:12px;padding:14px 10px;min-height:44px;font-size:20px;font-weight:700;color:#1F2937;cursor:pointer;text-align:center;transition:background 0.15s,border-color 0.15s,color 0.15s;line-height:1.3;font-family:inherit;width:100%}
+.ans-btn:hover:not(:disabled){border-color:#FF5722;color:#FF5722;background:#FFF3E0}
+.ans-btn.cor{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.ans-btn.wrg{background:#FEF2F2;border-color:#EF4444;color:#991B1B}
+.ans-btn:disabled{cursor:default}
+.hang-on{position:absolute;inset:4px;display:flex;align-items:center;justify-content:center;background:#FFF7ED;color:#9A3412;border-radius:8px;font-size:13px;font-weight:800;opacity:0;pointer-events:none}
+.hang-on.show{animation:hang-on 1.2s ease}
+@keyframes hang-on{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+/* Purely cosmetic: handleAnswer's timestamp check is what actually blocks the
+   tap, so a stalled animation in a backgrounded tab can never lock him out. */
+/* The arming class still marks the pause. Opacity stays full so the answers
+   look ready; handleAnswer's timestamp check is what ignores the tap. */
+.ans-grid.arming .ans-btn,.numpad.arming .pad-key{opacity:1}
+/* On-screen pad for typed math. Big targets, no text field, so a tablet never
+   pops the system keyboard. Three columns stay inside a phone-width card. */
+.pad-wrap{margin-bottom:10px}
+.pad-read{min-height:64px;border:2px solid #E5E7EB;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;letter-spacing:0.04em;color:#1A1A2E;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.pad-read.empty{color:#4B5563}
+.pad-read.bad{background:#FEF2F2;border-color:#991B1B;color:#991B1B}
+.ans-mark{font-weight:900;line-height:1}
+.pad-read.ok{background:#ECFDF5;border-color:#10B981;color:#065F46}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad-key{position:relative;min-height:58px;border:2px solid #E5E7EB;border-radius:14px;background:#F9FAFB;font-size:26px;font-weight:800;color:#1A1A2E;cursor:pointer;font-family:inherit;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad-key:hover{border-color:#FF5722;color:#FF5722;background:#FFF3E0}
+.pad-key:active{transform:scale(0.97)}
+.pad-key:focus{outline:none}
+.pad-key:focus-visible{outline:2px solid #FF5722;outline-offset:2px}
+.pad-erase{font-size:22px;color:#374151}
+.pad-check{grid-column:1/-1;min-height:54px;background:#FF5722;border-color:#FF5722;color:#1A1A2E;font-size:20px;letter-spacing:0.02em}
+.pad-check:hover{background:#F4511E;border-color:#F4511E;color:#1A1A2E}
+/* Sits beside the running total now, not in a message under the answers: the number
+   that just landed is next to the number it landed in, directly above the bar it
+   moved. It pops so the eye catches it arriving -- a badge that merely appears in a
+   grey row is easy to miss entirely, which was the whole risk of moving it here. */
+.xp-gain{display:inline-block;background:#065F46;color:#fff;font-size:11px;font-weight:700;padding:1px 7px;border-radius:20px;animation:xp-gain-pop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes xp-gain-pop{0%{transform:translateY(5px) scale(0.7);opacity:0}60%{transform:translateY(0) scale(1.12);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+/* Only ever a wrong answer or an escape now -- no phase renders one on a correct
+   answer -- so there is no longer a .ok variant to pair with this. */
+.result-msg{text-align:center;padding:11px 14px;border-radius:10px;font-size:16px;margin-bottom:8px;font-weight:700;background:#FEF2F2;color:#991B1B}
+.verdict{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:28px;font-weight:800;border-radius:12px;padding:12px 14px;margin:8px 0}
+.verdict.ok{background:#ECFDF5;color:#065F46}
+.verdict.no{background:#FEF2F2;color:#991B1B}
+.verdict-mark{font-size:1.15em;line-height:1}
+.xp-earn{font-size:14px;font-weight:800;color:#065F46;margin-left:8px;line-height:1.2}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;pointer-events:none}
+.prize-line{text-align:center;font-size:16px;font-weight:800;color:#92400E;background:#FEF3C7;border-radius:12px;padding:10px 12px;margin:8px 0}
+.nxt-btn{width:100%;background:#1A1A2E;color:white;border:none;border-radius:12px;padding:14px;min-height:44px;font-size:20px;font-weight:800;cursor:pointer;font-family:inherit}
+.nxt-btn:hover{opacity:0.85}
+.pdx-gen-section{margin-bottom:16px}
+.pdx-gen-label{font-size:14px;font-weight:700;color:#4B5563;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:8px}
+.pdx-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pdx-entry{background:#fff;border-radius:12px;padding:10px 8px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.pdx-entry.locked{opacity:0.25;filter:grayscale(1)}
+.pdx-num{font-size:14px;color:#4B5563;font-weight:500}
+.pdx-name{font-size:14px;font-weight:700;color:#1A1A2E;margin-top:2px}
+.pdx-fact{font-size:14px;color:#374151;margin-top:3px;line-height:1.4}
+.reset-btn{position:relative;overflow:hidden;border:1px solid #D1D5DB;background:#fff;color:#374151;font-size:14px;font-weight:700;padding:10px 14px;border-radius:12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;min-height:44px}
+#parent-page .reset-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
+.reset-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#FECACA}
+.reset-lbl{position:relative}
+.reset-short{display:none}
+.starter-card{background:#fff;border-radius:16px;padding:16px 14px 20px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.gen-section{margin-bottom:14px}
+.gen-label{font-size:14px;font-weight:700;color:#4B5563;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:6px;text-align:left}
+.starter-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.starter-opt{background:#F9FAFB;border:2px solid #E5E7EB;border-radius:12px;padding:8px 4px 10px;cursor:pointer;text-align:center;display:flex;flex-direction:column;align-items:center;font-family:inherit}
+.starter-opt:focus{outline:none}
+.starter-opt:focus-visible{outline:3px solid #1A1A2E;outline-offset:2px}
+@media (hover:hover){
+  .starter-opt:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,0.1)}
+  .fire-opt:hover{border-color:#FF5722;background:#FFF3E0}
+  .water-opt:hover{border-color:#1976D2;background:#E3F2FD}
+  .grass-opt:hover{border-color:#16A34A;background:#F0FDF4}
+}
+.starter-opt-name{font-size:12px;font-weight:700;color:#1A1A2E;margin-top:5px;margin-bottom:3px}
+.starter-opt-type{font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;display:inline-block}
+.subj-ask{font-size:20px;font-weight:700;color:#1A1A2E;margin-bottom:3px;text-align:center}
+.subj-ask-sub{font-size:14px;color:#374151;margin-bottom:16px;text-align:center}
+.subj-choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subj-opt{background:#F9FAFB;border:2px solid #E5E7EB;border-radius:14px;padding:16px 8px 14px;cursor:pointer;transition:all 0.18s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;font-family:inherit}
+.subj-opt:hover{transform:translateY(-3px);box-shadow:0 6px 16px rgba(0,0,0,0.1)}
+.subj-opt-ico{font-size:30px;line-height:1}
+.subj-opt-name{font-size:15px;font-weight:700;color:#1A1A2E}
+.subj-opt-sub{font-size:11px;color:#374151;font-weight:600;line-height:1.3}
+.subj-opt.sel{border-color:#1A1A2E;background:#fff}
+.optm:hover{border-color:#1D4ED8;background:#EFF6FF}
+.optr:hover{border-color:#065F46;background:#ECFDF5}
+.optroot:hover{border-color:#5B21B6;background:#F5F3FF}
+.opts:hover{border-color:#92400E;background:#FFFBEB}
+.optx:hover{border-color:#6D28D9;background:#F5F3FF}
+.hdr-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:nowrap}
+.subj-btn{border:1px solid #E5E7EB;background:#fff;color:#374151;font-size:14px;font-weight:700;padding:8px 12px;min-height:44px;border-radius:8px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.grade-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid #E5E7EB;background:#fff;color:#374151;font-size:14px;font-weight:700;padding:4px 10px;min-height:36px;border-radius:8px;white-space:nowrap}
+.subj-btn:hover{border-color:#1A1A2E;color:#1A1A2E}
+.subj-btn-car{color:#374151;font-size:14px}
+.fire-type{background:#FEE2E2;color:#DC2626}
+.water-type{background:#DBEAFE;color:#1D4ED8}
+.grass-type{background:#DCFCE7;color:#16A34A}
+.electric-type{background:#FEF9C3;color:#A16207}
+.normal-type{background:#F3F4F6;color:#374151}
+.flying-type{background:#E0F2FE;color:#0369A1}
+.bug-type{background:#ECFCCB;color:#3F6212}
+.fairy-type{background:#FCE7F3;color:#9D174D}
+.lvl-badge{display:inline-block;background:#1A1A2E;color:white;font-size:14px;font-weight:700;padding:3px 9px;border-radius:10px;margin-left:6px;letter-spacing:0.04em;vertical-align:middle}
+/* 24px on a phone, 32px from 768px up. In the name line, so the tablet hero stays 200px. Not a control. */
+@media (prefers-reduced-motion:reduce){
+  .psvg,.psvg.bk,.psvg.sk,#game .mon-strip .psvg.bk img,#game .mon-strip .psvg.sk img,.warmup-tag,.warmup-say,.warmup-back,.streak-pill{animation:none}
+}
+/* A level-up lands on the pill that actually changed instead of a bar above the card.
+   Green because the +XP badge just below it is green too, so the badge, the bar filling
+   and the number lighting up read as one movement rather than three separate signals.
+   Navy to mint is a big enough jump to catch the eye without moving anything: same
+   glyphs, same width, nothing below it shifts. */
+.lvl-badge.lvl-up{background:linear-gradient(90deg,#6EE7B7,#34D399);color:#064E3B;box-shadow:0 0 0 2px #059669,0 2px 10px rgba(5,150,105,0.45);animation:streak-pop 0.45s ease}
+/* Switching lives on its own screen rather than in a strip beside the Pokemon
+   card. The roster runs to dozens -- ~45 after 500 correct answers -- and a
+   horizontally scrolling row put most of the team behind a sideways swipe, which
+   is not a gesture a 5-year-old thinks to try on a row that looks complete. */
+/* A quiet control in the card's own top-left corner rather than a full-width bar
+   under it. Switching is occasional -- the question is the thing on this screen --
+   and a button as loud as the card it sits on kept pulling the eye off it. Matches
+   .switch-back so the two ends of the same trip look like each other. */
+.switch-btn{position:absolute;top:10px;left:10px;background:#F3F4F6;border:none;border-radius:10px;padding:6px 10px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700;color:#1F2937;display:inline-flex;align-items:center;gap:5px;line-height:1;transition:all 0.15s;z-index:2}
+.switch-btn:hover{background:#E5E7EB;color:#374151}
+.switch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.switch-opt{position:relative;background:#F9FAFB;border:2px solid #E5E7EB;border-radius:14px;padding:12px 6px 8px;cursor:pointer;transition:all 0.18s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit}
+.switch-opt:hover{border-color:#FF5722;background:#FFF7ED}
+.switch-opt img{width:56px;height:56px;object-fit:contain;display:block;pointer-events:none}
+.switch-opt-name{font-size:14px;font-weight:700;color:#1A1A2E;line-height:1.15}
+.switch-opt-lvl{font-size:14px;font-weight:700;color:#374151}
+.switch-opt.current{border-color:#FF5722;background:#FFF3E0;cursor:default}
+.switch-opt.current:hover{background:#FFF3E0}
+.switch-opt-out{position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:#FF5722;color:#fff;font-size:14px;font-weight:800;letter-spacing:0.05em;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.switch-opt.shiny{border-color:#F59E0B;background:#FFFBEB}
+.switch-opt.shiny:hover{background:#FEF3C7}
+.switch-opt-star{position:absolute;top:5px;right:6px;font-size:12px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.2))}
+/* Above the grid, not below it: at 13 Pokemon the bottom of this screen is
+   already off the fold and at 45 it is a long scroll, and the way out of a screen
+   should never be something you have to go looking for. */
+.switch-back{background:#F3F4F6;border:none;border-radius:10px;padding:7px 12px;min-height:44px;font-size:14px;font-weight:700;color:#1F2937;cursor:pointer;font-family:inherit;margin-bottom:10px}
+.switch-back:hover{background:#E5E7EB;color:#374151}
+/* Shiny markers. A rare catch has to be unmistakable at a glance, so it
+   reads three ways at once: a different sprite, a gold star, and a gold frame. */
+.shiny-badge{display:inline-block;background:linear-gradient(135deg,#F59E0B,#FBBF24);color:#1A1A2E;font-size:11px;font-weight:800;padding:3px 9px;border-radius:10px;margin-left:6px;letter-spacing:0.04em;vertical-align:middle}
+.wild-card.shiny{box-shadow:0 0 0 3px rgba(245,158,11,0.55),0 8px 24px rgba(245,158,11,0.25)}
+.wild-card.shiny .wild-badge{color:#FCD34D}
+.shiny-name{color:#FCD34D}
+.pdx-entry.shiny{background:linear-gradient(160deg,#FFFBEB,#FEF3C7);box-shadow:0 0 0 2px #FBBF24,0 1px 4px rgba(0,0,0,0.06)}
+/* On the img, not on .psvg: .psvg already owns an `animation` (float, and
+   bounce/shake on answer feedback), and a rule here would outrank .psvg.bk and
+   silently eat that feedback on exactly the rarest encounter. */
+@media (prefers-reduced-motion:no-preference){
+  .wild-card.shiny .psvg img{animation:shiny-glow 1.6s ease-in-out infinite}
+}
+@keyframes shiny-glow{
+  0%,100%{filter:drop-shadow(0 0 2px rgba(251,191,36,0.55))}
+  50%{filter:drop-shadow(0 0 14px rgba(251,191,36,0.95))}
+}
+.catch-pips{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.catch-pip{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,0.18);border:1.5px solid rgba(255,255,255,0.4);transition:all 0.2s ease}
+.catch-pip.filled{background:#86efac;border-color:#86efac;box-shadow:0 0 8px rgba(134,239,172,0.6)}
+.catch-balls{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:9px}
+.catch-balls-lbl{font-size:11px;font-weight:600;color:rgba(255,255,255,0.6);margin-right:3px}
+.miss-ball{width:15px;height:15px;border-radius:50%;background:linear-gradient(#EF4444 0 49%,#fff 51% 100%);border:1.5px solid rgba(0,0,0,0.45);transition:all 0.2s ease}
+.miss-ball.used{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.22);opacity:0.5}
+.lvl-up-toast{background:linear-gradient(90deg,#FCD34D,#F59E0B);color:#1A1A2E;border-radius:12px;padding:11px 16px;font-size:15px;font-weight:700;margin-bottom:12px;text-align:center;box-shadow:0 4px 14px rgba(245,158,11,0.35);animation:lvl-up-flash 0.55s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes lvl-up-flash{0%{opacity:0;transform:translateY(-10px) scale(0.92)}40%{opacity:1;transform:translateY(0) scale(1.06)}70%{transform:scale(0.98)}100%{opacity:1;transform:scale(1)}}
+.wild-card{background:linear-gradient(145deg,#0f2f0f,#1e4d1e);border-radius:16px;padding:16px 16px 12px;margin-bottom:12px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.25)}
+.wild-badge{font-size:11px;font-weight:700;color:#86efac;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px}
+.wild-name{font-size:18px;font-weight:700;color:white;margin-bottom:2px}
+.catch-counter{display:inline-block;background:rgba(255,255,255,0.15);color:white;font-size:12px;font-weight:600;padding:4px 14px;border-radius:20px;margin-top:8px}
+/* Deliberately quiet next to the answer buttons, and it sits up in the wild card
+   rather than beside them, so leaving an encounter is never a mis-tap. */
+.flee-btn{display:block;margin:14px auto 2px;background:transparent;border:1.5px solid rgba(255,255,255,0.3);color:rgba(255,255,255,0.8);font-family:inherit;font-size:12px;font-weight:700;padding:7px 20px;border-radius:20px;cursor:pointer;transition:background 0.15s,border-color 0.15s}
+.flee-btn:hover{background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.55);color:#fff}
+#bottom-nav{display:none;position:relative;flex:0 0 auto;width:100%;flex-direction:row;background:white;border-top:1px solid #E5E7EB;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-tab{flex:1;background:none;border:none;border-top:2px solid transparent;padding:12px 8px 10px;min-height:44px;font-size:14px;font-weight:600;color:#4B5563;cursor:pointer;font-family:inherit;transition:color 0.15s}
+.nav-tab.nav-active{color:#1A1A2E;border-top-color:#1A1A2E}
+#catch-overlay{display:none;position:fixed;inset:0;background:linear-gradient(180deg,#0d2b0d,#1a4a1a 55%,#2a5e2a);z-index:999;flex-direction:column;align-items:center;justify-content:center}
+#catch-overlay.active{display:flex}
+#catch-pkm{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:200px;height:200px}
+#catch-pkm img{display:block;object-fit:contain;width:180px;height:180px}
+#catch-ball{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);z-index:3;display:none}
+#catch-lbl{position:relative;z-index:2;color:white;font-size:18px;font-weight:700;margin-top:24px;text-align:center;padding:0 28px;text-shadow:0 0 20px rgba(255,255,255,0.4);animation:evo-label-in 0.3s ease}
+.catch-total{display:block;margin-top:8px;font-size:18px;font-weight:800;line-height:1.3}
+#evo-overlay{display:none;position:fixed;inset:0;background:#06061a;z-index:999;flex-direction:column;align-items:center;justify-content:center}
+#evo-overlay.active{display:flex}
+#evo-rays{position:absolute;width:160%;height:160%;top:-30%;left:-30%;background:repeating-conic-gradient(rgba(255,255,255,0.055) 0deg 5deg,transparent 5deg 10deg);animation:evo-spin 7s linear infinite;pointer-events:none}
+#evo-bg-white{position:absolute;inset:0;background:white;opacity:0;pointer-events:none}
+#evo-sprite-wrap{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:220px;height:220px}
+#evo-sprite-wrap img{display:block;object-fit:contain;width:200px;height:200px}
+#evo-label{position:relative;z-index:2;color:white;font-size:17px;font-weight:700;margin-top:28px;text-align:center;letter-spacing:0.02em;padding:0 24px;text-shadow:0 0 24px rgba(255,255,255,0.6);animation:evo-label-in 0.3s ease}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes bounce{0%,100%{transform:scale(1)}30%{transform:scale(1.18) rotate(-3deg)}65%{transform:scale(0.95)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+@keyframes evo-spin{to{transform:rotate(360deg)}}
+@keyframes evo-label-in{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes ball-fly{0%{transform:translateX(-50%) translateY(170px) scale(0.3) rotate(-540deg);opacity:0}65%{opacity:1}100%{transform:translateX(-50%) translateY(0) scale(1) rotate(0deg);opacity:1}}
+@keyframes ball-wobble-seq{0%,100%{transform:translateX(-50%) rotate(0deg)}5%{transform:translateX(-50%) rotate(-24deg)}10%{transform:translateX(-50%) rotate(22deg)}14%{transform:translateX(-50%) rotate(-12deg)}18%{transform:translateX(-50%) rotate(8deg)}22%{transform:translateX(-50%) rotate(0deg)}38%{transform:translateX(-50%) rotate(20deg)}43%{transform:translateX(-50%) rotate(-22deg)}47%{transform:translateX(-50%) rotate(11deg)}51%{transform:translateX(-50%) rotate(-6deg)}55%{transform:translateX(-50%) rotate(0deg)}71%{transform:translateX(-50%) rotate(-19deg)}76%{transform:translateX(-50%) rotate(19deg)}80%{transform:translateX(-50%) rotate(-9deg)}84%{transform:translateX(-50%) rotate(5deg)}88%{transform:translateX(-50%) rotate(0deg)}}
+@keyframes pkm-absorb{0%{transform:scale(1) rotate(0deg);filter:brightness(1) saturate(1);opacity:1}25%{transform:scale(1.12) rotate(-6deg);filter:brightness(1.8) saturate(0.6);opacity:1}55%{transform:scale(0.55) rotate(180deg);filter:brightness(3) saturate(0) invert(1);opacity:0.7}100%{transform:scale(0.04) rotate(540deg);filter:brightness(0) invert(1);opacity:0}}
+@keyframes ball-pop{0%{transform:translateX(-50%) scale(1) rotate(0deg)}40%{transform:translateX(-50%) scale(1.22) rotate(0deg)}100%{transform:translateX(-50%) scale(1) rotate(0deg)}}
+@keyframes sparkle-fly{0%{opacity:0;transform:translate(-50%,50%) scale(0.3)}12%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(50% + var(--dy))) scale(1.4)}}
+.sparkle{position:absolute;left:50%;bottom:38px;width:10px;height:10px;background:#FCD34D;border-radius:50%;box-shadow:0 0 14px 3px #FCD34D,0 0 30px 6px rgba(252,211,77,0.5);opacity:0;pointer-events:none;z-index:4}
+.sparkle.s2{background:#FFFFFF;box-shadow:0 0 14px 3px #FFFFFF,0 0 30px 6px rgba(255,255,255,0.6)}
+.sparkle.s3{background:#FCA5A5;box-shadow:0 0 14px 3px #FCA5A5,0 0 28px 6px rgba(252,165,165,0.5)}
+/* The shiny fanfare. Everything below fires ONLY on a shiny, which is the whole
+   point: a rare event that reuses the ordinary catch celebration reads as
+   nothing more than a recoloured sprite. The banner, the gold wash and the
+   denser sparkle storm are what make it land as an event. */
+.sparkle.s4{background:#FDE68A;box-shadow:0 0 18px 5px #FDE68A,0 0 42px 10px rgba(251,191,36,0.75)}
+.shiny-fanfare{position:absolute;left:50%;top:11%;transform:translateX(-50%) scale(0.4);background:linear-gradient(135deg,#F59E0B,#FDE68A 45%,#FBBF24);color:#1A1A2E;font-size:clamp(19px,6.5vw,32px);font-weight:900;letter-spacing:0.07em;padding:10px 22px;border-radius:16px;white-space:nowrap;opacity:0;z-index:6;pointer-events:none;box-shadow:0 0 32px 8px rgba(251,191,36,0.55),0 6px 20px rgba(0,0,0,0.35);text-shadow:0 1px 0 rgba(255,255,255,0.45)}
+.shiny-fanfare.in{animation:shiny-fanfare-in 2.5s cubic-bezier(.2,.9,.3,1.3) forwards}
+@keyframes shiny-fanfare-in{
+  0%{opacity:0;transform:translateX(-50%) scale(0.4) rotate(-7deg)}
+  12%{opacity:1;transform:translateX(-50%) scale(1.14) rotate(3deg)}
+  20%{transform:translateX(-50%) scale(0.96) rotate(-2deg)}
+  28%{transform:translateX(-50%) scale(1.05) rotate(1deg)}
+  36%{transform:translateX(-50%) scale(1) rotate(0deg)}
+  84%{opacity:1;transform:translateX(-50%) scale(1) rotate(0deg)}
+  100%{opacity:0;transform:translateX(-50%) scale(1.07) rotate(0deg)}
+}
+/* z-index 1, deliberately BELOW the sprite wrappers and labels, which all sit at
+   2. The wash is a glow behind the Pokemon, not a veil over it -- at 2 it would
+   tie with them and, being appended last, paint over the one thing he is meant
+   to be looking at. */
+.shiny-wash{position:absolute;inset:0;pointer-events:none;z-index:1;opacity:0;background:radial-gradient(circle at 50% 52%,rgba(253,230,138,0.5),rgba(251,191,36,0.16) 45%,transparent 72%)}
+.shiny-wash.in{animation:shiny-wash-in 2.3s ease-out forwards}
+@keyframes shiny-wash-in{0%{opacity:0}10%{opacity:1}68%{opacity:0.7}100%{opacity:0}}
+.starter-random{display:block;width:100%;margin:0 0 18px;background:linear-gradient(135deg,#6366F1,#8B5CF6);border:none;color:#fff;font-family:inherit;font-size:14px;font-weight:700;padding:12px;border-radius:12px;cursor:pointer;box-shadow:0 2px 10px rgba(99,102,241,0.32);transition:filter 0.15s}
+.starter-random:hover{filter:brightness(1.08)}
+/* Evolution. The shake is on the overlay so the whole screen moves, and it steps
+   up from small to large as the flashing accelerates. */
+#evo-burst{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:8px solid rgba(255,255,255,0.9);opacity:0;pointer-events:none;z-index:3}
+@keyframes evo-burst-out{0%{opacity:0;transform:scale(0.15);border-width:12px}12%{opacity:1}100%{opacity:0;transform:scale(16);border-width:1px}}
+@keyframes evo-anticipate{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes evo-shake-s{0%,100%{transform:translate(0,0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}}
+@keyframes evo-shake-l{0%,100%{transform:translate(0,0)}20%{transform:translate(-10px,6px)}40%{transform:translate(9px,-7px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(7px,8px)}}
+@keyframes evo-reveal{0%{transform:scale(0.12) rotate(-240deg);opacity:0}40%{opacity:1}72%{transform:scale(1.2) rotate(10deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+#evo-rays.fast{animation-duration:1.1s}
+/* Starter reveal. Deliberately a different colour from the evolution overlay so
+   the two big moments don't read as the same event. */
+#pick-overlay{display:none;position:fixed;inset:0;background:#0b0524;z-index:999;flex-direction:column;align-items:center;justify-content:center}
+#pick-overlay.active{display:flex}
+#pick-rays{position:absolute;width:160%;height:160%;top:-30%;left:-30%;background:repeating-conic-gradient(rgba(167,139,250,0.09) 0deg 6deg,transparent 6deg 12deg);animation:evo-spin 6s linear infinite;pointer-events:none}
+#pick-rays.fast{animation-duration:1.2s}
+/* Behind the sprite (z-index 1 vs the wrap's 2): the ring starts at the centre, so
+   above it, it briefly covers the Pokemon at the exact moment of the reveal. */
+#pick-burst{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:8px solid rgba(196,181,253,0.95);opacity:0;pointer-events:none;z-index:1}
+#pick-sprite-wrap{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:220px;height:220px}
+/* Bigger than the catch overlay's ball: there it flies into a scene, here it IS
+   the scene for two seconds. Scaled on the inner svg rather than with a transform
+   on the container, because ball-wobble-seq owns that transform and would drop
+   any scale expressed there. top = (220 wrap - 96 ball) / 2, so it shakes on the
+   spot the Pokemon will appear. */
+#pick-ball{position:absolute;top:62px;left:50%;transform:translateX(-50%);z-index:3;display:none}
+#pick-ball svg{width:96px;height:96px;display:block;filter:drop-shadow(0 6px 16px rgba(0,0,0,0.45))}
+#pick-sprite-wrap img{display:block;object-fit:contain;width:200px;height:200px}
+#pick-label{position:relative;z-index:2;color:#fff;font-size:18px;font-weight:700;margin-top:28px;text-align:center;letter-spacing:0.02em;padding:0 24px;text-shadow:0 0 24px rgba(196,181,253,0.7);min-height:24px}
+/* Each swap gets a tiny kick, so the reel reads as landing rather than sliding. */
+@keyframes pick-land{0%{transform:scale(0.4) rotate(-30deg);opacity:0}55%{opacity:1}75%{transform:scale(1.22) rotate(6deg)}100%{transform:scale(1) rotate(0deg);opacity:1}}
+/* Gym battles. Hearts stay pink and gold — a miss is a hint, not a scolding. */
+.gym-card{text-align:center;background:linear-gradient(180deg,#fff,#f8f5ff)}
+.gym-role{font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#7C3AED;margin-bottom:2px}
+.gym-name{font-size:20px;font-weight:800;color:#1A1A2E}
+.hp{display:inline-flex;gap:4px;margin-top:4px}
+.heart{font-size:22px;color:#F9A8D4;line-height:1}
+.heart.on{color:#DB2777}
+.hp.lead .heart{color:#FCD34D}
+.hp.lead .heart.on{color:#D97706}
+.gym-end-btn{font-family:inherit;font-weight:800;border:2px solid #F59E0B;background:#FFFBEB;color:#92400E;border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
+.gym-end-link{display:inline-block;margin:10px auto 0;background:none;border:none;color:#4B5563;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px;min-height:44px}
+.gym-confirm{text-align:center;margin-top:8px}
+.gym-confirm p{font-size:14px;font-weight:650;color:#92400E;margin:0 0 10px}
+.gym-confirm-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.you-row{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700;color:#374151}
+.you-row img,.gym-you img{width:48px;height:48px;object-fit:contain;display:block}
+.gym-you-name{font-size:16px;font-weight:800;color:#1A1A2E}
+.gym-invite{background:#fff;border:2px solid #DDD6FE;border-radius:16px;padding:14px;margin-bottom:12px;text-align:center;box-shadow:0 2px 8px rgba(124,58,237,0.08)}
+.gym-invite-txt{font-size:16px;font-weight:800;color:#5B21B6;margin-bottom:10px}
+.gym-invite-row{display:flex;flex-direction:column;align-items:center;gap:8px}
+.gym-go,.gym-later,.candy-btn,.award-go,.gate-go{font-family:inherit;font-weight:800;border:none;border-radius:12px;cursor:pointer}
+.gym-go,.award-go{background:#7C3AED;color:#fff;padding:12px 18px;font-size:16px}
+.gym-invite .gym-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:14px 18px;font-size:22px}
+.gym-later{background:#F3F4F6;color:#1F2937;padding:12px 14px;font-size:16px}
+.gym-invite .gym-later{background:none;color:#4B5563;padding:8px 10px;min-height:44px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+.gym-hint{text-align:center;padding:11px 14px;border-radius:10px;font-size:14px;margin-bottom:8px;font-weight:600;background:#F5F3FF;color:#5B21B6}
+.gym-time{margin:8px 0 12px}
+.gym-time-lbl{display:block;font-size:14px;font-weight:700;color:#374151;letter-spacing:0.04em;margin-bottom:4px;text-align:center}
+.gym-time-track{display:block;height:8px;border-radius:99px;background:#EDE9FE;overflow:hidden}
+.gym-time-fill{display:block;height:100%;width:100%;background:linear-gradient(90deg,#C4B5FD,#A78BFA);transform-origin:left center;border-radius:99px}
+.gym-end{text-align:center}
+.gym-end p{font-size:16px;font-weight:650;color:#5B21B6;margin:8px 0 14px;line-height:1.4}
+.award-card{text-align:center;background:radial-gradient(circle at 50% 0%,#FEF3C7,#fff 55%);overflow:hidden}
+.award-kicker{font-size:13px;font-weight:800;letter-spacing:0.12em;text-transform:uppercase;color:#B45309}
+.award-title{font-size:26px;font-weight:800;color:#1A1A2E;margin:6px 0}
+.award-sub{font-size:15px;color:#374151;margin-bottom:8px}
+.award-prize{font-size:15px;font-weight:700;color:#1A1A2E;margin:6px 0}
+.award-pop{animation:pick-land 0.7s cubic-bezier(.2,.9,.3,1.2)}
+.candy-btn{display:inline-flex;margin-top:8px;background:#FEF3C7;color:#92400E;padding:8px 12px;font-size:13px}
+.great-note{font-size:13px;font-weight:700;color:#6D28D9;margin-top:6px}
+.pdx-badges{margin-bottom:16px}
+/* The count sits on the page grey, so the shiny line stays amber-800:
+   light gold would fall under 4.5:1 here. */
+.team-tally{text-align:center;margin:0 0 14px;padding:0 4px}
+.team-tally-n{font-size:26px;font-weight:800;line-height:1.25;color:#1A1A2E}
+.team-tally-shiny{margin-top:2px;font-size:18px;font-weight:700;line-height:1.3;color:#92400E}
+.badge-case{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:12px}
+.badge-case:last-child{margin-bottom:0}
+.badge-slot{display:inline-flex}
+/* Medal: a metal rim around the leader, the grade on a ribbon across the bottom. */
+.badge-art{position:relative;display:inline-flex;flex-direction:column;align-items:center;width:calc(var(--rim) + 24px)}
+.badge-rim{width:var(--rim);height:var(--rim);border-radius:50%;display:flex;align-items:center;justify-content:center;border:calc(var(--rim) * 0.07) solid var(--metal);background:var(--face);box-shadow:inset 0 0 0 3px var(--shine)}
+.badge-rim img{display:block}
+.badge-ribbon{margin-top:calc(var(--rim) * -0.14);position:relative;padding:3px 10px;border-radius:6px;background:var(--metal);color:var(--ink);font-size:13px;font-weight:800;white-space:nowrap;border:2px solid #fff}
+.m-bronze{--metal:#B87333;--face:#FBE7D3;--shine:#E8B98A;--ink:#fff}
+.m-silver{--metal:#8A94A6;--face:#EEF1F5;--shine:#CBD2DC;--ink:#fff}
+.m-gold{--metal:#C99A06;--face:#FEF6D8;--shine:#F5D76E;--ink:#fff}
+.m-platinum{--metal:#5B7C99;--face:#EEF6FB;--shine:#B9D3E6;--ink:#fff}
+.m-locked{--metal:#D1D5DB;--face:#F3F4F6;--shine:#F3F4F6;--ink:#6B7280}
+.m-locked .badge-rim{border-style:dashed;font-size:24px}
+.badge-medal{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0}
+.badge-medal-name{font-size:15px;font-weight:800;color:#92400E}
+.badge-medal.big .badge-ribbon{font-size:15px}
+.badge-medal.big .badge-medal-name{font-size:18px}
+@media (max-width:400px){
+  .badge-case{gap:6px}
+  .badge-slot .badge-art{--rim:52px !important}
+  .badge-slot .badge-rim img{width:40px;height:40px}
+  .badge-slot .badge-ribbon{font-size:12px;padding:2px 7px}
+}
+.pdx-badge-hd{font-size:14px;font-weight:800;color:#374151;margin-bottom:8px}
+.dex-tools{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.dex-tools .switch-btn{position:static;width:100%;justify-content:center;font-size:16px;padding:12px;min-height:44px}
+.dex-tools .candy-btn{margin-top:0;width:100%;justify-content:center;font-size:16px;padding:12px;min-height:44px}
+.dex-tools .great-note{font-size:16px;margin-top:0}
+/* Trainer switcher. Big cards, one tap to play, the dangerous action kept small
+   and off the card so a miss doesn't wipe a sibling's Pokémon. */
+#profiles-page,#parent-page{display:none}
+.who-lead{font-size:14px;color:#374151;text-align:center;margin:-6px 0 14px;line-height:1.4}
+.who-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-card{display:flex;flex-direction:column;align-items:center;gap:2px}
+.who-play{width:100%;background:#fff;border:2px solid #E5E7EB;border-radius:16px;padding:12px 8px 10px;cursor:pointer;font-family:inherit;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.who-play:hover{border-color:#FF5722;transform:translateY(-2px)}
+.who-play.now{border-color:#1A1A2E}
+.who-ava{display:flex;justify-content:center}
+.who-ava img{width:72px;height:72px;object-fit:contain}
+.who-name{font-size:16px;font-weight:800;color:#1A1A2E;margin-top:4px}
+.who-sub{font-size:11px;color:#374151;font-weight:700;line-height:1.3;min-height:2.6em}
+.who-count{display:block}
+.who-edit{margin-top:12px;background:#fff;border:2px solid #D1D5DB;color:#1A1A2E;font-weight:800;font-size:14px;border-radius:10px;padding:8px 16px;font-family:inherit;cursor:pointer}
+.who-new{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;background:#F5F3FF;border:2px dashed #7C3AED;color:#4C1D95;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.who-new img{width:40px;height:40px;object-fit:contain}
+.who-new:hover{background:#EDE9FE}
+.big-back{display:flex;align-items:center;gap:8px;width:100%;background:#fff;border:2px solid #1A1A2E;color:#1A1A2E;border-radius:12px;padding:14px 16px;font-size:18px;font-weight:800;cursor:pointer;font-family:inherit;margin-bottom:12px;text-align:left}
+.ava-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 14px}
+.ava-opt{background:#F9FAFB;border:2px solid #E5E7EB;border-radius:14px;padding:6px 2px;cursor:pointer;font-family:inherit}
+.ava-opt img{width:52px;height:52px;object-fit:contain;display:block;margin:0 auto}
+.ava-opt.sel{border-color:#FF5722;background:#FFF3E0}
+.ava-opt:hover{border-color:#FF5722}
+.who-field{width:100%;border:2px solid #E5E7EB;border-radius:14px;padding:12px 14px;font-size:18px;font-weight:700;font-family:inherit;color:#1A1A2E;margin:8px 0 14px}
+.who-field:focus{outline:none;border-color:#FF5722}
+.who-go{width:100%;background:#FF5722;color:#1A1A2E;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit}
+.who-go:disabled{background:#E5E7EB;color:#374151;cursor:default}
+.who-go.stick{position:sticky;bottom:8px;z-index:5}
+/* On a short screen (a phone with the keyboard open) the buddy grid keeps a
+   row and scrolls inside the card. The name and confirm button stay under it. */
+@media (max-height:700px){
+  #app-main:has(#profiles-page[style*="block"] .who-form){display:flex;flex-direction:column;overflow:hidden}
+  #profiles-page:has(.who-form),#who-screen:has(.who-form){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  .who-form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:none;overflow:hidden}
+  .who-form .ava-grid{overflow:auto;min-height:132px;flex:1 1 132px;margin:0 0 6px;align-content:start}
+  .who-form-foot{flex:0 0 auto;background:#fff}
+  .who-form .big-back{padding:10px 14px;margin-bottom:6px}
+  .who-form .parent-title{font-size:20px;margin:0}
+  .who-form .parent-lead{margin-bottom:4px}
+  .who-form .who-field{margin:2px 0 4px;padding:8px 12px}
+  .who-form .form-hint,.who-form .parent-err{margin:0 0 4px}
+  .who-form .who-go{padding:10px}
+}
+.who-danger{display:block;margin:16px auto 0;background:none;border:none;color:#991B1B;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px}
+#save-warn{display:none;background:#FEF3C7;color:#92400E;border-bottom:2px solid #F59E0B;padding:10px 16px;font-size:16px;font-weight:800;line-height:1.35;text-align:center}
+#save-warn.on{display:block}
+#save-recover{padding:22px}
+#save-recover .parent-title{text-align:center}
+#save-recover-switch{display:block;margin:14px auto 0;background:none;border:none;color:#1A1A2E;font-size:15px;font-weight:700;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px}
+#save-recover-switch[hidden]{display:none}
+#save-import{display:block;width:100%;margin-top:10px;background:#fff;color:#1A1A2E;border:2px solid #1A1A2E;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;text-align:center;box-sizing:border-box}
+.who-label{font-size:13px;font-weight:800;color:#374151;text-align:left}
+.form-hint{font-size:14px;font-weight:700;color:#374151;text-align:center;margin:4px 0 8px}
+.confirm-ava{margin-bottom:16px}
+.remove-copy{font-size:15px;color:#374151;line-height:1.45;margin:8px 0 14px;text-align:center}
+.who-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid #E5E7EB;background:#fff;border-radius:999px;padding:4px 12px 4px 4px;min-height:44px;font-family:inherit;font-weight:800;font-size:14px;color:#1A1A2E;cursor:pointer;max-width:46%}
+.who-btn img{width:28px;height:28px;object-fit:contain}
+.who-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Small and separate from the Game / Pokédex tabs, so it isn't a thing to tap
+   while playing. It sits in the page, not over the buttons. */
+.parents-link{display:flex;align-items:center;justify-content:center;width:max-content;margin:0 auto 8px;background:transparent;border:none;color:#374151;font-size:16px;font-weight:800;text-decoration:underline;cursor:pointer;font-family:inherit;padding:8px 16px;min-height:44px}
+.parents-link[hidden]{display:none}
+.name-line{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;background:#fff;border-radius:16px;padding:6px 8px;margin-bottom:8px;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+.name-line:has(.parent-err:not([hidden])){flex-wrap:wrap}
+.name-line-lbl{font-size:14px;font-weight:800;color:#1A1A2E;flex:0 1 auto;white-space:nowrap}
+.name-line .who-field{flex:1 1 60px;min-width:0;width:auto;min-height:44px;margin:0;padding:8px 10px}
+.name-line-go{flex:0 0 auto;min-height:44px;border:none;border-radius:12px;background:#1A1A2E;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+.name-line .parent-err{flex:1 1 100%;margin:0}
+/* On a narrow phone the label, the field, and the button cannot share
+   one row — the field shrinks to a sliver. The label takes its own line. */
+@media (max-width:420px){
+  .name-line{flex-wrap:wrap}
+  .name-line-lbl{flex:1 0 100%}
+  .name-line .who-field{flex:1 1 120px;min-width:120px}
+}
+/* In the header row once the page has drawn. Until then it stays in the
+   corner so the first paint still has a sound switch. 44px tall, same as
+   the trainer and subject buttons, and it never floats over them. */
+.mute-btn{position:static;flex:0 0 auto;width:auto;min-width:44px;height:44px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:2px;padding:0 8px;border-radius:999px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:14px;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);white-space:nowrap}
+.wrap>.mute-btn{position:absolute;z-index:2;top:max(8px,env(safe-area-inset-top,0px));right:4px}
+.back-row{display:flex;align-items:center;gap:6px}
+.back-row .big-back{flex:1 1 auto;width:auto;min-width:0;margin-bottom:0}
+.mute-btn .mute-ico{font-size:15px;line-height:1}
+.mute-btn .mute-lbl{line-height:1}
+.parent-kicker{font-size:14px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#374151}
+.parent-title{font-size:24px;font-weight:800;color:#1A1A2E;margin:2px 0 6px}
+.parent-lead{font-size:16px;color:#374151;line-height:1.45;margin-bottom:12px}
+.timer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:16px;font-weight:800;color:#1A1A2E}
+.timer-toggle{min-height:44px;min-width:88px;border-radius:999px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;padding:8px 16px;cursor:pointer}
+.timer-toggle.on{background:#1A1A2E;color:#fff}
+/* Back to it owns the top of the card on every screen size. The dots come back on the next question. */
+#game .qcard:has(.warmup-back) .q-head{display:none;height:0;min-height:0;margin:0;padding:0}
+/* Trainer battles. Sky, not the wild card's dark green or the Gym's lilac.
+   The picture is a cap, not a new sprite sheet. */
+.trainer-card{background:linear-gradient(180deg,#E0F2FE,#fff);border:3px solid #7DD3FC;border-radius:16px;padding:12px 14px;margin-bottom:12px;text-align:center;box-shadow:0 2px 8px rgba(14,116,144,.08)}
+.trainer-pill{display:inline-block;background:#C2410C;color:#fff;font-size:18px;font-weight:800;line-height:1.2;border-radius:999px;padding:4px 12px}
+.trainer-title{font-size:32px;font-weight:800;color:#0F172A;line-height:1.15;margin:8px 0}
+.trainer-name,.trainer-mon,.trainer-partner-name{font-size:22px;font-weight:800;color:#0F172A;line-height:1.2}
+.trainer-name{margin:6px 0 2px}
+.trainer-line,.trainer-progress,.trainer-worked,.trainer-praise,.trainer-xp,.trainer-star{font-size:20px;font-weight:700;color:#0F172A;line-height:1.3;margin:4px 0}
+.trainer-praise{color:#1E3A8A}
+.trainer-star{color:#9A3412}
+.trainer-worked{background:#fff;border-radius:12px;padding:10px 12px}
+.trainer-top{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.trainer-icon{width:36px;height:36px;border-radius:50%;background:#C2410C;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;flex:0 0 auto}
+.trainer-versus{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:8px 0}
+.trainer-slide-foe,.trainer-slide-me{display:flex;flex-direction:column;align-items:center;gap:6px}
+.trainer-result .trainer-foe{display:flex;justify-content:center;width:100%;margin:6px auto 8px}
+.trainer-foe-row{display:flex;align-items:center;gap:12px;text-align:left;margin:8px 0}
+.trainer-foe{flex:0 0 auto}
+.trainer-foe img,.trainer-slide-foe img{width:150px;height:150px;object-fit:contain;display:block}
+.trainer-foe-meta{flex:1 1 auto;min-width:0}
+.trainer-foe-meta .trainer-icon{margin-bottom:4px}
+.trainer-partner{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0}
+.trainer-partner img{width:84px;height:84px;object-fit:contain;display:block}
+.hp-track{height:18px;border-radius:999px;background:#fff;border:2px solid #0F172A;overflow:hidden;margin-top:6px}
+.hp-fill{height:100%;width:0;border-radius:999px;background:#16A34A}
+.hp-fill.amber{background:#D97706}
+.trainer-dots{display:inline-flex;align-items:center;gap:6px;margin-left:8px;vertical-align:middle}
+.trainer-dot{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 2px #94A3B8}
+.trainer-dot[data-mark="hit"]{background:#16A34A;box-shadow:none}
+.trainer-dot[data-mark="miss"]{background:#CBD5E1;box-shadow:none}
+.trainer-stage{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"foe meta" "partner partner";align-items:center;gap:8px 12px;margin:8px 0}
+.trainer-foe{grid-area:foe}
+.trainer-foe-meta{grid-area:meta}
+.trainer-stage .trainer-partner{grid-area:partner;margin:0}
+#game:has(#trainer-card) .qtext{text-align:center}
+/* The tablet question reserves a streak row even when it is empty.
+   A battle has no streak pill, so that blank row only pushes Next down. */
+#game:has(#trainer-card) .qcard::before{content:none;height:0;min-height:0;padding:0;margin:0}
+#game:has(#trainer-next) .trainer-card{margin-bottom:6px}
+#game:has(#trainer-next) .trainer-worked,
+#game:has(#trainer-next) .trainer-praise{margin:2px 0;padding:6px 8px}
+#game:has(#trainer-card) .ans-btn{min-height:64px;font-size:20px}
+#game:has(#trainer-card) .help-btn,
+#game:has(#trainer-card) .help-box,
+#game:has(#trainer-card) .help-say,
+#game:has(#trainer-card) .help-keep,
+#game:has(#trainer-card) .hv-cap{font-size:18px}
+@media (min-width:768px){
+  #game:has(#trainer-card) .ans-btn{min-height:92px;font-size:20px;padding:8px 10px}
+}
+.trainer-hit-tag{display:inline-block;background:#14532D;color:#fff;font-size:20px;font-weight:800;line-height:1.2;border-radius:999px;padding:3px 10px}
+.trainer-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:76px;margin-top:10px;border:none;border-radius:14px;background:#1A1A2E;color:#fff;font-family:inherit;font-size:22px;font-weight:800;cursor:pointer}
+.trainer-go:hover{opacity:.92}
+@media (max-width:700px){
+  .trainer-foe img,.trainer-slide-foe img{width:96px;height:96px}
+  .trainer-partner img{width:64px;height:64px}
+  #game:has(#trainer-card) .trainer-card{padding:8px 10px;margin-bottom:6px}
+  #game:has(#trainer-card) .trainer-stage{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"foe meta partner";gap:4px 8px;margin:4px 0}
+  #game:has(#trainer-card) .trainer-partner{flex-direction:column;gap:2px}
+  #game:has(#trainer-card) .qcard{padding:8px 10px}
+  #game:has(#trainer-card) .qtext{margin-bottom:6px}
+  #game:has(#trainer-card) .ans-grid{gap:6px;margin-bottom:4px}
+  /* A miss adds the worked answer and Next. The picture hint already
+     did its job, so the four answers and Next stay on the phone. */
+  #game:has(#trainer-next) .trainer-stage .trainer-partner{display:none}
+  #game:has(#trainer-next) .trainer-foe img{width:72px;height:72px}
+  #game:has(#trainer-next) .hint-visual{display:none}
+  #game:has(#trainer-next) .trainer-worked,
+  #game:has(#trainer-next) .trainer-praise{margin:2px 0;padding:6px 8px}
+  #game:has(#trainer-next) .trainer-go{min-height:64px;margin-top:4px}
+}
+/* Landscape tablets. The two Pokémon share one row and the cap steps
+   aside, so the question, the four answers, the feedback, and Next
+   sit above the Game bar. */
+@media (orientation:landscape) and (min-width:1000px) and (max-height:860px){
+  #game:has(#trainer-card)>.hdr{margin-bottom:2px}
+  #game:has(#trainer-card) .trainer-card{padding:6px 10px 4px;margin-bottom:4px}
+  #game:has(#trainer-card) .trainer-name{display:none}
+  #game:has(#trainer-card) .trainer-stage{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"foe meta partner";gap:6px 10px;margin:2px 0}
+  #game:has(#trainer-card) .trainer-foe img,
+  #game:has(#trainer-card) .trainer-partner img{width:64px;height:64px}
+  #game:has(#trainer-card) .trainer-partner{flex-direction:column;gap:2px}
+  #game:has(#trainer-card) .trainer-progress{margin:0}
+  #game:has(#trainer-card) .qcard{padding:6px 10px 4px;margin-bottom:0}
+  #game:has(#trainer-card) .qtext{margin-bottom:4px;font-size:20px;line-height:1.25}
+  #game:has(#trainer-card) .ans-grid{gap:6px;margin-bottom:4px}
+  #game:has(#trainer-card) .trainer-worked,
+  #game:has(#trainer-card) .trainer-praise{margin:2px 0;padding:4px 8px}
+  #game:has(#trainer-card) .hint-visual{display:none}
+  #game:has(#trainer-card) .trainer-go{min-height:56px;margin-top:4px;padding:8px}
+}
+@media (max-height:800px){
+  /* A miss needs the row. A hit keeps the partner so Hit! stays beside it. */
+  #game:has(#trainer-next) .trainer-stage .trainer-partner{display:none}
+  #game:has(#trainer-card) .trainer-foe img{width:72px;height:72px}
+}
+/* Portrait tablets. GitHub's fonts run wider, so a miss uses a smaller
+   foe and drops the picture hint. The answers stay the full tablet size. */
+@media (min-width:701px) and (min-height:801px){
+  #game:has(#trainer-next) .trainer-foe img{width:96px;height:96px}
+  #game:has(#trainer-next) .trainer-partner img{width:64px;height:64px}
+  #game:has(#trainer-next) .trainer-card{padding:8px 12px 4px}
+  #game:has(#trainer-next) .trainer-stage{margin:2px 0;gap:4px 10px}
+  #game:has(#trainer-next) .qcard{padding:6px 12px 4px}
+  #game:has(#trainer-next) .qtext{margin-bottom:4px;line-height:1.25}
+  #game:has(#trainer-next) .ans-grid{gap:6px;margin-bottom:4px}
+  #game:has(#trainer-next) .hint-visual{display:none}
+  #game:has(#trainer-next) .trainer-go{margin-top:6px}
+}
+@media (max-height:520px){
+  .trainer-partner{display:none}
+  .trainer-foe img,.trainer-slide-foe img{width:72px;height:72px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .hp-fill{transition:width 400ms ease}
+  .trainer-foe.hit{animation:trainer-shake 300ms ease}
+  .trainer-hit-tag{animation:trainer-pop 300ms ease forwards}
+  .trainer-slide-foe{animation:trainer-in-right 300ms ease}
+  .trainer-slide-me{animation:trainer-in-left 300ms ease}
+  .trainer-foe.fainted{animation:trainer-faint 400ms ease forwards}
+}
+.trainer-foe.fainted{filter:grayscale(1);opacity:.72}
+@keyframes trainer-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@keyframes trainer-pop{0%{transform:scale(.85)}100%{transform:scale(1.1)}}
+@keyframes trainer-in-right{0%{transform:translateX(28px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes trainer-in-left{0%{transform:translateX(-28px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes trainer-faint{to{transform:rotate(12deg);filter:grayscale(1);opacity:.72}}
+.round-again,.round-leave{display:flex;align-items:center;justify-content:center;width:100%;min-height:64px;border-radius:14px;font-family:inherit;font-size:20px;font-weight:800;cursor:pointer;margin-top:8px}
+.round-again{background:#1A1A2E;color:#fff;border:none;min-height:76px}
+.round-leave{background:#fff;color:#1A1A2E;border:2px solid #1A1A2E}
+
+.round-actions{display:flex;flex-direction:column;gap:0}
+
+.parent-q{font-size:22px;font-weight:800;color:#1A1A2E;text-align:center;margin:8px 0}
+.parent-ans{width:100%;border:2px solid #E5E7EB;border-radius:14px;padding:12px;font-size:22px;font-weight:800;text-align:center;font-family:inherit;color:#1A1A2E}
+.parent-ans:focus{outline:none;border-color:#1A1A2E}
+.parent-err{color:#9A3412;font-size:14px;font-weight:700;text-align:center;margin-top:8px}
+#parent-check{max-width:520px;margin-left:auto;margin-right:auto}
+#parent-check .who-go.stick{position:static;bottom:auto}
+.parent-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+@media (min-width:700px){
+  .parent-grid{grid-template-columns:1fr 1fr}
+}
+.parent-kid{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.parent-kid img{width:64px;height:64px;object-fit:contain}
+.parent-kid h2{font-size:22px;font-weight:800;color:#1A1A2E}
+.parent-recent{font-size:14px;font-weight:700;color:#065F46;margin-top:2px}
+.parent-sub{border-top:1px solid #F3F4F6;padding-top:10px;margin-top:10px}
+.parent-sub h3{font-size:13px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;color:#374151;margin-bottom:2px}
+.parent-practice{font-size:16px;font-weight:800;color:#1A1A2E;line-height:1.35;margin:4px 0}
+.parent-score{font-size:15px;font-weight:700;color:#065F46;margin:4px 0}
+.parent-sub p{font-size:15px;color:#1A1A2E;line-height:1.4;margin:2px 0}
+.parent-focus{background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:12px;padding:10px 12px;margin-top:12px}
+.parent-focus h3{font-size:14px;font-weight:800;color:#9A3412;margin-bottom:6px}
+.parent-miss{font-size:14px;font-weight:700;color:#9A3412;margin-top:6px}
+.parent-move{font-size:16px;font-weight:700;color:#1A1A2E;line-height:1.4;margin:8px 0 0}
+.parent-ex{font-size:13px;color:#7C2D12;margin:1px 0 0 0}
+.parent-note{font-size:14px;color:#374151;line-height:1.4;margin-top:10px}
+.parent-again{margin-top:10px}
+.parent-again h3{font-size:14px;font-weight:800;color:#5B21B6;margin-bottom:4px}
+.parent-again p{font-size:14px;color:#1A1A2E;margin:3px 0}
+/* Parent progress. One card per child, above Grade. The table body is 16px.
+   Chips, the grade line, and the footer stay at least 14px. On a phone the
+   four columns become skill/status over the numbers and the date. */
+.progress-card{margin-bottom:12px}
+.prog-title{font-size:24px;font-weight:800;color:#1A1A2E;margin:0 0 2px;line-height:1.2}
+.prog-sub{font-size:15px;font-weight:600;color:#374151;line-height:1.4;margin:0 0 12px}
+.prog-gym{display:flex;gap:10px;align-items:flex-start;background:#F5F3FF;border-radius:12px;padding:10px 12px;margin:0 0 8px;font-size:16px;font-weight:600;line-height:1.4;color:#1A1A2E}
+.prog-route{font-size:16px;font-weight:700;color:#1A1A2E;line-height:1.4;margin:0 0 12px}
+.prog-gym div{min-width:0}
+.prog-gym b{color:#5B21B6}
+.prog-medal{flex:0 0 auto;font-size:16px;line-height:1.4}
+.prog-table{width:100%}
+.prog-head,.prog-row{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr) minmax(0,.95fr) minmax(0,.9fr);column-gap:8px;align-items:center}
+.prog-head{font-size:14px;font-weight:800;color:#374151;padding:6px 2px;border-bottom:2px solid #E5E7EB}
+.prog-row{padding:8px 2px;border-bottom:1px solid #EEF0F3;font-size:16px;color:#1A1A2E}
+.prog-skill{font-size:16px;font-weight:700;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+.prog-grade{font-size:14px;font-weight:600;color:#4B5563;line-height:1.3}
+.prog-num{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;min-width:0}
+.prog-when{font-size:16px;font-weight:600;min-width:0}
+.prog-status{min-width:0}
+.prog-chip{display:inline-block;font-size:14px;font-weight:800;line-height:1.3;padding:3px 10px;border-radius:999px}
+.prog-practicing{background:#FFEDD5;color:#7C2D12}
+.prog-solid{background:#DCFCE7;color:#14532D}
+.prog-new{background:#E0F2FE;color:#0C4A6E}
+.prog-foot{font-size:14px;font-weight:600;color:#4B5563;line-height:1.4;margin:10px 0 0}
+.prog-foot b{font-weight:800}
+.prog-empty{font-size:16px;font-weight:800;color:#1A1A2E;margin:0}
+.prog-more{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin-top:10px;padding:10px 16px;border-radius:12px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}
+/* Off screen, still read. Used for the phone column names. */
+.prog-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;font-size:16px}
+@media (max-width:640px){
+  .prog-head{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .prog-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"skill status" "num when";row-gap:2px;padding:8px 2px}
+  .prog-skill{grid-area:skill}
+  .prog-status{grid-area:status;justify-self:end}
+  .prog-num{grid-area:num}
+  .prog-when{grid-area:when;justify-self:end;text-align:right}
+}
+/* Short screens. These come last so they win over the base sizes.
+   The bar is already in the flow; this only keeps the picture, the
+   question, and the buttons on screen together. */
+@media (max-height:900px){
+  .psvg img{width:100px;height:100px}
+}
+@media (max-height:900px) and (min-height:821px){
+  .pad-check{grid-column:auto}
+}
+@media (orientation:landscape) and (max-height:820px){
+  #app-main{padding:6px 12px 6px}
+  .hdr{margin-bottom:6px}
+  .card{padding:10px 14px;margin-bottom:8px}
+  .psvg{margin:2px 0}
+  .psvg img{width:80px;height:80px}
+  .qtext{margin-bottom:8px;font-size:20px;line-height:1.35}
+  .pad-wrap{margin-bottom:6px}
+  .pad-read{min-height:40px;font-size:28px;margin-bottom:6px}
+  .numpad{gap:6px}
+  .pad-key{min-height:44px;font-size:22px}
+  .pad-check{min-height:44px}
+}
+/* A phone portrait still shows the Pokémon, the XP, and the badges.
+   The picture is smaller so Check stays on screen. */
+@media (max-width:560px) and (min-height:500px){
+  #app-main{padding:8px 12px 8px}
+  .hdr{margin-bottom:6px}
+  .card{padding:10px 12px;margin-bottom:8px}
+  .psvg{margin:2px 0}
+  .psvg img{width:84px;height:84px}
+  .pname{font-size:18px}
+  .qtext{margin-bottom:8px}
+  .pad-wrap{margin-bottom:6px}
+  .pad-read{min-height:44px;font-size:30px;margin-bottom:6px}
+  .pad-key{min-height:48px}
+  .pad-check{grid-column:auto;min-height:48px}
+}
+/* A narrow phone (about 320 wide) can show the picture, XP, and badges
+   and still keep Check on screen. The picture and the keys scale down. */
+@media (max-width:400px) and (max-height:640px){
+  .hdr{margin-bottom:2px}
+  .card{padding:4px 8px;margin-bottom:4px}
+  .pcard{padding:4px 8px}
+  .pcard .pnum{display:none}
+  .pname{font-size:16px}
+  .psvg{margin:0}
+  .psvg img,.mon-strip .psvg img{width:44px;height:44px}
+  .xp-row{margin-bottom:1px}
+  .xp-track{height:10px}
+  
+  .q-head{margin-bottom:2px}
+  .qtext{margin-bottom:4px;font-size:20px;line-height:1.25}
+  .pad-read{min-height:32px;font-size:24px;margin-bottom:2px}
+  .numpad{gap:4px}
+  .pad-key,.pad-check{min-height:44px;font-size:20px}
+  .help-btn{padding:6px 8px;min-height:44px;font-size:15px}
+}
+/* A sideways phone. Reading keeps a small picture and its choices.
+   Math hides the picture only while the keys are up. After the answer
+   the picture comes back small, and Next stays on screen. */
+@media (max-height:520px){
+  /* A short phone has no free row. The dots come back when the screen is tall enough. */
+  
+  #app-main{padding:2px 8px 1px}
+  .hdr{margin-bottom:0}
+  .card{padding:4px 8px;margin-bottom:2px}
+  .pcard{padding:2px 8px}
+  .pcard .pnum,.pcard .xp-row,.pcard .xp-track,.pcard .candy-btn,.pcard .great-note{display:none}
+  .pname{font-size:16px}
+  .psvg{margin:0}
+  .psvg img,.mon-strip .psvg img{width:48px;height:48px}
+  .q-head{margin-bottom:2px}
+  .qtext{margin-bottom:2px;font-size:20px;line-height:1.25}
+  .ans-grid{gap:4px;margin-bottom:2px}
+  .ans-btn{padding:6px 4px;min-height:44px;font-size:20px}
+  .help-btn{padding:4px 8px;min-height:44px;font-size:15px;line-height:1.2}
+  .nxt-btn{padding:8px;min-height:44px;font-size:16px}
+  .verdict{font-size:16px;padding:4px 8px;margin:2px 0}
+  .prize-line{font-size:14px;padding:4px 8px;margin:2px 0}
+  .mon-strip{gap:8px;padding:2px 8px}
+  .mon-strip .pname{font-size:16px}
+  .pad-wrap{margin-bottom:2px}
+  .pad-read{min-height:22px;font-size:18px;margin-bottom:2px}
+  .numpad{gap:4px}
+  .pad-key,.pad-check{min-height:44px;font-size:18px}
+  .pad-check{grid-column:auto}
+  body:has(.numpad) .pcard{display:none}
+  body:has(.numpad) .q-head{display:none}
+}
+@media (max-height:400px){
+  #game .numpad{grid-template-columns:repeat(4,1fr)}
+}
+@media (max-height:360px){
+  /* Use the full width so long answers wrap to two lines, not three.
+     Vertical padding is gone so the four answers and Ask for help clear
+     the Game bar before the child answers. */
+  .wrap{max-width:none}
+  #app-main{padding:0 2px}
+  .hdr{margin-bottom:0}
+  .who-btn{min-height:44px;padding:1px 8px 1px 1px;font-size:14px}
+  .who-btn img{width:22px;height:22px}
+  .subj-btn{min-height:44px;padding:2px 8px;font-size:14px}
+  .q-head{display:none}
+  .card{padding:0 4px;margin-bottom:0}
+  .qtext{margin-bottom:0;font-size:18px;line-height:1}
+  .mon-strip{align-items:flex-start;gap:6px;padding:0 6px;margin-bottom:0}
+  /* Room on the left so the switch mark can sit beside the picture. */
+  .mon-strip .psvg{margin-left:12px}
+  .psvg img,.mon-strip .psvg img{width:28px;height:28px}
+  /* The picture is only 28px here. The mark sits on the lower-left corner,
+     mostly beside the picture and inside the 44px row, so the face and the
+     question stay clear. */
+  .switch-mark{left:-20px;bottom:-16px;width:24px;height:24px}
+  .pad-read{min-height:18px;font-size:14px;line-height:1;margin-bottom:0}
+  .pad-wrap{margin-bottom:0}
+  /* Two rows, not four. Keys stay 44px tall, and Ask for help still sits
+     above the Game bar when the question wraps to two lines. A third row
+     of 44px keys pushes that button under the bar on a 320-tall phone. */
+  #game .numpad{gap:4px;grid-template-columns:repeat(6,1fr)}
+  #parent-check .numpad{grid-template-columns:repeat(3,1fr)}
+  .pad-key,.pad-check{min-height:44px;font-size:16px}
+  .help-btn{padding:0 8px;min-height:44px;font-size:15px;line-height:1.15}
+  /* Two by two. Padding stays inside the 44px target so a two-line
+     answer does not grow the row. A few pixels between the buttons, and
+     Ask for help still clears the bar; one answer can still wrap once
+     more without sliding under it. Next scrolls into view after. */
+  .ans-grid{gap:3px;margin-bottom:0}
+  .ans-btn{padding:0 3px;min-height:44px;font-size:18px;line-height:1.05;border-width:1px}
+  .verdict{font-size:16px;padding:2px 6px;margin:2px 0}
+  .result-msg{padding:2px 6px;margin:0;font-size:14px;line-height:1.2}
+}
+/* An old save asks for a name. Phones and short screens drop the picture
+   so the question stays up. A tablet or a laptop keeps the picture, the
+   XP, and the badges. */
+@media (max-width:700px),(max-height:520px){
+  body:has(#name-ask) .pcard .pnum,body:has(#name-ask) .pcard .psvg,body:has(#name-ask) .pcard .xp-row,body:has(#name-ask) .pcard .xp-track,body:has(#name-ask) .pcard .candy-btn,body:has(#name-ask) .pcard .great-note{display:none}
+  body:has(#name-ask) .pcard{padding:6px 10px;margin-bottom:6px}
+  body:has(#name-ask) .pcard .pname{font-size:16px}
+}
+@media (max-height:520px){
+  body:has(#name-ask) .pcard{display:none}
+  body:has(#name-ask) .hdr{margin-bottom:2px}
+  body:has(#name-ask) .name-line{margin-bottom:4px;padding:4px 8px}
+  body:has(#name-ask) .q-head{display:none}
+  body:has(#name-ask) .card{padding:6px 8px;margin-bottom:4px}
+  body:has(#name-ask) .qtext{margin-bottom:4px;font-size:18px;line-height:1.25}
+  body:has(#name-ask) .ans-btn{min-height:44px;padding:6px 4px}
+}
+/* Parents PIN on a short sideways phone. The button stays under the
+   keys instead of sticking on top of them, and every key stays on screen. */
+@media (max-height:520px){
+  #app-main:has(#parent-page[style*="block"] #parent-check){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
+  #parent-page:has(#parent-check){flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+  #parent-page:has(#parent-check) .hdr{display:none}
+  #parent-page:has(#parent-check) .big-back{flex:0 0 auto;padding:4px 10px;margin-bottom:2px;min-height:32px;font-size:14px}
+  /* Sound sits beside Back on this screen, because the header row is hidden
+     to keep the pad on screen. The row is as tall as the 44px sound button. */
+  #parent-page:has(#parent-check) .back-row{flex:0 0 auto;margin-bottom:2px}
+  #parent-page:has(#parent-check) .back-row .big-back{flex:1 1 auto;width:auto;min-width:0;margin-bottom:0}
+  #parent-check{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:4px 8px;margin:0}
+  #parent-check .parent-kicker,#parent-check .parent-lead{display:none}
+  #parent-check .parent-title{font-size:15px;margin:0}
+  #parent-check .parent-q{font-size:14px;margin:0 0 2px}
+  #parent-check .pad-wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0}
+  #parent-check .pad-read{flex:0 0 auto;min-height:22px;font-size:18px;margin-bottom:2px}
+  #parent-check .numpad{flex:1 1 auto;min-height:0;gap:4px;grid-template-rows:repeat(4,minmax(36px,1fr))}
+  #parent-check .pad-key{min-height:36px;height:100%;font-size:18px}
+  #parent-check .who-go.stick{position:static;flex:0 0 auto;margin-top:2px;padding:6px}
+}
+/* Short sideways phone: the four subjects have to sit fully above the bar.
+   The blurbs wrap to two lines and push Science and Mix it up onto the tabs. */
+@media (max-height:400px){
+  #game:has(.subj-choice-grid) .hdr{margin-bottom:2px}
+  .starter-card:has(.subj-choice-grid){padding:4px 8px 6px;margin-bottom:0}
+  .subj-ask{font-size:15px;margin-bottom:0}
+  .subj-ask-sub{display:none}
+  .subj-choice-grid{gap:6px}
+  .subj-opt{padding:4px 6px;gap:1px}
+  .subj-opt-ico{font-size:18px}
+  .subj-opt-sub{display:none}
+  .subj-opt-name{font-size:14px;line-height:1.15}
+}
+/* A Gym ending or a prize has to keep Back to practice / Yay! on screen.
+   The note can scroll inside the card. The button stays at the bottom of
+   the area above the bar. */
+@media (max-height:520px){
+  #app-main:has(#game[style*="flex"] .gym-end),
+  #app-main:has(#game[style*="flex"] .award-card){display:flex;flex-direction:column;overflow:hidden;padding:4px 8px}
+  #game:has(.gym-end),
+  #game:has(.award-card){flex:1 1 auto;min-height:0;overflow:hidden}
+  #game:has(.gym-end) > .hdr,
+  #game:has(.award-card) > .hdr{flex:0 0 auto;margin-bottom:2px}
+  #game:has(.gym-end) > .gym-card{flex:0 0 auto;padding:4px 8px;margin-bottom:2px}
+  #game:has(.gym-end) .gym-card .psvg{margin:0}
+  #game:has(.gym-end) .gym-card .psvg img{width:36px;height:36px}
+  #game:has(.gym-end) .gym-name{font-size:15px}
+  #game:has(.gym-end) .gym-role{margin:0}
+  #game:has(.gym-end) .heart{font-size:16px}
+  #game:has(.gym-end) .hp{margin-top:0}
+  #game:has(.gym-end) > .you-row{flex:0 0 auto;margin:0 0 2px}
+  #game:has(.gym-end) > .you-row img{width:28px;height:28px}
+  #game:has(.gym-end) .gym-you-name{font-size:13px}
+  #game:has(.gym-end) > .gym-end,
+  #game:has(.award-card) > .award-card{flex:1 1 auto;min-height:0;margin-bottom:0;display:flex;flex-direction:column;overflow:hidden;padding:6px 8px}
+  .gym-end-scroll,.award-scroll{flex:1 1 auto;min-height:0;overflow:auto}
+  .gym-end p{font-size:13px;margin:2px 0 4px;line-height:1.3}
+  .gym-end .gym-hint{padding:4px 8px;margin:0 0 4px;font-size:12px}
+  #game:has(.gym-end) #gym-back,
+  #game:has(.award-card) .round-actions{flex:0 0 auto}
+  #game:has(.award-card) #award-go,
+  #game:has(.award-card) #award-done{flex:0 0 auto;min-height:40px;padding:8px 12px;margin-top:0}
+  .award-kicker{font-size:11px}
+  .award-title{font-size:16px;margin:2px 0}
+  .award-sub,.award-prize{font-size:13px;margin:2px 0}
+  .badge-medal.big .badge-art{--rim:64px !important}
+  .badge-medal.big .badge-rim img{width:50px;height:50px}
+  .badge-medal{margin:2px 0;gap:2px}
+  .badge-medal.big .badge-medal-name{font-size:14px}
+  .award-scroll .psvg{margin:2px 0}
+  .award-scroll .psvg img{width:48px;height:48px}
+}
+/* Counting pictures in a hint are tall. On a short screen they shrink, and
+   the Pokémon card steps aside, so the picture stays above the bar. */
+@media (max-height:520px){
+  body:has(.hint-visual) .pcard{display:none}
+  body:has(.hint-visual) .q-head{display:none}
+  body:has(.hint-visual) .card{padding:4px 8px;margin-bottom:4px}
+  .help-box{padding:6px 8px;font-size:13px;line-height:1.3}
+  .help-keep{margin-top:2px;font-size:12px}
+  .hint-visual{margin-top:4px;padding:4px 4px 2px}
+  .help-box .hint-visual{margin-top:4px}
+  .hv-mark{width:22px;height:22px}
+  .hv-mark svg{width:20px;height:20px}
+  .hv-group{padding:3px;gap:2px}
+  .hv-op{font-size:16px}
+  /* Stay at 14px. A shorter screen used to drop this to 12px, which is
+     too small beside the counting picture. */
+  .hv-cap{margin-top:2px;font-size:14px}
+  .ten-frame{grid-template-columns:repeat(5,18px);grid-auto-rows:18px;gap:2px;padding:3px}
+  .ten-frame .hv-mark,.tf-cell.empty,.tf-cell.slot{width:18px;height:18px}
+  .ten-frame .hv-mark svg{width:14px;height:14px}
+}
+/* Adding or renaming a trainer on a short sideways phone. The buddy grid
+   scrolls inside the card. The name and the button stay on screen.
+   Inline display:block on the profiles page would otherwise ignore the
+   column and clip the button with no way to scroll. */
+@media (max-height:420px){
+  #app-main:has(#profiles-page[style*="block"] .who-form){display:flex;flex-direction:column;overflow:hidden;padding:2px 8px 4px}
+  #app-main:has(.who-form) .parents-link{min-height:0;padding:2px 8px;margin:0;font-size:14px}
+  #profiles-page:has(.who-form),
+  #who-screen:has(.who-form){flex:1 1 auto;min-height:0;display:flex !important;flex-direction:column;overflow:hidden}
+  #who-screen:has(.who-form) .hdr{flex:0 0 auto;margin-bottom:2px}
+  .who-form{flex:1 1 auto;min-height:0;overflow:hidden;padding:4px 8px;margin-bottom:0;display:flex;flex-direction:column}
+  .who-form .big-back{flex:0 0 auto;padding:4px 8px;margin-bottom:2px;min-height:32px;font-size:14px}
+  .who-form .parent-title{flex:0 0 auto;font-size:16px;margin:0}
+  .who-form .parent-lead{flex:0 0 auto;font-size:12px;line-height:1.25;margin:0 0 2px}
+  .who-form .confirm-ava{flex:0 0 auto;margin:0}
+  .who-form .confirm-ava img{width:36px;height:36px}
+  .who-form .ava-grid{flex:1 1 auto;min-height:0;overflow:auto;gap:4px;margin:0}
+  .who-form .ava-opt{padding:2px}
+  .who-form .ava-opt img{width:36px;height:36px}
+  .who-form-foot{flex:0 0 auto}
+  .who-form .who-field{margin:0 0 2px;padding:6px 8px;min-height:36px;font-size:16px}
+  .who-form .form-hint,.who-form .parent-err{font-size:12px;margin:0 0 2px}
+  .who-form .who-go{padding:6px;min-height:36px}
+  .who-form .who-danger{margin:2px auto 0;padding:2px}
+}
+/* A tablet-wide screen keeps the question and the answers easy to read,
+   even when a short-screen rule above has shrunk them. */
+@media (min-width:768px) and (min-height:700px){
+  .qtext{font-size:22px;line-height:1.45}
+  .ans-btn{font-size:20px}
+  /* A miss adds this banner, the hint, and the counting picture. They stay
+     short so the partner can keep a 120px picture and the name still sits
+     above the question. */
+  .verdict{font-size:18px;line-height:1.2;padding:4px 10px;margin:2px 0}
+  #game .result-msg{padding:4px 8px;margin:0;line-height:1.2}
+  #game .hint-visual{margin-top:4px;padding:4px 4px 2px}
+  .help-btn,.help-box,.help-keep,.result-msg,.gym-hint,.prize-line,.nxt-btn{font-size:16px}
+  .nxt-btn{font-size:20px}
+  .lvl-badge,.streak-pill,.shiny-badge,.subj-btn,.who-btn,.subj-btn-car,.gym-time-lbl,.hv-cap,.pad-note,.reset-btn,.gym-role,.wild-badge,.catch-counter,.flee-btn,.catch-balls-lbl,.starter-opt-name,.subj-opt-sub,.who-sub,.parent-kicker,.hang-on,.award-kicker,.switch-opt-out,.pdx-num,.pdx-name,.pdx-fact,.gen-label,.pdx-gen-label{font-size:14px}
+  .pname,.mon-strip .pname{font-size:22px}
+  /* The picture takes the height left after the name, the streak, the
+     question, and the pad, from 120px up to 200px. The card stops at the
+     XP bar. #game beats the 96px .mon-strip rule. */
+  body:has(#game[style*="flex"]) #app-main:has(#game .mon-strip){display:flex;flex-direction:column}
+  body:has(#game[style*="flex"]) #game{flex:1 1 auto;min-height:0}
+  #game>.hdr,#game>.qcard{flex:0 0 auto}
+  #game>.mon-strip{
+    flex:1 1 auto;
+    /* 120px picture, the 4px gap, 8px of card padding, a 28px name line,
+       and the 14px XP bar with its 4px gap. The picture row will not go
+       under 120, so the card must not go under this or the name paints
+       on top of the question. */
+    min-height:calc(120px + 4px + 8px + 28px + 4px + 14px);
+    max-height:max-content;
+    display:grid;
+    grid-template-rows:minmax(120px,200px) auto;
+    align-content:stretch;
+    justify-items:center;
+    text-align:center;
+    gap:4px;
+    padding:4px 12px;
+    margin-bottom:4px;
+  }
+  /* The sprite is taken out of the flow. A 475px file would otherwise
+     refuse to shrink and push Ask for help under the bar. */
+  /* The answer bounce scales the sprite. Clip it to the picture cell so a
+     tilt cannot paint over the name on the next row. */
+  #game .mon-strip .psvg{position:relative;grid-row:1;height:100%;width:auto;min-height:0;max-height:none;aspect-ratio:1;margin:0;align-self:stretch;justify-self:center;overflow:hidden}
+  #game .mon-strip .psvg.bk,#game .mon-strip .psvg.sk{animation:float 3s ease-in-out infinite}
+  #game .mon-strip .psvg.bk img{animation:bounce 0.5s ease forwards}
+  #game .mon-strip .psvg.sk img{animation:shake 0.45s ease forwards}
+  #game .mon-strip .mon-meta{grid-row:2;width:100%;display:flex;flex-direction:column;align-items:center}
+  #game .mon-strip .pname{text-align:center;line-height:28px}
+  #game .mon-strip .lvl-badge,#game .mon-strip .shiny-badge{line-height:18px;padding-top:1px;padding-bottom:1px}
+  #game .mon-strip .xp-track{width:min(220px,70%);height:14px;margin:4px auto 0}
+  #game .mon-strip .psvg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;image-rendering:auto}
+  #game .pad-check{grid-column:1 / -1}
+  /* The streak row is always reserved, and the stand-in is the same 24px
+     box as the real pill. A font that runs taller cannot change either one. */
+  #game .streak-pill,#game .q-head,#game .qcard::before{box-sizing:border-box;height:24px;min-height:24px;line-height:24px;padding:0 10px}
+  #game .qcard::before{content:"\1F525  5 in a row";visibility:hidden;display:flex;width:max-content;align-items:center;font-size:14px;font-weight:700;letter-spacing:0.03em;margin:0 0 4px;white-space:nowrap}
+  #game .q-head{margin:0 0 4px;padding:0;flex-wrap:nowrap}
+  #game .qcard:has(.q-head)::before,
+  #game .qcard:has(.warmup-back)::before{content:none;height:0;min-height:0;padding:0;margin:0}
+  /* One spacing for every tablet height, so the picture grows smoothly
+     instead of jumping at 750px or 960px. Four key columns and 44px keys
+     keep a typed question on screen down at 700px tall. */
+  body:has(#game[style*="flex"]) .wrap{max-width:640px}
+  body:has(#game[style*="flex"]) #app-main{padding:4px 12px 16px;padding-top:max(4px,env(safe-area-inset-top,0px))}
+  #game .hdr{margin-bottom:4px}
+  #game .qcard{padding:8px 12px 6px;margin-bottom:0}
+  #game .q-head{margin-bottom:4px}
+  #game .qtext{margin-bottom:4px}
+  #game .pad-wrap{margin-bottom:4px}
+  #game .pad-read{min-height:44px;margin-bottom:4px;font-size:28px;line-height:1.15}
+  #game .numpad{gap:4px;grid-template-columns:repeat(4,1fr)}
+  #game .pad-key,#game .pad-check{min-height:44px}
+  #game .help-btn{padding-top:4px;padding-bottom:4px}
+}
+/* Upright tablets have the room for the original pad: three columns of
+   tall keys, erase and zero on the fourth row, Check on its own row.
+   Landscape and short tablets keep four columns. */
+@media (min-width:768px) and (min-height:700px) and (orientation:portrait){
+  #game .numpad{grid-template-columns:repeat(3,1fr);gap:8px}
+  #game .pad-key{min-height:58px;font-size:26px}
+  #game .pad-check{min-height:54px;font-size:20px}
+}
+/* A narrow phone shares one row between the name, the subject, and sound.
+   GitHub's fonts run wider than a laptop's, and "Your name?" was clipped by
+   about 13px at 320 wide. Less padding, a smaller picture, and a higher cap
+   keep the whole label on screen. */
+@media (max-width:400px){
+  #app-main{padding-left:4px;padding-right:4px}
+  .hdr,.hdr-right{gap:2px}
+  .who-btn{max-width:70%;padding:2px;gap:3px}
+  .who-btn img{width:22px;height:22px}
+  .subj-btn{padding-left:4px;padding-right:4px;gap:3px}
+  .mute-btn{padding-left:2px;padding-right:2px}
+  .grade-pill{padding-left:5px;padding-right:5px;gap:3px}
+  /* Trainer, Pokédex, and sound stay on one line.
+     A long trainer name gives up space before that row wraps. */
+  #pokedex-page .hdr{flex-wrap:nowrap;align-items:center}
+  #pokedex-page .who-btn{flex:1 1 auto;min-width:44px;max-width:none}
+  #pokedex-page .who-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pokedex-page .app-name{flex:0 0 auto}
+  #pokedex-page .hdr-right{flex:0 0 auto}
+  .new-trainer-pill{padding:6px 10px;font-size:14px;min-height:40px}
+  .hdr-tight>#starter-back{flex:0 1 auto;width:auto;max-width:40%;min-height:48px;padding-left:12px;padding-right:12px}
+  .starter-opt-type .type-emoji{display:none}
+}
+/* At 320 the name button needs the cap's width back. */
+@media (max-width:360px){.grade-pill-ico{display:none}}
+@media (min-width:768px) and (min-height:700px){
+  .starter-opt-name{font-size:18px}
+  .starter-opt-type{font-size:14px}
+  .who-form .big-back,#starter-back{min-height:64px}
+  .who-form #profile-next{min-height:64px;font-size:20px}
+}
+@media (min-height:421px){
+  .who-form .who-field{font-size:20px}
+}
+/* Welcome, once, after a brand-new trainer's starter reveal. Same dark rays
+   as the reveal. The sprite size is set in one place so a phone and an iPad
+   share the rule. */
+#welcome-overlay{display:none;position:fixed;inset:0;z-index:1000;background:#0b0524;flex-direction:column;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
+#welcome-overlay.active{display:flex}
+#welcome-rays{position:absolute;width:160%;height:160%;top:-30%;left:-30%;background:repeating-conic-gradient(rgba(167,139,250,0.09) 0deg 6deg,transparent 6deg 12deg);animation:evo-spin 6s linear infinite;pointer-events:none}
+.welcome-col{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;width:100%;max-width:640px;flex:0 0 auto}
+#welcome-img{width:min(280px,58vw);height:min(280px,58vw);object-fit:contain;display:block;flex:0 0 auto}
+#welcome-line{width:100%;max-width:560px;margin:32px 0 0;color:#fff;font-weight:800;text-align:center;line-height:1.35;font-size:clamp(22px,4.2vw,28px);text-shadow:0 0 24px rgba(196,181,253,0.7)}
+#welcome-go{appearance:none;border:none;cursor:pointer;font-family:inherit;width:100%;max-width:360px;margin-top:36px;min-height:56px;padding:12px 18px;border-radius:14px;background:#fff;color:#1A1A2E;font-size:22px;font-weight:800}
+#welcome-go:focus{outline:none}
+#welcome-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (min-width:768px){
+  #welcome-line{font-size:28px}
+  #welcome-go{min-height:64px}
+}
+@media (hover:hover){
+  #welcome-go:hover{background:#F5F3FF}
+}
+#welcome-overlay.active .welcome-col{animation:welcome-in 260ms ease-out both}
+@keyframes welcome-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+body:has(#welcome-overlay.active) .wrap{visibility:hidden}
+@media (prefers-reduced-motion:reduce){
+  #pick-rays,#pick-rays.fast,#welcome-rays{animation:none;display:none}
+  #pick-ball,#pick-sprite-wrap,#pick-burst{animation:none !important}
+  #welcome-overlay .welcome-col,#welcome-overlay.active .welcome-col{animation:none}
+}

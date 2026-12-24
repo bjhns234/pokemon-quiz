@@ -1,7 +1,7 @@
 // The game's rules, driven through the same functions the buttons call. Each test
 // starts a fresh game (first starter, not shiny) and sets up only what it checks.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,nextQuestion,serve,pinXp}=require('./helpers');
+const {openGame,startGame,state,answer,nextQuestion,serve,pinXp,reloadGame}=require('./helpers');
 
 let errors;
 test.beforeEach(async({page})=>{
@@ -231,7 +231,7 @@ test.describe('saving',()=>{
     await serve(page,{sub:'math',lv:1,idx:0});
     await answer(page,false);
     await state(page,()=>{st.bestStreak=7;save();});
-    await page.reload();
+    await reloadGame(page);
     const s=await state(page,()=>({phase:st.phase,team:st.team.length,best:st.bestStreak,review:st.review.map(reviewKey),due:st.review.map(r=>r.due)}));
     expect(s).toEqual({phase:'play',team:1,best:7,review:['math/1/0'],due:[2]});
   });

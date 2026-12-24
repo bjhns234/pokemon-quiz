@@ -1,7 +1,7 @@
 // Greek and Latin roots: a subject whose levels are named (Stella, Luna, Sol)
 // and where every level, the top one included, ends in a Gym.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer}=require('./helpers');
+const {openGame,startGame,state,answer,reloadGame}=require('./helpers');
 
 const SHIPPED=['math','roots'];
 
@@ -71,7 +71,7 @@ test('the Stella Gym is a Gym on the top level, and its badge does not move him 
   // The badge survives a reload and shows in the Roots badge case.
   await state(page,()=>{st.armAt=0;});
   await page.click('#award-go');
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.badges.roots)).toEqual([1]);
   await page.click('#nav-pdx');
   await expect(page.locator('.pdx-badge-hd')).toHaveText(['Math badges','Roots badges']);

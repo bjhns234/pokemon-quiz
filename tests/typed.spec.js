@@ -2,7 +2,7 @@
 // is answered on the on-screen pad. Taps and typed checks share commitAttempt,
 // so streaks, hints, help, Rematches, catches, difficulty and saves stay the same.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,nextQuestion,serve,pinXp}=require('./helpers');
+const {openGame,startGame,state,answer,nextQuestion,serve,pinXp,reloadGame}=require('./helpers');
 
 let errors;
 test.beforeEach(async({page})=>{
@@ -312,7 +312,7 @@ test('a typed correct is saved like any other answer, and the pad draft is not',
   await pressPad(page,q.answer);
   const cor=await state(page,()=>st.stats.math.cor);
   expect(cor).toBe(1);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({cor:st.stats.math.cor,level:st.stats.math.level,draft:st.draft,phase:st.phase}))).toEqual({cor:1,level:1,draft:'',phase:'play'});
 });
 

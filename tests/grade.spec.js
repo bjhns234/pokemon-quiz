@@ -3,7 +3,7 @@
 // Past kindergarten, every 5th regular question is earlier work, and that
 // answer does not move the level-up or level-down streak.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,serve,pinXp,addTrainer}=require('./helpers');
+const {openGame,startGame,state,answer,serve,pinXp,addTrainer,reloadGame}=require('./helpers');
 
 const oldSave={
   v:1,starter:0,activeIdx:0,team:[{num:'#001',level:7,xp:3}],dex:['#001'],
@@ -129,7 +129,7 @@ test('Parents has no grade picker, and two trainers both stay on Auto',async({pa
     {name:'Leo',grade:'auto',level:1},
   ]);
 
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#who-screen')).toBeVisible();
   await page.click('#parents-link');
   await passParentGate(page);

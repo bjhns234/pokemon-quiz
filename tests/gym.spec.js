@@ -1,7 +1,7 @@
 // Gym Leaders gate a difficulty step. Five clean answers in a row unlock a
 // battle for the tier he is already on; the next tier opens only after a win.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,enableAllSubjects,state,answer,nextQuestion,pinXp,recentDays}=require('./helpers');
+const {openGame,startGame,enableAllSubjects,state,answer,nextQuestion,pinXp,recentDays,reloadGame}=require('./helpers');
 
 // Two recent local days, each with a solid tape for the given keys.
 function solidTape(keys){
@@ -98,7 +98,7 @@ test('a win opens the next tier, awards the badge, and pays the prizes',async({p
   await state(page,()=>{st.armAt=0;});
   await page.click('#award-go');
   expect(await state(page,()=>st.phase)).toBe('play');
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({
     phase:st.phase,level:st.stats.math.level,badges:[...st.badges.math],
     candy:st.items.candy,great:st.items.great,award:st.award,
@@ -311,7 +311,7 @@ test('a battle in progress reloads onto the next question with the same hearts',
   const queue=await state(page,()=>st.gym.queue.slice());
   await answer(page,true);
   expect(await state(page,()=>st.gym.lead)).toBe(await state(page,()=>GYM_LEAD_HP-1));
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({phase:st.phase,qi:st.gym.qi,lead:st.gym.lead,kid:st.gym.kid,idx:st.q.tmpl.idx,draft:st.draft}))).toEqual({
     phase:'gym',qi:1,lead:await state(page,()=>GYM_LEAD_HP-1),kid:await state(page,()=>GYM_KID_HP),idx:queue[1],draft:'',
   });
@@ -392,7 +392,7 @@ test('three gym misses do not drop the tier or its badge',async({page})=>{
   });
   await expect(page.locator('[data-badge="math-2"]')).toContainText('1st Grade Math Badge');
   await expect(page.locator('.award-title')).toHaveText('You passed 1st grade math!');
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math].sort()}))).toEqual({level:3,badges:[1,2]});
 });
 
@@ -421,7 +421,7 @@ test('reloading after help does not let that answer hit the leader',async({page}
   await state(page,()=>{st.stats.math.cs=2;});
   await page.click('#help-btn');
   const before=await state(page,()=>activeTM().xp);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({helped:st.helped,tries:st.tries,lead:st.gym.lead}))).toEqual(await state(page,()=>({helped:true,tries:0,lead:GYM_LEAD_HP})));
   await answer(page,true);
   expect(await state(page,()=>activeTM().xp)).toBe(before+await state(page,()=>XP_WITH_HELP));
@@ -435,7 +435,7 @@ test('reloading after a miss keeps the lost heart and does not also hit the lead
   await answer(page,false);
   const wrong=await state(page,()=>st.wrong.slice());
   expect(wrong.length).toBe(1);
-  await page.reload();
+  await reloadGame(page);
   const mid=await state(page,()=>({
     tries:st.tries,kid:st.gym.kid,lead:st.gym.lead,ws:st.stats.math.ws,cs:st.stats.math.cs,
     wrong:st.wrong.slice(),level:st.stats.math.level,badges:[...st.badges.math],
@@ -465,7 +465,7 @@ test('reloading mid-question keeps the thinking time that is left',async({page})
     st.tries=0;st.helped=false;st.cor=false;
     save();
   });
-  await page.reload();
+  await reloadGame(page);
   const left=await state(page,()=>st.gym.timerLeft);
   expect(left).toBeGreaterThan(200);
   expect(left).toBeLessThan(8000);
@@ -508,13 +508,16 @@ test('opening the Pokédex pauses thinking time',async({page})=>{
     st.gym.timerLeft=20000;
     st.gym.deadline=Date.now()+20000;
   });
-  const before=await state(page,()=>st.gym.timerLeft);
   await page.click('#nav-pdx');
+  const pausedAt=await state(page,()=>st.gym.timerLeft);
   await page.waitForTimeout(800);
   const frozen=await state(page,()=>st.gym.timerLeft);
   expect(await state(page,()=>st.tries)).toBe(0);
   expect(await state(page,()=>st.gym.kid)).toBe(await state(page,()=>GYM_KID_HP));
-  expect(frozen).toBeGreaterThan(before-500);
+  // Measure from the moment the Pokédex is open, so a slow click cannot look
+  // like thinking time still running. The clock must stay put while it is open.
+  expect(frozen).toBeGreaterThan(pausedAt-50);
+  expect(Math.abs(frozen-pausedAt)).toBeLessThan(50);
   await state(page,()=>{st.gym.deadline=Date.now()-30000;});
   await page.waitForTimeout(400);
   expect(await state(page,()=>st.tries)).toBe(0);
@@ -551,13 +554,13 @@ test('a Great Ball waits until the encounter ends',async({page})=>{
   await state(page,()=>{st.items.great=1;st.cor=true;triggerWildEncounter(false);});
   await answer(page,true);
   expect(await state(page,()=>st.items.great)).toBe(1);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({great:st.items.great,phase:st.phase,wild:st.wild}))).toEqual({great:1,phase:'play',wild:null});
 
   await state(page,()=>{st.items.great=1;st.cor=true;triggerWildEncounter(false);});
   await page.click('#flee');
   expect(await state(page,()=>st.items.great)).toBe(0);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.items.great)).toBe(0);
 
   await state(page,()=>{st.items.great=1;st.cor=true;triggerWildEncounter(false);});
@@ -585,7 +588,7 @@ test('Not now stays dismissed across a reload',async({page})=>{
   await pinXp(page);
   await offerGym(page,'math',1);
   await page.click('[data-gym-later="math"]');
-  await page.reload();
+  await reloadGame(page);
   await answer(page,true);
   await expect(page.locator('[data-gym-start="math"]')).toHaveCount(0);
   expect(await state(page,()=>st.gymSnooze.math)).toBe(true);
@@ -654,7 +657,7 @@ test('winning a tier again does not pay the prize a second time',async({page})=>
   expect(after.badges).toEqual([1]);
   await expect(page.locator('.award-card')).toContainText('already got the prize');
   await expect(page.locator('.award-card')).not.toContainText('Rare Candy');
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('.award-card')).toContainText('already got the prize');
   expect(await state(page,()=>st.items.candy)).toBe(first.candy);
 });
@@ -727,7 +730,7 @@ test('each Gym battle has a new leader, and a win brings that leader home',async
   await page.click('[data-gym-start="math"]');
   await expect(page.locator('.gym-name')).toHaveText('Psyduck');
   // Reloading mid-battle keeps the same leader.
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('.gym-name')).toHaveText('Psyduck');
   await state(page,()=>{st.gym.lead=1;});
   await answer(page,true);
@@ -743,7 +746,7 @@ test('each Gym battle has a new leader, and a win brings that leader home',async
   await expect(page.locator('[data-badge="math-1"] .badge-art')).toHaveClass(/m-bronze/);
   await state(page,()=>{st.armAt=0;});
   await page.click('#award-go');
-  await page.reload();
+  await reloadGame(page);
   await page.click('#nav-pdx');
   await expect(page.locator('.badge-slot.got')).toHaveAttribute('aria-label','Kindergarten Math Badge, won against Psyduck');
   expect(errors).toEqual([]);
@@ -790,7 +793,7 @@ test('3rd grade math has a Gym, a platinum badge, and he stays at 3rd grade',asy
   expect(await state(page,()=>st.gymOffer.math)).toBeNull();
   await state(page,()=>{st.armAt=0;});
   await page.click('#award-go');
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.badges.math)).toEqual([1,2,3,4]);
   expect(errors).toEqual([]);
 });

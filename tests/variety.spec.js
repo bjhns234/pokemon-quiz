@@ -3,7 +3,7 @@
 // not collapse the game onto those few questions. Past kindergarten, every
 // 5th regular question is earlier work, and it still has to be a new question.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state}=require('./helpers');
+const {openGame,startGame,state,reloadGame}=require('./helpers');
 
 let errors;
 test.beforeEach(async({page})=>{
@@ -134,7 +134,7 @@ test('reopening the game does not start on the question just shown',async({page}
     badges:[...st.badges.math],
   }));
   await state(page,()=>save());
-  await page.reload();
+  await reloadGame(page);
   const after=await state(page,()=>({
     key:reviewKey(st.q.tmpl),
     level:st.team[0].level,

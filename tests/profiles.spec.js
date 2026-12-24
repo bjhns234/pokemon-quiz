@@ -1,7 +1,7 @@
 // One tablet, several kids. Profiles keep the saves apart, an old single save
 // becomes the first trainer, and the parent page reads each kid's own record.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,serve,addTrainer}=require('./helpers');
+const {openGame,startGame,state,answer,serve,addTrainer,reloadGame}=require('./helpers');
 
 const legacy={v:1,starter:0,activeIdx:0,team:[{num:'#001',level:7,xp:3}],dex:['#001'],
   stats:{math:{cor:5,att:6,level:2,cs:1,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
@@ -57,7 +57,7 @@ test('an old single save becomes the first trainer and is not mixed with a new o
   expect(box.kids[0].data.stats.math.cor).toBe(5);
   expect(errors).toEqual([]);
 
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({phase:st.phase,level:st.team[0].level,cor:st.stats.math.cor,review:st.review.map(r=>reviewKey(r))}))).toEqual({
     phase:'play',level:7,cor:5,review:['math/1/0'],
   });
@@ -118,7 +118,7 @@ test('two trainers keep separate Pokémon, and deleting one takes a confirm',asy
   expect(maya.cor).toBeGreaterThanOrEqual(1);
   expect(maya.badges).toEqual([1]);
 
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#who-screen')).toBeVisible();
   await expect(page.locator('.qtext')).toHaveCount(0);
   await page.locator('[data-pick]').filter({hasText:'Maya'}).click();
@@ -240,7 +240,7 @@ test('four trainers fit, and a reload asks who is playing',async({page})=>{
     await expect(page.locator('[data-pick]').filter({hasText:name})).toBeVisible();
   }
 
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#who-screen')).toBeVisible();
   await expect(page.locator('.qtext')).toHaveCount(0);
   expect(errors).toEqual([]);
