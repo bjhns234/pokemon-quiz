@@ -3853,10 +3853,13 @@ function ensureProfile(){
 }
 // Copies the trainer on screen into the roster. An empty team means they have
 // not picked a starter yet, so the stored game stays empty rather than a stub.
+function kidSaveUnreadable(kid){
+  return !!(kid&&kid.data&&!parseGameSave(kid.data));
+}
 function captureActive(){
   const kid=activeKid();
   if(!kid)return;
-  if(unreadableActive)return;
+  if(kidSaveUnreadable(kid))return;
   if(st.team.length){
     const t=st.team[Math.min(Math.max(0,st.activeIdx|0),st.team.length-1)]||st.team[0];
     kid.avatar=PKM[t.pi].num;
@@ -3893,7 +3896,8 @@ function noteSaveFailure(){
   paintSaveWarn();
 }
 function writeRoster(){
-  if(unreadableActive||importingSave)return;
+  if(importingSave)return;
+  if(kidSaveUnreadable(activeKid()))return;
   try{
     localStorage.setItem(SAVE_KEY,JSON.stringify({
       v:SAVE_V,
@@ -4458,6 +4462,7 @@ function commitNewTrainer(){
   }
   addingTrainer=false;
   heldTrainer=null;
+  unreadableActive=false;
   whoDraft={name:'',avatar:null,editId:null};
   whoMode='list';
   const tm=st.team[0];
@@ -6865,7 +6870,7 @@ function dockMute(){
 function render(){
   shelterMute();
   syncAnswerLive();
-  if(unreadableActive&&view==='game'){renderRecover();return;}
+  if(unreadableActive&&view==='game'&&!addingTrainer&&activeKid()){renderRecover();return;}
   if(view==='who'){renderWho();return;}
   if(view==='parent'){renderParent();return;}
   // A Pokédex visit must not be kicked back to the game just because a timer
@@ -8000,7 +8005,7 @@ function renderRecover(){
   dockMute();
 }
 function pickStarter(lineIdx,shiny){
-  if(unreadableActive)return;
+  if(unreadableActive&&!addingTrainer)return;
   st.starter=lineIdx;
   const startPi=LINES[lineIdx][0];
   shiny=!!shiny;
@@ -8740,7 +8745,7 @@ function applyHistory(screen,extra){
   }
   closePickers();
   view='game';
-  if(unreadableActive){renderRecover();return;}
+  if(unreadableActive&&!addingTrainer&&activeKid()){renderRecover();return;}
   showGameChrome();
   if((st.phase==='play'&&!st.q)||(st.phase==='gym'&&st.gym&&!st.q))bootInto();
   else{render();if(st.phase==='gym')armGymTimer();}

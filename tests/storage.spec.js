@@ -123,3 +123,55 @@ test('an unreadable trainer can switch to another kid on the same iPad',async({p
   expect(stored.kids.find(k=>k.id==='simon').data.team[0].num).toBe('#999');
   expect(errors).toEqual([]);
 });
+
+test('Switch trainer can add Noa without touching Simon unreadable save',async({page})=>{
+  const save={
+    v:1,roster:1,activeId:null,
+    kids:[
+      {id:'simon',name:'Simon',avatar:'#001',data:unreadable},
+      {id:'maya',name:'Maya',avatar:'#004',data:{
+        v:1,starter:1,activeIdx:0,team:[{num:'#004',level:6,xp:2}],dex:['#004'],subject:'math',
+        stats:{math:{cor:2,att:2,level:1,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
+      }},
+    ],
+  };
+  await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  const errors=await openGame(page);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.locator('[data-pick="simon"]').click();
+  await expect(page.locator('#save-recover')).toBeVisible();
+  const simonBefore=await page.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('pkq-save')).kids.find(k=>k.id==='simon').data));
+  await page.click('#save-recover-switch');
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.click('#profile-new');
+  await page.fill('#profile-name','Noa');
+  await page.click('#profile-next');
+  await expect(page.locator('#save-recover')).toHaveCount(0);
+  await expect(page.locator('.starter-card')).toBeVisible();
+  await expect(page.locator('.starter-card')).toContainText('Choose your starter!');
+  await page.click('#pick-0');
+  await expect(page.locator('#welcome-overlay.active')).toBeVisible();
+  await page.click('#welcome-go');
+  await expect(page.locator('[data-subj="math"]')).toBeVisible();
+  await page.click('[data-subj="math"]');
+  await expect(page.locator('.qtext')).toBeVisible();
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
+  const noa=stored.kids.find(k=>k.name==='Noa');
+  expect(noa).toBeTruthy();
+  expect(noa.data&&noa.data.team&&noa.data.team.length).toBeGreaterThan(0);
+  expect(JSON.stringify(stored.kids.find(k=>k.id==='simon').data)).toBe(simonBefore);
+  expect(stored.kids.find(k=>k.id==='simon').data.team[0].num).toBe('#999');
+  await page.click('#who-btn');
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.locator('[data-pick="simon"]').click();
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await expect(page.locator('#save-recover')).toContainText("Could not read Simon's save");
+  await page.goBack();
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await expect(page.locator('#save-recover')).toContainText("Could not read Simon's save");
+  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids.find(k=>k.id==='simon').data.team[0].num)).toBe('#999');
+  expect(errors).toEqual([]);
+});
