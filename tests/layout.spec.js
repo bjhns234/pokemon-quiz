@@ -95,7 +95,7 @@ async function clearOfBar(page,selector){
 
 test('questions, Next, Gym, and the name line stay above the bar',async({page})=>{
   test.setTimeout(120000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   for(const size of SIZES){
     await page.setViewportSize(size);
@@ -182,7 +182,7 @@ test('questions, Next, Gym, and the name line stay above the bar',async({page})=
 
 test('an old save name line and Ask for help stay tappable',async({page})=>{
   test.setTimeout(90000);
-  await openGame(page,{save:legacy});
+  await openGame(page,{subjects:['math'],save:legacy});
   for(const size of SIZES){
     await page.setViewportSize(size);
     await serveStem(page,'5 steps forward');
@@ -224,7 +224,7 @@ test('an old save name line and Ask for help stay tappable',async({page})=>{
 
 test('the Parents PIN pad is on screen at every size',async({page})=>{
   test.setTimeout(90000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.click('#nav-pdx');
   await page.locator('#parents-link').click();
@@ -252,7 +252,7 @@ test('the Parents PIN pad is on screen at every size',async({page})=>{
 });
 
 test('keyboard digits, Backspace, and Enter drive the number pad',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serveStem(page,'What is 25 + 10?');
   await state(page,()=>{st.armAt=0;});
@@ -271,7 +271,7 @@ test('keyboard digits, Backspace, and Enter drive the number pad',async({page})=
 });
 
 test('Forward after a new trainer returns to the question',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await addTrainer(page,'Maya','001');
   await expect(page.locator('.qtext')).toBeVisible();
   await expect(page.locator('#subj-btn, .subj-opt')).toHaveCount(0);
@@ -328,7 +328,7 @@ async function showGymEnding(page,kind){
 
 test('short landscape keeps the question, gym endings, and the trainer form tappable',async({page})=>{
   test.setTimeout(90000);
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await page.setViewportSize({width:568,height:320});
   await page.evaluate(()=>pickStarter(0,false));
   await expect(page.locator('.qtext')).toBeVisible();
@@ -376,7 +376,7 @@ test('short landscape keeps the question, gym endings, and the trainer form tapp
 });
 
 test('a portrait phone with a math badge keeps Ask for help above the bar',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.setViewportSize({width:320,height:568});
   await serveStem(page,'What is 25 + 10?');
@@ -394,7 +394,7 @@ test('a portrait phone with a math badge keeps Ask for help above the bar',async
 });
 
 test('a short tablet keeps the counting hint and the gym prize above the bar',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.setViewportSize({width:932,height:430});
   await showGymEnding(page,'win');
@@ -414,7 +414,7 @@ test('a short tablet keeps the counting hint and the gym prize above the bar',as
 });
 
 test('Back from an edited name returns to who is playing',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.click('#who-btn');
   await page.waitForFunction(()=>!navLock);

@@ -26,15 +26,15 @@ function recentDays(n){
 // the sprite CDN being up -- a missing sprite is just a broken image. `save`, if
 // given, is written to localStorage before the page's own script runs, which is
 // how a returning player's session is reproduced.
-// Most tests were written for the math-only game, so that is the default.
-// Pass subjects:['math','roots'] for the game as it ships.
-async function openGame(page,{save,subjects=['math']}={}){
+// Defaults to the shipped ENABLED_SUBJECTS (math and Roots). Pass
+// subjects:['math'] for the math-only checks.
+async function openGame(page,{save,subjects}={}){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route(/^https?:/,r=>r.abort());
   // A page variable, not localStorage: a storage write at page start can race
   // the save the previous page just made, and lose it on a reload.
-  await page.addInitScript(v=>{window.__PKQ_SUBJECTS=v;},subjects);
+  if(subjects)await page.addInitScript(v=>{window.__PKQ_SUBJECTS=v;},subjects);
   if(save)await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
   await page.goto(GAME_URL);
   return errors;
@@ -42,9 +42,14 @@ async function openGame(page,{save,subjects=['math']}={}){
 
 // Skips the starter screen and the reveal animation: first starter, not shiny.
 // With one subject enabled, that deals the first question. With several, the
-// chooser is what deals it, so chooseSubject still runs.
-async function startGame(page,subject='mix'){
-  await page.evaluate(sub=>{pickStarter(0,false);chooseSubject(sub);},subject);
+// chooser is what deals it, so chooseSubject still runs. Mix is no longer a
+// shipped choice, so a missing or hidden subject falls back to math.
+async function startGame(page,subject='math'){
+  await page.evaluate(sub=>{
+    pickStarter(0,false);
+    const want=subjectChoices().indexOf(sub)>=0?sub:(subjectOn('math')?'math':enabledSubjects()[0]);
+    chooseSubject(want);
+  },subject);
 }
 
 // Puts reading and science back on offer. The page has to already be open.
@@ -87,7 +92,10 @@ async function addTrainer(page,name,avatarOrLine){
   await page.fill('#profile-name',name);
   await page.click('#profile-next');
   await page.locator('#pick-'+line).waitFor();
-  await page.evaluate(li=>{pickStarter(li,false);},line);
+  await page.evaluate(li=>{
+    pickStarter(li,false);
+    if(st.phase==='subject')chooseSubject(subjectOn('math')?'math':enabledSubjects()[0]);
+  },line);
   await page.locator('.qtext').waitFor({timeout:15000});
 }
 module.exports.addTrainer=addTrainer;

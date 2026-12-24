@@ -96,8 +96,8 @@ test('Parents still names 2nd grade after a 30-day break, and a Gym waits for fr
   await page.click('#parents-link');
   await passParentGate(page);
   const card=page.locator('[data-progress-for="simon"]');
-  await expect(card.locator('.prog-gym')).toContainText('2nd');
-  await expect(card.locator('.prog-gym')).not.toContainText('Kindergarten');
+  await expect(card.locator('.prog-gym').first()).toContainText('2nd');
+  await expect(card.locator('.prog-gym').first()).not.toContainText('Kindergarten');
   expect(errors).toEqual([]);
 });
 

@@ -38,7 +38,7 @@ async function openRemove(page,name){
 }
 
 test('an old single save becomes the first trainer and is not mixed with a new one',async({page})=>{
-  const errors=await openGame(page,{save:legacy});
+  const errors=await openGame(page,{subjects:['math'],save:legacy});
   // One existing player goes straight back in. They should not have to make a
   // profile before they can see the game they already had.
   expect(await state(page,()=>st.phase)).toBe('play');
@@ -77,7 +77,7 @@ test('an old single save becomes the first trainer and is not mixed with a new o
 });
 
 test('two trainers keep separate Pokémon, and deleting one takes a confirm',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await expect(page.locator('#who-screen')).toBeVisible();
   await expect(page.getByText('Choose your starter')).toHaveCount(0);
 
@@ -159,7 +159,7 @@ test('two trainers keep separate Pokémon, and deleting one takes a confirm',asy
 });
 
 test('resetting one trainer does not wipe the other',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await newTrainer(page,'Maya','001');
   await page.evaluate(()=>{pickStarter(0,false);chooseSubject('math');});
   await state(page,()=>{st.items.candy=3;save();});
@@ -216,7 +216,7 @@ test('resetting one trainer does not wipe the other',async({page})=>{
 });
 
 test('four trainers fit, and a reload asks who is playing',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   const names=[['Maya','001'],['Leo','004'],['Sam','007'],['Noa','722']];
   for(const [name,avatar] of names){
     if(name!=='Maya')await page.click('#who-btn');
@@ -263,7 +263,7 @@ test('the parent page stays behind a math check and shows each child apart',asyn
     badges:{math:[1,2],reading:[],science:[]},
     review:[],
   };
-  const errors=await openGame(page,{save:{v:1,roster:1,activeId:null,kids:[
+  const errors=await openGame(page,{subjects:['math'],save:{v:1,roster:1,activeId:null,kids:[
     {id:'maya',name:'Maya',avatar:'#001',data:maya},
     {id:'sam',name:'Sam',avatar:'#004',data:sam},
   ]}});
@@ -319,7 +319,7 @@ test('the parent page stays behind a math check and shows each child apart',asyn
 });
 
 test('two trainers cannot share a name, and delete names which one',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await newTrainer(page,'Maya','001');
   await page.click('#who-btn');
 
@@ -359,7 +359,7 @@ test('two trainers cannot share a name, and delete names which one',async({page}
 });
 
 test('a miss is remembered for the parent page from the next answer on',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serve(page,{sub:'math',lv:1,idx:0});
   expect(await state(page,()=>st.q.question)).toContain('1 + 2');
@@ -377,7 +377,7 @@ test('a miss is remembered for the parent page from the next answer on',async({p
 });
 
 test('asking for help and getting it right counts as right for a parent',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await serve(page,{sub:'math',lv:1,idx:0});
   await state(page,()=>askForHelp());
@@ -401,7 +401,7 @@ test('asking for help and getting it right counts as right for a parent',async({
 });
 
 test('a topic drops off once they keep getting it right',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const idxs=await state(page,()=>QB.math[1].map((q,i)=>questionTopic('math',q[0])==='Adding'?i:-1).filter(i=>i>=0));
   expect(idxs.length).toBeGreaterThan(3);
@@ -433,7 +433,7 @@ test('a topic drops off once they keep getting it right',async({page})=>{
 });
 
 test('each level is described by the questions it really asks',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   const lines=await state(page,()=>({
     math:[1,2,3,4].map(lv=>plainTier('math',lv)),
     reading:[1,2,3,4].map(lv=>plainTier('reading',lv)),
@@ -460,7 +460,7 @@ test('each level is described by the questions it really asks',async({page})=>{
 });
 
 test('the parent check is a multiplication the game does not practice',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   const rolls=await state(page,()=>{
     const out=[];
     for(let i=0;i<40;i++){
@@ -511,7 +511,7 @@ test('the parent check is a multiplication the game does not practice',async({pa
 });
 
 test('questions can be described to a parent in plain topics',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   const samples=await page.evaluate(()=>{
     const fallback=new Set(['Math questions','Reading questions','Science questions','Questions']);
     const out=[];
@@ -529,7 +529,7 @@ test('questions can be described to a parent in plain topics',async({page})=>{
 });
 
 test('a fresh tablet asks to add a trainer, and the name step stays on a short screen',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await expect(page.getByText('Add a trainer to start.')).toBeVisible();
   await expect(page.getByText('Tap your name')).toHaveCount(0);
   await expect(page.locator('#profile-new')).toContainText('Add a trainer');
@@ -561,7 +561,7 @@ test('a fresh tablet asks to add a trainer, and the name step stays on a short s
 });
 
 test('the question header fits a phone, and Parents is on the Pokédex',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await page.setViewportSize({width:360,height:740});
   await expect(page.locator('#parents-link')).toBeHidden();
@@ -589,7 +589,7 @@ test('the question header fits a phone, and Parents is on the Pokédex',async({p
 });
 
 test('an old save asks for a name in trainer setup, not on the question',async({page})=>{
-  const errors=await openGame(page,{save:legacy});
+  const errors=await openGame(page,{subjects:['math'],save:legacy});
   await expect(page.locator('#name-ask')).toHaveCount(0);
   expect(await state(page,()=>st.phase)).toBe('play');
   await expect(page.locator('#bottom-nav')).toBeVisible();
@@ -610,7 +610,7 @@ test('an old save asks for a name in trainer setup, not on the question',async({
 test('a card uses the Pokémon they battle with, and a sibling can pick it too',async({page})=>{
   const maya={v:1,activeIdx:0,team:[{num:'#001',level:8,xp:1}]};
   const leo={v:1,activeIdx:0,team:[{num:'#004',level:5,xp:0}]};
-  const errors=await openGame(page,{save:{v:1,roster:1,activeId:null,kids:[
+  const errors=await openGame(page,{subjects:['math'],save:{v:1,roster:1,activeId:null,kids:[
     {id:'maya',name:'Maya',avatar:'#025',data:maya},
     {id:'leo',name:'Leo',avatar:'#004',data:leo},
   ]}});

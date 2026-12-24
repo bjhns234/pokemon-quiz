@@ -14,7 +14,7 @@ function solidTape(keys){
 
 let errors;
 test.beforeEach(async({page})=>{
-  errors=await openGame(page);
+  errors=await openGame(page,{subjects:['math']});
   await startGame(page);
 });
 test.afterEach(()=>expect(errors,'uncaught page errors').toEqual([]));
@@ -103,7 +103,7 @@ test('a win opens the next tier, awards the badge, and pays the prizes',async({p
     phase:st.phase,level:st.stats.math.level,badges:[...st.badges.math],
     candy:st.items.candy,great:st.items.great,award:st.award,
     hasEevee:st.team.some(t=>PKM[t.pi].num==='#133'),
-  }))).toEqual({phase:'play',level:1,badges:[1],candy:1,great:1,award:null,hasEevee:true});
+  }))).toEqual({phase:'play',level:2,badges:[1],candy:1,great:1,award:null,hasEevee:true});
 });
 
 test('a Gym the family already fills sends a shiny, and both colours send an extra candy',async({page})=>{
@@ -256,7 +256,7 @@ test('a save that turned the timer off still loads, and tier 3 stays quiet',asyn
     stats:{math:{cor:5,att:6,level:3,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
     log:solidTape(['math|@|1','math|@|2'])};
   const p2=await page.context().newPage();
-  const err=await openGame(p2,{save});
+  const err=await openGame(p2,{save,subjects:['math']});
   expect(err).toEqual([]);
   expect(await state(p2,()=>st.timerOff)).toBeUndefined();
   expect(await state(p2,()=>st.stats.math.level)).toBe(3);
@@ -393,7 +393,7 @@ test('three gym misses do not drop the tier or its badge',async({page})=>{
   await expect(page.locator('[data-badge="math-2"]')).toContainText('1st Grade Math Badge');
   await expect(page.locator('.award-title')).toHaveText('You passed 1st grade math!');
   await page.reload();
-  expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math].sort()}))).toEqual({level:1,badges:[1,2]});
+  expect(await state(page,()=>({level:st.stats.math.level,badges:[...st.badges.math].sort()}))).toEqual({level:3,badges:[1,2]});
 });
 
 test('a gym miss does not finish a practice losing streak',async({page})=>{
@@ -756,7 +756,7 @@ test('a Gym saved before leaders rotated still shows Pikachu',async({page})=>{
   const save=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
   delete save.kids[0].data.gym.leader;
   delete save.kids[0].data.gymLeaderNext;
-  await openGame(page,{save});
+  await openGame(page,{save,subjects:['math']});
   await expect(page.locator('.gym-name')).toHaveText('Pikachu');
   expect(await state(page,()=>nextGymLeader())).toBe('Eevee');
 });

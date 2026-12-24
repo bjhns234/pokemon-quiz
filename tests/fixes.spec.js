@@ -49,7 +49,7 @@ async function checkAboveNav(page){
 
 test.describe('kept progress',()=>{
   test.beforeEach(async({page})=>{
-    await openGame(page);
+    await openGame(page,{subjects:['math']});
     await startGame(page);
   });
 
@@ -115,7 +115,7 @@ test.describe('kept progress',()=>{
 
 test.describe('fair questions',()=>{
   test.beforeEach(async({page})=>{
-    await openGame(page);
+    await openGame(page,{subjects:['math']});
     await startGame(page);
   });
 
@@ -185,7 +185,7 @@ test.describe('fair questions',()=>{
 
 test.describe('phone and gym',()=>{
   test.beforeEach(async({page})=>{
-    await openGame(page);
+    await openGame(page,{subjects:['math']});
     await startGame(page);
   });
 
@@ -304,7 +304,7 @@ test.describe('phone and gym',()=>{
 
 test('an old save keeps the question on a phone, and the name is asked in trainer setup',async({page})=>{
   await page.setViewportSize({width:390,height:700});
-  await openGame(page,{save:legacy});
+  await openGame(page,{subjects:['math'],save:legacy});
   await expect(page.locator('#name-ask')).toHaveCount(0);
   const box=await page.locator('.qtext').boundingBox();
   expect(box).not.toBeNull();
@@ -342,7 +342,7 @@ async function aboveBar(page,selector){
 }
 
 test('Check and Ask for help clear the bar on a sideways phone',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const sizes=[
     {width:844,height:390},
@@ -379,7 +379,7 @@ test('an old save shows the question without scrolling on a small or sideways ph
   ];
   for(const size of sizes){
     await page.setViewportSize(size);
-    await openGame(page,{save:legacy});
+    await openGame(page,{subjects:['math'],save:legacy});
     await serveStem(page,'5 steps forward');
     await page.evaluate(()=>window.scrollTo(0,0));
     await expect(page.locator('#name-ask')).toHaveCount(0);
@@ -394,7 +394,7 @@ test('an old save shows the question without scrolling on a small or sideways ph
 });
 
 test('the sound button never covers the trainer chip',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const sizes=[
     {width:390,height:844},
@@ -427,7 +427,7 @@ test('the sound button never covers the trainer chip',async({page})=>{
 });
 
 test('adding a trainer does not leave a second Who\'s playing in Back',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await addTrainer(page,'Maya','001');
   await expect(page.locator('.qtext')).toBeVisible();
   await expect(page.locator('#subj-btn, .subj-opt')).toHaveCount(0);
@@ -438,7 +438,7 @@ test('adding a trainer does not leave a second Who\'s playing in Back',async({pa
 });
 
 test('muting stops a catch or evolution jingle that already started',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   const started=await page.evaluate(()=>{
     try{localStorage.setItem('pkq-muted','0');}catch(e){}
@@ -456,7 +456,7 @@ test('muting stops a catch or evolution jingle that already started',async({page
 });
 
 test('help after real Gym hits does not say nobody was touched',async({page})=>{
-  await openGame(page);
+  await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     st.stats.math.level=1;

@@ -5,7 +5,7 @@ const {openGame,startGame,state,answer}=require('./helpers');
 
 
 async function boot(page){
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     activeKid().name='Simon';
@@ -532,7 +532,7 @@ test('an old save without the new fields loads and still saves as version 1',asy
       },
     }],
   };
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   expect(await state(page,()=>({
     phase:st.phase,
     mon:PKM[activeTM().pi].n,
@@ -587,7 +587,7 @@ test('a save from the rounds days keeps its owed battle and its trainer stars',a
       },
     }],
   };
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   // The owed battle starts on load, with the next trainer in turn.
   await expect(page.locator('#trainer-title')).toHaveText('Bug Catcher Sam wants to battle!');
   expect(await state(page,()=>({wins:st.trainerWins,next:st.trainerNext,owed:st.battleOwed}))).toEqual({wins:2,next:3,owed:false});

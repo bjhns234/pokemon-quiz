@@ -3,7 +3,7 @@ const {test,expect}=require('@playwright/test');
 const {openGame,startGame,state}=require('./helpers');
 
 async function boot(page){
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   return errors;
 }

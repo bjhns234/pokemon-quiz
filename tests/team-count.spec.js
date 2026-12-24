@@ -24,7 +24,7 @@ async function pressCatch(page){
 }
 
 test('a catch says how many Pokémon he has now',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   expect(await state(page,()=>st.team.length)).toBe(1);
 
@@ -78,7 +78,7 @@ test('a catch says how many Pokémon he has now',async({page})=>{
 });
 
 test('the Pokédex count follows the team through an evolution and a reset',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   await page.click('#nav-pdx');
   const tally=page.locator('#team-tally-n');
@@ -133,7 +133,7 @@ test('the Pokédex count follows the team through an evolution and a reset',asyn
 });
 
 test('the switch picker names how many Pokémon he has',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   await state(page,()=>{
     st.team.push({pi:LINES[1][0],level:5,xp:0,shiny:false});

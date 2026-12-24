@@ -64,7 +64,7 @@ async function inside(page,selector){
 
 test('a fresh tablet shows the welcome after the reveal, then waits',async({page})=>{
   test.setTimeout(30000);
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.click('#profile-new');
   await page.fill('#profile-name','Maya');
@@ -94,7 +94,7 @@ test('a fresh tablet shows the welcome after the reveal, then waits',async({page
 });
 
 test('adding a trainer shows the same welcome, and the other save stays byte-identical',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     const kid=activeKid();
@@ -122,7 +122,7 @@ test('adding a trainer shows the same welcome, and the other save stays byte-ide
 });
 
 test("Let's go! lands on question 1 and Back from there is Who's playing",async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   await page.click('#welcome-go');
   await expect(page.locator('#welcome-overlay.active')).toHaveCount(0);
@@ -140,7 +140,7 @@ test("Let's go! lands on question 1 and Back from there is Who's playing",async(
 });
 
 test('a grade lock renames the line, and Auto stays Kindergarten',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page,{grade:3});
   await expect(page.locator('#welcome-line')).toHaveText(SECOND);
   expect(await state(page,()=>activeKid().data.settings.grade)).toBe(3);
@@ -166,7 +166,7 @@ test('returning trainers, a reset, a switch, and an evolution never show it',asy
       },
     }],
   };
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   await expect(page.locator('.qtext')).toBeVisible();
   await expect(page.locator('#welcome-overlay.active')).toHaveCount(0);
   await expect(page.getByText('2nd Grade Math')).toHaveCount(0);
@@ -194,7 +194,7 @@ test('returning trainers, a reset, a switch, and an evolution never show it',asy
 });
 
 test('closing the tablet on the welcome screen opens the question next time',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   const raw=await page.evaluate(()=>localStorage.getItem('pkq-save'));
   expect(raw).not.toMatch(/welcome/i);
@@ -207,7 +207,7 @@ test('closing the tablet on the welcome screen opens the question next time',asy
 });
 
 test("browser Back on the welcome screen goes to Who's playing",async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   await page.goBack();
   await expect(page.getByText("Who's playing?")).toBeVisible();
@@ -222,7 +222,7 @@ test("browser Back on the welcome screen goes to Who's playing",async({page})=>{
 });
 
 test('the sprite is about 280px on iPad and about 226px on a phone, and the screen fits',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   // The entrance scales the column for under 300ms. Measure the settled size.
   await page.evaluate(()=>Promise.all([...document.querySelectorAll('#welcome-overlay .welcome-col')].flatMap(el=>el.getAnimations({subtree:true}).map(a=>a.finished))));
@@ -276,7 +276,7 @@ test('the sprite is about 280px on iPad and about 226px on a phone, and the scre
 });
 
 test("Back, then the other trainer, does not steal the new trainer's welcome",async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     const kid=activeKid();
@@ -302,7 +302,7 @@ test("Back, then the other trainer, does not steal the new trainer's welcome",as
 });
 
 test('a Gym sibling who is reset does not inherit the pending welcome',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     const kid=activeKid();
@@ -332,7 +332,7 @@ test('a Gym sibling who is reset does not inherit the pending welcome',async({pa
 });
 
 test('two new trainers each keep their own welcome',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     const kid=activeKid();
@@ -361,7 +361,7 @@ test('two new trainers each keep their own welcome',async({page})=>{
 });
 
 test('reset while the welcome is up hides the overlay',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   await state(page,()=>{resetCurrentProfile();});
   await expect(page.locator('#welcome-overlay.active')).toHaveCount(0);
@@ -372,7 +372,7 @@ test('reset while the welcome is up hides the overlay',async({page})=>{
 });
 
 test("Let's go is focused, so Enter dismisses the welcome",async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   await expect(page.locator('#welcome-go')).toBeFocused();
   await page.keyboard.press('Enter');
@@ -382,7 +382,7 @@ test("Let's go is focused, so Enter dismisses the welcome",async({page})=>{
 });
 
 test('leaving the welcome marks the overlay hidden',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page);
   await expect(page.locator('#welcome-overlay')).toHaveAttribute('aria-hidden','false');
   await page.goBack();
@@ -392,7 +392,7 @@ test('leaving the welcome marks the overlay hidden',async({page})=>{
 });
 
 test('reduced motion shows the welcome with no animation and still rays hidden',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'reduce'});
   await toWelcome(page);
   const motion=await page.evaluate(()=>{
@@ -410,7 +410,7 @@ test('reduced motion shows the welcome with no animation and still rays hidden',
 });
 
 test('the welcome fades in under 300ms, and hover only applies when hover works',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await toWelcome(page);
   const motion=await page.evaluate(()=>{
@@ -447,7 +447,7 @@ test('the welcome fades in under 300ms, and hover only applies when hover works'
 });
 
 test('a shiny starter is the shiny sprite on the welcome screen',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await toWelcome(page,{shiny:true});
   const src=await page.locator('#welcome-img').getAttribute('src');
   expect(src).toContain('/shiny/1.png');

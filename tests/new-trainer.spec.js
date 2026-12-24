@@ -59,7 +59,7 @@ async function nameMaya(page){
 }
 
 test('a fresh tablet names the trainer before the same starter chooser',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await expect(page.getByText('Add a trainer to start.')).toBeVisible();
   await page.click('#profile-new');
   await expect(page.getByText("What's your name?")).toBeVisible();
@@ -104,7 +104,7 @@ test('a fresh tablet names the trainer before the same starter chooser',async({p
 });
 
 test('a second trainer gets the same starter card as the fresh one',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.click('#profile-new');
   await page.fill('#profile-name','Maya');
   await page.click('#profile-next');
@@ -125,7 +125,7 @@ test('a second trainer gets the same starter card as the fresh one',async({page}
 });
 
 test('reset still opens that chooser, and both taps call the same reveal',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await nameMaya(page);
   await page.evaluate(()=>resetCurrentProfile());
@@ -177,7 +177,7 @@ test('reset still opens that chooser, and both taps call the same reveal',async(
 
 test('a tap plays the reveal, then the first question, with the typed name',async({page})=>{
   test.setTimeout(30000);
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.click('#profile-new');
   await page.fill('#profile-name','Maya');
@@ -208,7 +208,7 @@ test('a tap plays the reveal, then the first question, with the typed name',asyn
 });
 
 test('back keeps the name and writes no trainer, including browser Back',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   const before=await kidSnap(page);
   await page.click('#who-btn');
@@ -243,7 +243,7 @@ test('back keeps the name and writes no trainer, including browser Back',async({
 });
 
 test('closing mid-choice leaves no extra kid',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   const before=await kidSnap(page);
   await page.click('#who-btn');
@@ -272,7 +272,7 @@ test('closing mid-choice leaves no extra kid',async({page})=>{
 });
 
 test('the other trainer stays byte-identical if the new one finishes or backs out',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   const before=await kidSnap(page);
   await page.click('#who-btn');
@@ -306,7 +306,7 @@ test('the other trainer stays byte-identical if the new one finishes or backs ou
 });
 
 test('two kids can share a starter, including Surprise me',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   await page.click('#who-btn');
   await page.click('#profile-new');
@@ -343,7 +343,7 @@ test('two kids can share a starter, including Surprise me',async({page})=>{
 });
 
 test('Back, New trainer, and sound fit on a phone',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.click('#profile-new');
   await page.fill('#profile-name','Maya');
   await page.click('#profile-next');
@@ -380,7 +380,7 @@ test('Back, New trainer, and sound fit on a phone',async({page})=>{
 });
 
 test('park and Back leave the raw save untouched, including a third kid',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   await state(page,()=>{
     profiles.kids.push(
@@ -421,7 +421,7 @@ test('park and Back leave the raw save untouched, including a third kid',async({
 
 test('browser Back and a reload during the reveal leave the raw save alone',async({page})=>{
   test.setTimeout(20000);
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.emulateMedia({reducedMotion:'no-preference'});
   await nameMaya(page);
   const before=await rawSave(page);
@@ -447,7 +447,7 @@ test('browser Back and a reload during the reveal leave the raw save alone',asyn
 });
 
 test('Surprise me can land on any of the 27, even a sibling\'s',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await nameMaya(page);
   await page.click('#who-btn');
   await page.click('#profile-new');
@@ -467,7 +467,7 @@ test('Surprise me can land on any of the 27, even a sibling\'s',async({page})=>{
 });
 
 test('iPad cards and Back are big, and phones do not overflow',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await page.setViewportSize({width:768,height:1024});
   await page.click('#profile-new');
   await page.fill('#profile-name','Maya');
@@ -491,7 +491,7 @@ test('iPad cards and Back are big, and phones do not overflow',async({page})=>{
 test('a legacy Trainer still gets the name chip, and six is still the cap',async({page})=>{
   const legacy={v:1,starter:0,activeIdx:0,team:[{num:'#025',level:7,xp:1}],dex:['#025'],
     stats:{math:{cor:1,att:1,level:1,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}}};
-  const errors=await openGame(page,{save:legacy});
+  const errors=await openGame(page,{subjects:['math'],save:legacy});
   await expect(page.locator('#who-btn')).toContainText('Your name?');
   expect(await state(page,()=>PKM[st.team[0].pi].n)).toBe('Pikachu');
 

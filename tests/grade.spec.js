@@ -50,13 +50,13 @@ function row(page,name){
 }
 
 async function fresh(page){
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   return errors;
 }
 
 test('an old save loads as Auto, five in a row does not open a Gym, and a Gym win still moves up',async({page})=>{
-  const errors=await openGame(page,{save:oldSave});
+  const errors=await openGame(page,{subjects:['math'],save:oldSave});
   expect(await state(page,()=>st.grade)).toBe(0);
   expect(await state(page,()=>st.stats.math.level)).toBe(1);
   await openParents(page);
@@ -83,7 +83,7 @@ test('an old save loads as Auto, five in a row does not open a Gym, and a Gym wi
 
 test('an unknown grade is Auto',async({page})=>{
   const save={...oldSave,settings:{grade:'banana'}};
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   expect(await state(page,()=>st.grade)).toBe(0);
   expect(await state(page,()=>st.stats.math.level)).toBe(1);
   expect(errors).toEqual([]);
@@ -339,7 +339,7 @@ test('every 5th regular question is earlier work, and it leaves the streaks alon
 });
 
 test('a grade is saved per child and still selected after a reload',async({page})=>{
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await addTrainer(page,'Maya','001');
   await page.evaluate(()=>{pickStarter(0,false);chooseSubject('math');});
 

@@ -16,7 +16,7 @@ async function openParents(page){
 
 test('the wheel scrolls Parents from the space beside the column',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page);
   await openParents(page);
   const main=page.locator('#app-main');

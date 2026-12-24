@@ -8,7 +8,7 @@ const DAY=new Date(2026,10,18,9,0,0);
 
 async function boot(page){
   await page.clock.install({time:DAY});
-  const errors=await openGame(page);
+  const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
   await state(page,()=>{
     const tm=activeTM();
@@ -460,7 +460,7 @@ test('a save with no tape still starts at Kindergarten and logs no accuracy move
     }],
   };
   await page.clock.install({time:DAY});
-  const errors=await openGame(page,{save});
+  const errors=await openGame(page,{save,subjects:['math']});
   expect(await state(page,()=>({
     level:st.stats.math.level,
     badges:[...st.badges.math].sort(),

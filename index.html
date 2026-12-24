@@ -1181,7 +1181,7 @@ body:has(#welcome-overlay.active) .wrap{visibility:hidden}
 </head>
 <body>
 <div class="wrap">
-<div id="save-warn" role="status" aria-live="polite">Progress is not saving on this iPad. Ask a grown-up to check storage.</div>
+<div id="save-warn" role="status">Progress is not saving on this iPad. Ask a grown-up to check storage.</div>
 <button type="button" id="mute-btn" class="mute-btn" aria-pressed="false" aria-label="Sound on"><span class="mute-ico" aria-hidden="true">&#128266;</span><span class="mute-lbl">On</span></button>
 <div id="answer-live" class="sr-only" role="status" aria-live="polite"></div>
 <main id="app-main">
@@ -3180,6 +3180,7 @@ function gamePayload(){
       math:Math.max(0,(st.reviewCount&&st.reviewCount.math)|0),
       reading:Math.max(0,(st.reviewCount&&st.reviewCount.reading)|0),
       science:Math.max(0,(st.reviewCount&&st.reviewCount.science)|0),
+      roots:Math.max(0,(st.reviewCount&&st.reviewCount.roots)|0),
     },
   };
   // Optional. Missing on old saves, and omitted again while they're empty,
@@ -3841,6 +3842,8 @@ function paintSaveWarn(){
   const el=document.getElementById('save-warn');
   if(!el)return;
   el.classList.toggle('on',!!saveFailed);
+  if(saveFailed)el.setAttribute('aria-live','polite');
+  else el.removeAttribute('aria-live');
 }
 function noteSaveFailure(){
   saveFailed=true;
