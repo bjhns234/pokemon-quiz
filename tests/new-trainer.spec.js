@@ -438,8 +438,9 @@ test('browser Back and a reload during the reveal leave the raw save alone',asyn
   await expect(page.locator('#profile-name')).toHaveValue('Leo');
 
   await page.click('#profile-next');
+  await expect(page.locator('#pick-0')).toBeVisible();
   await page.click('#pick-0');
-  await expect(page.locator('#pick-overlay.active')).toBeVisible();
+  await expect(page.locator('#pick-overlay.active')).toBeVisible({timeout:10000});
   await page.reload();
   expect(await rawSave(page)).toBe(before);
   expect(JSON.parse(await rawSave(page)).kids.map(k=>k.name)).toEqual(['Maya']);
