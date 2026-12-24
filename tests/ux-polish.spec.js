@@ -104,6 +104,12 @@ test('a wrong typed answer keeps the digits as ✗ and the number',async({page})
   await expect(page.locator('#pad-read')).toHaveText(/✗\s*99/);
   expect(await state(page,()=>({tries:st.tries,cor:st.cor,missDraft:st.missDraft}))).toEqual({tries:1,cor:false,missDraft:'99'});
   expect(q.answer).not.toBe('99');
+  await state(page,()=>{st.armAt=0;});
+  for(const d of String(q.answer))await page.locator(`[data-digit="${d}"]`).click();
+  await page.locator('[data-pad="check"]').click();
+  expect(await state(page,()=>({cor:st.cor,missDraft:st.missDraft}))).toEqual({cor:true,missDraft:''});
+  await page.locator('#nxt').click();
+  expect(await state(page,()=>st.missDraft)).toBe('');
   expect(errors).toEqual([]);
 });
 
@@ -135,6 +141,31 @@ test('Gym battle shows the partner and keeps End the battle quiet',async({page})
   });
   expect(look.width,`End the battle width ${look.width} vs Next ${look.nextWidth}`).toBeLessThan(look.nextWidth*0.7);
   expect(look.bg==='rgba(0, 0, 0, 0)'||look.bg==='transparent'||look.decoration.includes('underline')).toBe(true);
+  const contrast=await end.evaluate(el=>{
+    const parse=s=>{
+      const m=String(s).match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      return m?[+m[1],+m[2],+m[3]]:null;
+    };
+    const lum=rgb=>{
+      const lin=rgb.map(v=>{
+        const c=v/255;
+        return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+      });
+      return 0.2126*lin[0]+0.7152*lin[1]+0.0722*lin[2];
+    };
+    const fg=parse(getComputedStyle(el).color);
+    let node=el.parentElement,bg=null;
+    while(node&&!bg){
+      const c=getComputedStyle(node).backgroundColor;
+      if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')bg=parse(c);
+      node=node.parentElement;
+    }
+    if(!bg)bg=parse(getComputedStyle(document.body).backgroundColor);
+    const L1=lum(fg),L2=lum(bg);
+    const hi=Math.max(L1,L2),lo=Math.min(L1,L2);
+    return (hi+0.05)/(lo+0.05);
+  });
+  expect(contrast,'End the battle contrast on its background').toBeGreaterThanOrEqual(4.5);
   await end.click();
   await expect(page.locator('.gym-confirm')).toContainText('End this Gym battle');
   await page.click('#gym-forfeit-no');
@@ -144,7 +175,10 @@ test('Gym battle shows the partner and keeps End the battle quiet',async({page})
 test('Gym invite makes Battle! the large primary action and Not now a quiet link',async({page})=>{
   const errors=await openGame(page,{subjects:['math']});
   await startGame(page,'math');
+  await answer(page,true);
+  await expect(page.locator('#nxt')).toBeVisible();
   await offerGym(page,'math',1);
+  await expect(page.locator('#nxt')).toHaveCount(0);
   const battle=page.locator('[data-gym-start="math"]');
   const later=page.locator('[data-gym-later="math"]');
   await expect(battle).toHaveText('Battle!');
@@ -172,6 +206,7 @@ test('Gym invite makes Battle! the large primary action and Not now a quiet link
   expect(sizes.laterDecor.includes('underline')||sizes.laterBg==='rgba(0, 0, 0, 0)'||sizes.laterBg==='transparent').toBe(true);
   await later.click();
   await expect(page.locator('.gym-invite')).toHaveCount(0);
+  await expect(page.locator('#nxt')).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -327,6 +362,42 @@ test('Parents has no grade picker, and a legacy settings.grade save still loads 
   expect(raw.kids[0].data.team[0].num).toBe('#001');
   expect(raw.kids[0].data.dex).toEqual(['#001']);
   expect(errors).toEqual([]);
+});
+
+function trainerPayload(grade,extra){
+  return Object.assign({
+    v:1,starter:0,activeIdx:0,
+    team:[{num:'#025',level:8,xp:10}],
+    dex:['#025'],
+    stats:{
+      math:{cor:20,att:24,level:1,cs:0,ws:0},
+      reading:{cor:0,att:0,level:1,cs:0,ws:0},
+      science:{cor:0,att:0,level:1,cs:0,ws:0},
+    },
+    badges:{math:[1],reading:[],science:[]},
+    settings:{grade},
+  },extra);
+}
+
+test("Parents from Who's playing still shows the Auto climb for a non-live trainer with a leftover grade",async({page})=>{
+  for(const grade of [1,'k']){
+    const save={
+      v:1,roster:1,activeId:null,
+      kids:[
+        {id:'maya',name:'Maya',avatar:'#001',data:trainerPayload('auto',{team:[{num:'#001',level:7,xp:3}],dex:['#001']})},
+        {id:'leo',name:'Leo',avatar:'#025',data:trainerPayload(grade)},
+      ],
+    };
+    const errors=await openGame(page,{subjects:['math'],save});
+    await expect(page.locator('#who-screen')).toBeVisible();
+    expect(await state(page,()=>profiles.activeId)).toBeNull();
+    await openParents(page);
+    const leo=page.locator('[data-progress-for="leo"]');
+    await expect(leo.locator('.prog-gym')).toContainText('Kindergarten: just started.');
+    await expect(leo.locator('.prog-gym')).toContainText('Back to 1st grade at 85% right');
+    expect(await state(page,()=>SAVE_V)).toBe(1);
+    expect(errors).toEqual([]);
+  }
 });
 
 test('welcome copy stays Kindergarten even if a leftover grade is sitting in memory',async({page})=>{

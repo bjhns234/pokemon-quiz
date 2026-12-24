@@ -408,7 +408,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .hp.lead .heart{color:#FCD34D}
 .hp.lead .heart.on{color:#D97706}
 .gym-end-btn{font-family:inherit;font-weight:800;border:2px solid #F59E0B;background:#FFFBEB;color:#92400E;border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
-.gym-end-link{display:inline-block;margin:10px auto 0;background:none;border:none;color:#6B7280;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px;min-height:44px}
+.gym-end-link{display:inline-block;margin:10px auto 0;background:none;border:none;color:#4B5563;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px;min-height:44px}
 .gym-confirm{text-align:center;margin-top:8px}
 .gym-confirm p{font-size:14px;font-weight:650;color:#92400E;margin:0 0 10px}
 .gym-confirm-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
@@ -565,15 +565,6 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .timer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:16px;font-weight:800;color:#1A1A2E}
 .timer-toggle{min-height:44px;min-width:88px;border-radius:999px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;padding:8px 16px;cursor:pointer}
 .timer-toggle.on{background:#1A1A2E;color:#fff}
-.grade-row{margin-top:14px}
-.grade-row+.grade-row{border-top:1px solid #E5E7EB;padding-top:14px}
-.grade-name{font-size:16px;font-weight:800;color:#1A1A2E;margin-bottom:8px}
-/* Equal cells. auto-fill keeps an empty track, so a last button on its own
-   row stays one cell wide instead of stretching across the card. */
-.grade-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:8px}
-.grade-choice{min-height:44px;min-width:0;padding:8px 10px;border-radius:12px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
-.grade-choice.sel{background:#1A1A2E;color:#fff}
-.grade-blurb{font-size:16px;font-weight:700;color:#1A1A2E;line-height:1.35;margin-top:10px}
 /* Back to it owns the top of the card on every screen size. The dots come back on the next question. */
 #game .qcard:has(.warmup-back) .q-head{display:none;height:0;min-height:0;margin:0;padding:0}
 /* Trainer battles. Sky, not the wild card's dark green or the Gym's lilac.
@@ -4998,7 +4989,7 @@ function tallyPhrase(sum){
 }
 // Same snapshot the climb and the Gym gate read, including a refill after a
 // drop. A met bar does not repeat the threshold. A badge he already holds
-// is a climb, not another Gym. A grade lock is still a ceiling.
+// is a climb, not another Gym. Every trainer uses Auto mastery placement.
 function gymLineText(sub,tier,log,extra){
   extra=extra||{};
   if((tier|0)>=maxLevel(sub)&&((tier|0)>gymTiers(sub)||extra.badge))return 'Top level reached.';
@@ -5008,18 +4999,11 @@ function gymLineText(sub,tier,log,extra){
   const phrase=tallyPhrase(sum);
   const here=tierName(sub,tier);
   const next=tierName(sub,(tier|0)+1);
-  const lock=extra.lock|0;
-  // The tier at the ceiling already returned above. The one just under it
-  // still climbs, same as maybeMasteryAdvance. Only a grade lock holds him.
-  const canClimb=!(lock&&(tier|0)>=lock);
   const bar='at 85% (needs 30+ tries on 2+ days)';
   const fresh=(sum.att|0)===0;
-  if(extra.badge&&sum.open&&canClimb)return `${here}: solid! Back to ${next} next.`;
-  if(extra.badge&&sum.open)return `${here}: solid!`;
-  if(extra.badge&&fresh&&canClimb)return `${here}: just started. Back to ${next} at 85% right (needs 30+ tries on 2+ days).`;
-  if(extra.badge&&fresh)return `${here}: just started.`;
-  if(extra.badge&&canClimb)return `${here}: ${phrase}. Back to ${next} ${bar}.`;
-  if(extra.badge)return `${here}: ${phrase}.`;
+  if(extra.badge&&sum.open)return `${here}: solid! Back to ${next} next.`;
+  if(extra.badge&&fresh)return `${here}: just started. Back to ${next} at 85% right (needs 30+ tries on 2+ days).`;
+  if(extra.badge)return `${here}: ${phrase}. Back to ${next} ${bar}.`;
   if(sum.open)return `${gymGradeLabel(tier,sub)} Gym: ready! ${phrase}.`;
   if(fresh)return `${gymGradeLabel(tier,sub)} Gym: just started. Opens at 85% right (needs 30+ tries on 2+ days).`;
   return `${gymGradeLabel(tier,sub)} Gym: ${phrase}. Opens at 85% (needs 30+ tries on 2+ days).`;
@@ -5033,11 +5017,9 @@ function gymLineHTML(kid){
     const badges=live?(st.badges[sub]||[]):subjectSnap(kid.data||{},sub).badges;
     const redoAll=live?(st.redo||{}):parseRedo(kid.data&&kid.data.redo);
     const redo=redoAll[sub]&&redoAll[sub].tier===(tier|0)?redoAll[sub]:null;
-    const grade=live?(st.grade|0):kidGrade(kid);
-    const lock=sub==='math'&&grade?Math.min(grade,maxLevel('math')):0;
     const text=gymLineText(sub,tier,live?st.log:(kid.data&&kid.data.log),{
       badge:badges.indexOf(tier|0)>=0,
-      redo,lock,
+      redo,
     });
     const body=text==='Top level reached.'?text:text.replace(/^([^:]+):/,'<b>$1:</b>');
     h+=`<div class="prog-gym"><span class="prog-medal" aria-hidden="true">&#127941;</span><div>${body}</div></div>`;
@@ -5314,14 +5296,6 @@ function gradeValue(raw){
   if(n===1||n===2||n===3||n===4)return n;
   return 0;
 }
-// Short names come from the same phrases the parent page already uses for a tier.
-function gradeName(tier){
-  if(!tier)return 'Auto';
-  const plain=(TIER_PLAIN.math||{})[tier]||'';
-  if(/^kindergarten/i.test(plain))return 'Kindergarten';
-  const m=/^(\d+(?:st|nd|rd|th))/i.exec(plain);
-  return m?m[1]:('Grade '+tier);
-}
 // The welcome line. Auto and the Kindergarten lock share one name. The
 // numbered locks use the Parents button's grade with "Grade" spelled out.
 function welcomeGradeLabel(tier){
@@ -5334,100 +5308,6 @@ function welcomeGradeLabel(tier){
 }
 function welcomeLine(){
   return 'Answer questions to level up your Pok\u00e9mon and master Kindergarten Math!';
-}
-// One sentence for the grade that is selected. Written from what that tier
-// actually asks, not a second copy of the long parent-page phrase.
-function gradeBlurb(tier){
-  if(!tier)return 'Moves up after each Gym win.';
-  if(tier===1)return 'Kindergarten: counting, adding and subtracting to 5, shapes.';
-  if(tier===2)return '1st: adding and subtracting to 20, skip counting, tens and ones.';
-  if(tier===3)return '2nd: adding and subtracting to 100, odd and even, shapes.';
-  return '3rd: multiplying, dividing, fractions, time, and money.';
-}
-function kidGrade(kid){
-  if(!kid)return 0;
-  if(kid.id===profiles.activeId)return st.grade|0;
-  if(kid.data&&kid.data.settings)return gradeValue(kid.data.settings.grade);
-  if(kid.settings)return gradeValue(kid.settings.grade);
-  return 0;
-}
-function gradeChoices(){
-  const top=maxLevel('math');
-  const out=[{grade:0,name:'Auto'}];
-  for(let t=1;t<=top&&t<=4;t++)out.push({grade:t,name:gradeName(t)});
-  return out;
-}
-function gradeSettingHTML(){
-  let h=`<div class="card" id="grade-setting"><div class="parent-title" style="font-size:20px">Grade</div><p class="parent-lead">Pick a grade to keep questions at that level. Earlier work still comes back now and then.</p>`;
-  if(!profiles.kids.length){
-    return h+`<p class="parent-lead">No trainers yet. A child can make one from the game.</p></div>`;
-  }
-  const choices=gradeChoices();
-  const many=profiles.kids.length>1;
-  profiles.kids.forEach(kid=>{
-    const cur=kidGrade(kid);
-    const who=many?`<div class="grade-name">${escapeHtml(kid.name)}'s grade</div>`:'';
-    h+=`<div class="grade-row" data-grade-kid="${escapeHtml(kid.id)}">${who}<div class="grade-choices" role="radiogroup" aria-label="Grade for ${escapeHtml(kid.name)}">`;
-    choices.forEach(c=>{
-      const on=c.grade===cur;
-      h+=`<button type="button" class="grade-choice${on?' sel':''}" data-grade="${c.grade?String(c.grade):'auto'}" data-for="${escapeHtml(kid.id)}" aria-pressed="${on?'true':'false'}">${escapeHtml(c.name)}</button>`;
-    });
-    h+=`</div><p class="grade-blurb">${escapeHtml(gradeBlurb(cur))}</p></div>`;
-  });
-  return h+`</div>`;
-}
-function setKidGrade(kidId, raw){
-  const kid=profiles.kids.find(k=>k.id===kidId);
-  if(!kid)return;
-  const next=gradeValue(raw);
-  const stored=next>=1&&next<=4?next:'auto';
-  if(kid.id===profiles.activeId){
-    const prev=st.grade|0;
-    st.grade=next;
-    let deal=false;
-    if(next&&prev!==next){
-      const cap=Math.min(next,maxLevel('math'));
-      // A lock is a ceiling. Raising it does not lift him, and the tally stays.
-      if(st.stats.math.level>cap)st.stats.math.level=cap;
-      const off=st.gymOffer.math;
-      if(off&&(off.tier!==st.stats.math.level||hasBadge('math',off.tier)))st.gymOffer.math=null;
-      // A battle for a different tier cannot stay on screen. The leader card
-      // is painted from the old DOM, so the game is marked stale until the
-      // next time that screen is shown.
-      if(st.gym&&st.gym.sub==='math'&&st.gym.tier!==st.stats.math.level){
-        if(gymTick){clearInterval(gymTick);gymTick=null;}
-        st.gym=null;
-        if(st.phase==='gym'||st.phase==='award')st.phase=st.team.length?'play':'starter';
-        deal=st.phase==='play';
-      }
-      const open=st.phase==='play'&&st.q&&!st.cor&&!st.q.rematch&&st.q.subject==='math'&&st.q.tmpl&&st.q.tmpl.lv!==st.stats.math.level;
-      if(open)deal=true;
-      if(deal)loadQuestion();
-      if(view!=='game')gameStale=true;
-    }
-    save();
-    return;
-  }
-  if(kid.data&&kid.data.stats&&kid.data.stats.math){
-    kid.data.settings=Object.assign({},kid.data.settings,{grade:stored});
-    if(next){
-      const cap=Math.min(next,maxLevel('math'));
-      if((kid.data.stats.math.level|0)>cap)kid.data.stats.math.level=cap;
-      const now=kid.data.stats.math.level|0;
-      const earned=kid.data.badges&&Array.isArray(kid.data.badges.math)&&kid.data.badges.math.indexOf(now)>=0;
-      const off=kid.data.gymOffer&&kid.data.gymOffer.math;
-      if(off&&((off.tier|0)!==now||earned))kid.data.gymOffer.math=null;
-      if(kid.data.gym&&kid.data.gym.sub==='math'&&(kid.data.gym.tier|0)>cap){
-        kid.data.gym=undefined;
-        if(kid.data.award&&kid.data.award.sub==='math')kid.data.award=undefined;
-      }
-    }
-    delete kid.settings;
-  } else {
-    kid.settings={grade:stored};
-  }
-  if(activeKid()&&st.team.length)save();
-  else writeRoster();
 }
 function openParent(){
   if(view!=='parent')viewBeforeParent=view;
