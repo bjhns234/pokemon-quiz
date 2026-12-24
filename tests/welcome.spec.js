@@ -2,7 +2,7 @@
 // and before question 1. It is not stored on the save: old Pokédexes, and a
 // trainer who closes the tablet on this screen, never see it.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state}=require('./helpers');
+const {openGame,startGame,state,reloadGame}=require('./helpers');
 
 const KINDERGARTEN='Answer questions to level up your Pokémon and master Kindergarten Math!';
 
@@ -194,7 +194,7 @@ test('closing the tablet on the welcome screen opens the question next time',asy
   await toWelcome(page);
   const raw=await page.evaluate(()=>localStorage.getItem('pkq-save'));
   expect(raw).not.toMatch(/welcome/i);
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('.qtext')).toBeVisible();
   await expect(page.locator('#welcome-overlay.active')).toHaveCount(0);
   await expect(page.locator('#welcome-line')).toBeHidden();

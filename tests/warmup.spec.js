@@ -2,7 +2,7 @@
 // drop a level. A real drop is one tier, and only when the current tier's
 // own tape is under 60% over the last 20 tries on 2 local days.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,nextQuestion}=require('./helpers');
+const {openGame,startGame,state,answer,nextQuestion,reloadGame}=require('./helpers');
 
 const DAY=new Date(2026,10,18,9,0,0);
 
@@ -169,7 +169,7 @@ test('a reload mid-warm-up keeps the same queue and does not restart it',async({
   const first=await state(page,()=>({idx:st.q.tmpl.idx,queue:st.warmup.queue.slice(),at:st.warmup.at}));
   expect(first.idx).toBe(first.queue[0]);
   await answer(page,true);
-  await page.reload();
+  await reloadGame(page);
   const mid=await state(page,()=>({
     level:st.stats.math.level,
     idx:st.q.tmpl.idx,
@@ -399,7 +399,7 @@ test('badges stay and a reload keeps the one-tier drop',async({page})=>{
   });
   await missTier(page,2,9);
   expect(await state(page,()=>st.stats.math.level)).toBe(1);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({
     level:st.stats.math.level,
     badges:[...st.badges.math].sort(),
@@ -638,11 +638,11 @@ test('a reload after the third warm-up answer still says Back to it once',async(
   await answer(page,true);
   expect(await state(page,()=>st.backPending)).toBe(true);
   await expect(page.locator('.warmup-back')).toHaveCount(0);
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('.warmup-back')).toContainText('Back to it!');
   await expect(page.locator('.warmup-back')).toHaveCount(1);
   expect(await state(page,()=>SAVE_V)).toBe(1);
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('.warmup-back')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

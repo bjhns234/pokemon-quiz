@@ -1,6 +1,5 @@
-const path=require('path');
-const {pathToFileURL}=require('url');
-const GAME_URL=pathToFileURL(path.join(__dirname,'..','index.html')).href;
+// Modules load over HTTP. playwright.config.js starts scripts/serve.mjs.
+const GAME_URL='http://127.0.0.1:4173/index.html';
 
 // Local YYYY-MM-DD, matching the game's localISO. Tests that used to hardcode
 // November 2026 dates now build them from today so the suite stays inside the
@@ -31,13 +30,31 @@ function recentDays(n){
 async function openGame(page,{save,subjects}={}){
   const errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.route(/^https?:/,r=>r.abort());
+  // Sprites and any other remote host stay blocked. The game itself is served
+  // from localhost so ES modules can load.
+  await page.route(/^https?:/,r=>{
+    if(r.request().url().startsWith('http://127.0.0.1:4173/'))return r.continue();
+    return r.abort();
+  });
   // A page variable, not localStorage: a storage write at page start can race
   // the save the previous page just made, and lose it on a reload.
   if(subjects)await page.addInitScript(v=>{window.__PKQ_SUBJECTS=v;},subjects);
-  if(save)await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  if(save)await page.addInitScript(s=>{
+    // about:blank denies localStorage. The reload helper visits it, then the
+    // game origin, where this script runs again and writes the save.
+    try{localStorage.setItem('pkq-save',s);}catch(e){}
+  },JSON.stringify(save));
   await page.goto(GAME_URL);
   return errors;
+}
+
+// Playwright 1.56 WebKit crashes on the next navigation after history.pushState,
+// including page.reload() and page.goto() of the same game URL. Leaving through
+// about:blank first avoids that crash. localStorage stays on the game origin.
+async function reloadGame(page){
+  const url=page.url();
+  await page.goto('about:blank');
+  await page.goto(url);
 }
 
 // Skips the starter screen and the reveal animation: first starter, not shiny.
@@ -77,7 +94,7 @@ function answer(page,correct){
 // encounter roll, so a test decides for itself when an encounter happens.
 const nextQuestion=page=>page.evaluate(()=>loadQuestion());
 
-module.exports={GAME_URL,openGame,startGame,enableAllSubjects,state,answer,nextQuestion,localISO,recentDays};
+module.exports={GAME_URL,openGame,startGame,enableAllSubjects,state,answer,nextQuestion,localISO,recentDays,reloadGame};
 
 // Line index for each starter the old avatar grid used to offer.
 const STARTER_LINE={

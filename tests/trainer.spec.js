@@ -1,7 +1,7 @@
 // A trainer battle comes every TRAINER_EVERY right answers, at the next question.
 // The foe cannot be caught. A miss does not ask the question again.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer}=require('./helpers');
+const {openGame,startGame,state,answer,reloadGame}=require('./helpers');
 
 
 async function boot(page){
@@ -383,7 +383,7 @@ test('reload mid-battle resumes the same trainer, hits, and question',async({pag
   const answers=await state(page,()=>st.q.answers.slice());
   expect(await state(page,()=>st.helped)).toBe(true);
   expect(await state(page,()=>({id:st.trainer.id,hits:st.trainer.hits,qn:st.trainer.qn}))).toEqual({id:'joey',hits:1,qn:2});
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#trainer-q')).toHaveText('Question 2 of 3');
   await expect(page.locator('#trainer-mon')).toHaveText("Joey's Rattata");
   await expect(page.locator('.qtext')).toHaveText(second);

@@ -3,7 +3,7 @@
 // (SAVE_V stays 1) so aging out the rolling log cannot undo a tier he already
 // showed he could do.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state}=require('./helpers');
+const {openGame,startGame,state,reloadGame}=require('./helpers');
 
 const DAY=new Date(2026,10,18,12,0,0);
 const LATER=new Date(2026,11,24,12,0,0); // 36 days later: the November tapes are gone.
@@ -56,7 +56,7 @@ test('a proven 2nd-grade save stays at 2nd grade after the 30-day log ages out',
   expect(stored.proven&&stored.proven.math).toBeGreaterThanOrEqual(2);
 
   await page.clock.setSystemTime(LATER);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>({
     v:SAVE_V,level:st.stats.math.level,badges:[...st.badges.math].sort(),
     pruned:Object.keys(pruneLog(st.log)||{}),
@@ -87,7 +87,7 @@ test('Parents still names 2nd grade after a 30-day break, and a Gym waits for fr
   const errors=await openGame(page,{save:kid({log:solidLog()})});
   await state(page,()=>save());
   await page.clock.setSystemTime(LATER);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.stats.math.level)).toBe(3);
   expect(await state(page,()=>st.gymOffer.math)).toBeNull();
   expect(await state(page,()=>masterySnapshot(st.log,'math',3).open)).toBe(false);
@@ -106,7 +106,7 @@ test('poor play after a break can still drop a proven tier',async({page})=>{
   const errors=await openGame(page,{save:kid({log:solidLog()})});
   await state(page,()=>save());
   await page.clock.setSystemTime(LATER);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.stats.math.level)).toBe(3);
   await state(page,()=>{
     st.stats.math.level=3;

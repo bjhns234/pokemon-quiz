@@ -364,6 +364,7 @@ test('opening Parents does not request anything except sprites',async({page})=>{
   page.on('request',req=>{
     const url=req.url();
     if(url.startsWith('file:')||url.startsWith('data:'))return;
+    if(url.startsWith('http://127.0.0.1:4173/'))return;
     if(url.startsWith('https://raw.githubusercontent.com/PokeAPI/sprites/'))return;
     stray.push(url);
   });

@@ -1,7 +1,7 @@
 // Adding a trainer uses the same starter chooser as the first run.
 // Name first, then Choose your starter, then the same reveal.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer}=require('./helpers');
+const {openGame,startGame,state,answer,reloadGame}=require('./helpers');
 
 async function kidSnap(page){
   return page.evaluate(()=>{
@@ -249,7 +249,7 @@ test('closing mid-choice leaves no extra kid',async({page})=>{
   await page.click('#who-btn');
   await page.click('#profile-new');
   await page.fill('#profile-name','Leo');
-  await page.reload();
+  await reloadGame(page);
   // One saved trainer resumes her game. The half-typed name is not a kid.
   expect(await kidSnap(page)).toEqual(before);
   expect(await state(page,()=>activeKid().name)).toBe('Maya');
@@ -262,7 +262,7 @@ test('closing mid-choice leaves no extra kid',async({page})=>{
   const parked=await kidSnap(page);
   expect(parked.map(k=>k.name)).toEqual(['Maya']);
   expect(parked[0].id).toBe(before[0].id);
-  await page.reload();
+  await reloadGame(page);
   const after=await kidSnap(page);
   expect(after.map(k=>k.name)).toEqual(['Maya']);
   expect(after[0].data).toBe(parked[0].data);
@@ -443,7 +443,7 @@ test('browser Back and a reload during the reveal leave the raw save alone',asyn
   const secondReveal=page.locator('#pick-overlay.active').waitFor({timeout:10000});
   await page.click('#pick-0');
   await secondReveal;
-  await page.reload();
+  await reloadGame(page);
   expect(await rawSave(page)).toBe(before);
   expect(JSON.parse(await rawSave(page)).kids.map(k=>k.name)).toEqual(['Maya']);
   expect(errors).toEqual([]);

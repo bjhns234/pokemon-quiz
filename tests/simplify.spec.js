@@ -3,7 +3,7 @@
 // A miss still lets the child try again, so Next appears only once the
 // question is finished (correct, or the wild Pokémon fled).
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer}=require('./helpers');
+const {openGame,startGame,state,answer,reloadGame}=require('./helpers');
 
 let errors;
 test.beforeEach(async({page})=>{
@@ -294,7 +294,7 @@ test('thinking time stays off until a parent turns it on, and that choice sticks
   await expect(page.locator('#gym-timer-toggle')).toHaveText('On');
   expect(await page.evaluate(()=>localStorage.getItem('pkq-gym-timer'))).toBe('1');
 
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#gym-time')).toBeVisible();
   await page.click('#nav-pdx');
   await page.click('#parents-link');
@@ -303,7 +303,7 @@ test('thinking time stays off until a parent turns it on, and that choice sticks
   await page.click('#gym-timer-toggle');
   await expect(page.locator('#gym-timer-toggle')).toHaveText('Off');
 
-  await page.reload();
+  await reloadGame(page);
   await expect(page.locator('#gym-time')).toHaveCount(0);
   expect(await page.evaluate(()=>localStorage.getItem('pkq-gym-timer'))).toBe('0');
 });

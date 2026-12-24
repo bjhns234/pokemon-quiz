@@ -1,7 +1,7 @@
 // Mastery before a Gym. Eligible tries live on the log tape math|@|tier.
 // A right after a hint is a "0". Review, Rematch, and Gym do not write it.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,nextQuestion,serve}=require('./helpers');
+const {openGame,startGame,state,answer,nextQuestion,serve,reloadGame}=require('./helpers');
 
 const DAY1=new Date(2026,10,17,9,0,0);
 const DAY2=new Date(2026,10,18,9,0,0);
@@ -297,7 +297,7 @@ test('a Gym already in progress can still be won without mastery',async({page})=
     st.gymOffer.math={tier:1,cool:0};st.cor=true;render();
   });
   await page.click('[data-gym-start="math"]');
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.phase)).toBe('gym');
   await state(page,()=>{st.gym.lead=1;});
   await answer(page,true);
@@ -499,7 +499,7 @@ test('results inside the last 40 survive a 14-day prune and still open the gate'
   expect(snap.qualified).toBeGreaterThanOrEqual(2);
   expect(snap.right).toBe(38);
   expect(snap.open).toBe(true);
-  await page.reload();
+  await reloadGame(page);
   const again=await state(page,()=>masterySnapshot(st.log,'math',1));
   expect(again.total).toBe(38);
   expect(again.qualified).toBeGreaterThanOrEqual(2);
@@ -553,7 +553,7 @@ test('a day with 5 tries still qualifies when only some of them remain in the la
   expect(snap.total).toBe(40);
   expect(snap.att).toBe(40);
   expect(snap.qualified).toBeGreaterThanOrEqual(1);
-  await page.reload();
+  await reloadGame(page);
   const again=await state(page,()=>masterySnapshot(st.log,'math',1));
   expect(again.total).toBe(40);
   expect(again.qualified).toBeGreaterThanOrEqual(1);
@@ -644,7 +644,7 @@ test('a held Gym invite returns on the next question and the offer survives a re
     save();
   });
   const before=await state(page,()=>JSON.parse(JSON.stringify(st.gymOffer)));
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.gymOffer)).toEqual(before);
   expect(await state(page,()=>Object.keys(st.gymOffer).filter(k=>st.gymOffer[k]).length)).toBe(1);
 

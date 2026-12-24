@@ -1,6 +1,6 @@
 // Parents can download the iPad save and put a validated copy back. SAVE_V stays 1.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer}=require('./helpers');
+const {openGame,startGame,state,answer,reloadGame}=require('./helpers');
 const fs=require('fs');
 const os=require('os');
 const path=require('path');
@@ -97,7 +97,7 @@ test('a failed restore write does not block later saves',async({page})=>{
   await answer(page,true);
   const after=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')).kids[0].data.stats.math.att);
   expect(after).toBeGreaterThan(0);
-  await page.reload();
+  await reloadGame(page);
   expect(await state(page,()=>st.stats.math.att)).toBe(after);
   expect(errors).toEqual([]);
 });

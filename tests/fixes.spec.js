@@ -2,7 +2,7 @@
 // animation is interrupted, unfair questions have one clear answer, and the
 // phone screens stay usable.
 const {test,expect}=require('@playwright/test');
-const {openGame,startGame,state,answer,nextQuestion,addTrainer}=require('./helpers');
+const {openGame,startGame,state,answer,nextQuestion,addTrainer,reloadGame}=require('./helpers');
 
 const legacy={v:1,starter:0,activeIdx:0,team:[{num:'#001',level:7,xp:3}],dex:['#001'],
   stats:{math:{cor:5,att:6,level:2,cs:1,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
@@ -66,7 +66,7 @@ test.describe('kept progress',()=>{
     expect(await state(page,()=>st.team.map(t=>PKM[t.pi].n))).toContain('Pidgey');
     expect(await savedTeam(page)).toContain('#016');
     expect(await state(page,()=>st.phase)).toBe('play');
-    await page.reload();
+    await reloadGame(page);
     expect(await state(page,()=>st.team.map(t=>PKM[t.pi].n))).toContain('Pidgey');
     expect(await state(page,()=>st.pdx[piByName('Pidgey')])).toBe(true);
   });
@@ -88,7 +88,7 @@ test.describe('kept progress',()=>{
     expect(await state(page,()=>({pi:activeTM().pi,evo:!!st.pendingEvo,level:activeTM().level}))).toEqual({pi:0,evo:true,level:16});
     await expect(page.locator('#nxt')).toContainText("What's happening to Bulbasaur");
     expect(await savedTeam(page)).toContain('#002');
-    await page.reload();
+    await reloadGame(page);
     expect(await state(page,()=>({name:PKM[activeTM().pi].n,evo:st.pendingEvo}))).toEqual({name:'Ivysaur',evo:null});
     expect(await state(page,()=>st.pdx[piByName('Ivysaur')])).toBe(true);
   });
@@ -108,7 +108,7 @@ test.describe('kept progress',()=>{
     await page.click('#nxt');
     expect(await state(page,()=>PKM[activeTM().pi].n)).toBe('Ivysaur');
     expect(await savedTeam(page)).toContain('#002');
-    await page.reload();
+    await reloadGame(page);
     expect(await state(page,()=>PKM[activeTM().pi].n)).toBe('Ivysaur');
   });
 });
@@ -273,7 +273,7 @@ test.describe('phone and gym',()=>{
     expect(await page.evaluate(()=>localStorage.getItem('pkq-muted'))).toBe('1');
     await page.evaluate(()=>{_audioCtx=null;playSfx('throw');playSfx('gotcha');playSfx('shiny');});
     expect(await page.evaluate(()=>_audioCtx)).toBeNull();
-    await page.reload();
+    await reloadGame(page);
     await expect(page.locator('#mute-btn')).toHaveAttribute('aria-pressed','true');
     expect(await page.evaluate(()=>localStorage.getItem('pkq-muted'))).toBe('1');
     await page.click('#mute-btn');
