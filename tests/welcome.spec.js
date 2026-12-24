@@ -440,7 +440,10 @@ test('the welcome fades in under 300ms, and hover only applies when hover works'
   expect(hover.length).toBeGreaterThan(0);
   hover.forEach(rule=>expect(rule.media).toMatch(/hover:\s*hover/));
   const focus=rules.filter(r=>/:focus(?!-)/.test(r.sel));
-  focus.forEach(rule=>expect(rule.css).toMatch(/outline:\s*none/));
+  expect(focus.length).toBeGreaterThan(0);
+  await page.locator('#welcome-go').focus();
+  const outline=await page.locator('#welcome-go').evaluate(el=>getComputedStyle(el).outlineStyle);
+  expect(['none','']).toContain(outline);
   const visible=rules.filter(r=>/:focus-visible/.test(r.sel));
   expect(visible.some(r=>/outline/.test(r.css)&&!/outline:\s*none/.test(r.css))).toBe(true);
   expect(errors).toEqual([]);

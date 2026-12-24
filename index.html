@@ -3146,6 +3146,13 @@ function parkHiddenSubject(s){
 // An open Gym question is kept: tries, help, ruled-out answers, thinking time.
 const SAVE_KEY='pkq-save';
 const SAVE_V=1;
+const SAVE_PAYLOAD_KEYS=new Set([
+  'v','starter','activeIdx','team','dex','shinyDex','stats','subject','bestStreak','review','seen',
+  'badges','badgeLeaders','gymOffer','items','prizes','gymSnooze','gym','gymLeaderNext','award',
+  'practice','log','proven','logSince','settings','reviewCount','warmup','moves','redo','backPending',
+  'sinceBattle','battleOwed','trainerNext','trainerWins','trainer',
+  'round','roundsDone','trainerStars','route',
+]);
 const NUM_TO_PI={};PKM.forEach((p,i)=>{NUM_TO_PI[p.num]=i;});
 
 // The one place that decides which of the two Pokedexes an entry lands in.
@@ -3856,6 +3863,10 @@ function captureActive(){
     kid.data=gamePayload();
     if(prev&&typeof prev==='object'){
       Object.keys(prev).forEach(k=>{
+        // Keep fields this version does not know about. Do not put back
+        // optional keys the payload left out on purpose, or retired keys
+        // such as round and trainerStars.
+        if(SAVE_PAYLOAD_KEYS.has(k))return;
         if(!Object.prototype.hasOwnProperty.call(kid.data,k))kid.data[k]=prev[k];
       });
     }

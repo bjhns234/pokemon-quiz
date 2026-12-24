@@ -3,14 +3,18 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 jobs:
   test:
     # ubuntu-latest is 26.04. Playwright 1.56.1 has no Chromium build for it,
     # so the install step fails before any test runs. 24.04 is the build it ships.
     runs-on: ubuntu-24.04
-    # The browser install also downloads fonts. A slow mirror has used the
-    # whole 10 minutes and cancelled the job before any test ran.
-    timeout-minutes: 20
+    # Chromium and WebKit both run. A slow browser download used to cancel
+    # the job before any test ran, so this stays well above that install.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,7 +22,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
@@ -28,3 +32,18 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+  deploy:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4

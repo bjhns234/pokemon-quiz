@@ -14,6 +14,20 @@ async function openParents(page){
   await expect(page.locator('#parent-report')).toBeVisible();
 }
 
+async function wheelAt(page,x,y){
+  await page.mouse.move(x,y);
+  try{
+    await page.mouse.wheel(0,400);
+  }catch(e){
+    // Mobile WebKit has no mouse wheel. The same handler still runs for a
+    // dispatched wheel event, which is what the side-of-column path needs.
+    await page.evaluate(({x,y})=>{
+      const target=document.elementFromPoint(x,y)||document.body;
+      target.dispatchEvent(new WheelEvent('wheel',{deltaY:400,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+    },{x,y});
+  }
+}
+
 test('the wheel scrolls Parents from the space beside the column',async({page})=>{
   await page.setViewportSize({width:1440,height:900});
   const errors=await openGame(page,{subjects:['math']});
@@ -24,14 +38,12 @@ test('the wheel scrolls Parents from the space beside the column',async({page})=
     await main.evaluate(e=>{e.scrollTop=0;});
     const onSide=await page.evaluate(x=>!document.getElementById('app-main').contains(document.elementFromPoint(x,500)),x);
     expect(onSide).toBe(true);
-    await page.mouse.move(x,500);
-    await page.mouse.wheel(0,400);
+    await wheelAt(page,x,500);
     await expect.poll(()=>main.evaluate(e=>e.scrollTop)).toBeGreaterThan(100);
   }
   // Over the column the browser still does its own scrolling.
   await main.evaluate(e=>{e.scrollTop=0;});
-  await page.mouse.move(720,500);
-  await page.mouse.wheel(0,400);
+  await wheelAt(page,720,500);
   await expect.poll(()=>main.evaluate(e=>e.scrollTop)).toBeGreaterThan(100);
   expect(errors).toEqual([]);
 });
