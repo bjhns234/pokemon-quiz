@@ -8632,8 +8632,29 @@ paintMute();
 document.addEventListener('keydown',e=>{
   const t=e.target;
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
-  if(view!=='game'||!st.q||!isTypedQuestion(st.q)||st.cor||st.wildEscape)return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(view==='parent'&&!parentUnlocked){
+    if(/^[0-9]$/.test(e.key)){
+      e.preventDefault();
+      if(parentDraft.length>=3)return;
+      parentDraft+=e.key;
+      const read=document.getElementById('parent-read');
+      if(read){read.textContent=parentDraft;read.classList.remove('empty');}
+    }else if(e.key==='Enter'){
+      e.preventDefault();
+      submitParentQuiz();
+    }else if(e.key==='Backspace'){
+      e.preventDefault();
+      parentDraft=parentDraft.slice(0,-1);
+      const read=document.getElementById('parent-read');
+      if(read){
+        read.textContent=parentDraft||'—';
+        read.classList.toggle('empty',!parentDraft);
+      }
+    }
+    return;
+  }
+  if(view!=='game'||!st.q||!isTypedQuestion(st.q)||st.cor||st.wildEscape)return;
   if(/^[0-9]$/.test(e.key)){
     e.preventDefault();
     typeDigit(e.key,0);
