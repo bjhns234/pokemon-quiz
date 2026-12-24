@@ -61,7 +61,65 @@ test('a parent can confirm a reset of an unreadable trainer, and only then is it
   await expect(page.locator('#save-recover')).toBeVisible();
   await page.click('#save-recover-reset');
   await expect(page.locator('#save-recover-confirm')).toBeVisible();
+  await expect(page.locator('#save-recover-reset')).toBeHidden();
+  await expect(page.locator('#save-recover-no')).toBeVisible();
+  await expect(page.locator('#save-recover-yes')).toHaveText("Yes, reset Simon's game");
   await page.click('#save-recover-yes');
   await expect(page.locator('.starter-card, #profile-new, #who-screen')).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the recover card keeps its padding, and Back or Forward still shows it',async({page})=>{
+  const save=rosterWithKid(unreadable);
+  await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  const errors=await openGame(page);
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#save-recover')).toBeVisible();
+  const pad=await page.locator('#save-recover').evaluate(el=>{
+    const s=getComputedStyle(el);
+    return {left:parseFloat(s.paddingLeft),right:parseFloat(s.paddingRight)};
+  });
+  expect(pad.left).toBeGreaterThanOrEqual(20);
+  expect(pad.right).toBeGreaterThanOrEqual(20);
+  await page.goBack();
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.goForward();
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await expect(page.locator('#save-recover')).toContainText("Could not read Simon's save");
+  expect(errors).toEqual([]);
+});
+
+test('an unreadable trainer can switch to another kid on the same iPad',async({page})=>{
+  const save={
+    v:1,roster:1,activeId:null,
+    kids:[
+      {id:'simon',name:'Simon',avatar:'#001',data:unreadable},
+      {id:'maya',name:'Maya',avatar:'#004',data:{
+        v:1,starter:1,activeIdx:0,team:[{num:'#004',level:6,xp:2}],dex:['#004'],subject:'math',
+        stats:{math:{cor:2,att:2,level:1,cs:0,ws:0},reading:{cor:0,att:0,level:1,cs:0,ws:0},science:{cor:0,att:0,level:1,cs:0,ws:0}},
+      }},
+    ],
+  };
+  await page.addInitScript(s=>{localStorage.setItem('pkq-save',s);},JSON.stringify(save));
+  const errors=await openGame(page);
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.locator('[data-pick="simon"]').click();
+  await expect(page.locator('#save-recover')).toBeVisible();
+  await expect(page.locator('#save-recover-switch')).toBeVisible();
+  await expect(page.locator('#save-recover-switch')).toContainText(/Switch trainer/i);
+  await page.click('#save-recover-reset');
+  await expect(page.locator('#save-recover-confirm')).toBeVisible();
+  await expect(page.locator('#save-recover-reset')).toBeHidden();
+  await expect(page.locator('#save-recover-switch')).toBeHidden();
+  await page.click('#save-recover-no');
+  await expect(page.locator('#save-recover-reset')).toBeVisible();
+  await expect(page.locator('#save-recover-switch')).toBeVisible();
+  await page.click('#save-recover-switch');
+  await expect(page.getByText("Who's playing?")).toBeVisible();
+  await page.locator('[data-pick="maya"]').click();
+  await expect(page.locator('.qtext')).toBeVisible();
+  expect(await state(page,()=>activeKid().name)).toBe('Maya');
+  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('pkq-save')));
+  expect(stored.kids.find(k=>k.id==='simon').data.team[0].num).toBe('#999');
   expect(errors).toEqual([]);
 });

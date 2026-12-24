@@ -46,14 +46,15 @@ test('the Stella Gym is a Gym on the top level, and its badge does not move him 
   expect(await state(page,()=>({top:maxLevel('roots'),gyms:gymTiers('roots'),mathGyms:gymTiers('math')}))).toEqual({top:1,gyms:1,mathGyms:4});
   // Mastery at the top level still opens a Gym, because Roots has one there.
   await state(page,()=>{
-    st.log={'2026-11-17':{'roots|@|1':'1'.repeat(20)},'2026-11-18':{'roots|@|1':'1'.repeat(20)}};
+    const today=new Date();
+    const a=new Date(today);a.setDate(today.getDate()-2);
+    const b=new Date(today);b.setDate(today.getDate()-1);
+    st.log={[localISO(a)]:{'roots|@|1':'1'.repeat(20)},[localISO(b)]:{'roots|@|1':'1'.repeat(20)}};
     st.badges.roots=[];st.gymOffer.roots=null;
   });
-  const snapOpen=await state(page,()=>masterySnapshot(st.log,'roots',1).gate.open);
-  if(snapOpen){
-    await state(page,()=>{maybeMasteryAdvance('roots');});
-    expect(await state(page,()=>st.gymOffer.roots)).toEqual({tier:1,cool:0});
-  }
+  expect(await state(page,()=>masterySnapshot(st.log,'roots',1).gate.open)).toBe(true);
+  await state(page,()=>{maybeMasteryAdvance('roots');});
+  expect(await state(page,()=>st.gymOffer.roots)).toEqual({tier:1,cool:0});
   await state(page,()=>{st.gymOffer.roots={tier:1,cool:0};st.cor=true;render();});
   await page.click('[data-gym-start="roots"]');
   expect(await state(page,()=>st.q.subject)).toBe('roots');
