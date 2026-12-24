@@ -518,9 +518,8 @@ test('a badge he already holds does not promise another Gym',async({page})=>{
   expect(line).toBe('Kindergarten: solid! Back to 1st grade next.');
   expect(line).not.toContain('Gym');
   expect(line).not.toContain('Opens at 85%');
-  const locked=await state(page,log=>gymLineText('math',1,log,{badge:true,lock:1}),solid);
-  expect(locked).toBe('Kindergarten: solid!');
-  expect(locked).not.toContain('1st grade');
+  const leftover=await state(page,log=>gymLineText('math',1,log,{badge:true,lock:1}),solid);
+  expect(leftover).toBe('Kindergarten: solid! Back to 1st grade next.');
   expect(errors).toEqual([]);
 });
 
@@ -533,9 +532,8 @@ test('zero tries on a refill says just started, and one try shows the numbers',a
   expect(single).not.toContain('just started');
   const empty=await state(page,log=>gymLineText('math',1,log,{badge:true,redo:{tier:1,fresh:0}}),none);
   expect(empty).toBe('Kindergarten: just started. Back to 1st grade at 85% right (needs 30+ tries on 2+ days).');
-  const locked=await state(page,log=>gymLineText('math',1,log,{badge:true,lock:1,redo:{tier:1,fresh:0}}),none);
-  expect(locked).toBe('Kindergarten: just started.');
-  expect(locked).not.toContain('Back to');
+  const leftover=await state(page,log=>gymLineText('math',1,log,{badge:true,lock:1,redo:{tier:1,fresh:0}}),none);
+  expect(leftover).toBe('Kindergarten: just started. Back to 1st grade at 85% right (needs 30+ tries on 2+ days).');
   expect(errors).toEqual([]);
 });
 

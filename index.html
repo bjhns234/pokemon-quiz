@@ -53,7 +53,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .switch-mark{position:absolute;left:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;background:#fff;border:1.5px solid #E5E7EB;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2}
 .mon-meta{flex:1 1 auto;min-width:0}
 .mon-strip .pname{font-size:22px;line-height:1.2}
-.mon-strip .xp-track{height:8px;margin-top:8px}
+.mon-strip .xp-track{height:14px;margin-top:8px}
 .psvg{display:flex;justify-content:center;align-items:center;margin:8px 0;animation:float 3s ease-in-out infinite}
 .psvg img{display:block}
 .psvg.bk{animation:bounce 0.5s ease forwards}
@@ -62,7 +62,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
    one lands and back up on the next question. */
 .xp-row{display:flex;justify-content:space-between;align-items:center;min-height:17px;font-size:14px;color:#4B5563;margin-bottom:5px;font-weight:500}
 .xp-right{display:inline-flex;align-items:center;gap:6px}
-.xp-track{height:10px;background:#F3F4F6;border-radius:999px;overflow:hidden}
+.xp-track{height:14px;background:#F3F4F6;border-radius:999px;overflow:hidden}
 .xp-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#FF5722,#FF8A65);transition:width 0.7s cubic-bezier(0.4,0,0.2,1)}
 /* Wraps because the shiny-odds pill can make this a four-pill row, which overflows
    a phone width on one line -- and every pill is white-space:nowrap, so without this
@@ -148,7 +148,9 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 @keyframes hang-on{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
 /* Purely cosmetic: handleAnswer's timestamp check is what actually blocks the
    tap, so a stalled animation in a backgrounded tab can never lock him out. */
-.ans-grid.arming .ans-btn,.numpad.arming .pad-key{animation:ans-arm var(--arm,1500ms) ease}
+/* The arming class still marks the pause. Opacity stays full so the answers
+   look ready; handleAnswer's timestamp check is what ignores the tap. */
+.ans-grid.arming .ans-btn,.numpad.arming .pad-key{opacity:1}
 /* On-screen pad for typed math. Big targets, no text field, so a tablet never
    pops the system keyboard. Three columns stay inside a phone-width card. */
 .pad-wrap{margin-bottom:10px}
@@ -166,7 +168,6 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .pad-erase{font-size:22px;color:#374151}
 .pad-check{grid-column:1/-1;min-height:54px;background:#FF5722;border-color:#FF5722;color:#1A1A2E;font-size:20px;letter-spacing:0.02em}
 .pad-check:hover{background:#F4511E;border-color:#F4511E;color:#1A1A2E}
-@keyframes ans-arm{0%{opacity:0.25}70%{opacity:0.55}100%{opacity:1}}
 /* Sits beside the running total now, not in a message under the answers: the number
    that just landed is next to the number it landed in, directly above the bar it
    moved. It pops so the eye catches it arriving -- a badge that merely appears in a
@@ -193,7 +194,8 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .pdx-num{font-size:14px;color:#4B5563;font-weight:500}
 .pdx-name{font-size:14px;font-weight:700;color:#1A1A2E;margin-top:2px}
 .pdx-fact{font-size:14px;color:#374151;margin-top:3px;line-height:1.4}
-.reset-btn{position:relative;overflow:hidden;border:1px solid #D1D5DB;background:#fff;color:#374151;font-size:11px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
+.reset-btn{position:relative;overflow:hidden;border:1px solid #D1D5DB;background:#fff;color:#374151;font-size:14px;font-weight:700;padding:10px 14px;border-radius:12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;min-height:44px}
+#parent-page .reset-btn{display:inline-flex;align-items:center;justify-content:center;margin-top:4px}
 .reset-fill{position:absolute;left:0;top:0;bottom:0;width:0;background:#FECACA}
 .reset-lbl{position:relative}
 .reset-short{display:none}
@@ -406,16 +408,21 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .hp.lead .heart{color:#FCD34D}
 .hp.lead .heart.on{color:#D97706}
 .gym-end-btn{font-family:inherit;font-weight:800;border:2px solid #F59E0B;background:#FFFBEB;color:#92400E;border-radius:12px;padding:12px 14px;font-size:14px;cursor:pointer}
+.gym-end-link{display:inline-block;margin:10px auto 0;background:none;border:none;color:#4B5563;font-family:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 10px;min-height:44px}
 .gym-confirm{text-align:center;margin-top:8px}
 .gym-confirm p{font-size:14px;font-weight:650;color:#92400E;margin:0 0 10px}
 .gym-confirm-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .you-row{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;font-weight:700;color:#374151}
+.you-row img,.gym-you img{width:48px;height:48px;object-fit:contain;display:block}
+.gym-you-name{font-size:16px;font-weight:800;color:#1A1A2E}
 .gym-invite{background:#fff;border:2px solid #DDD6FE;border-radius:16px;padding:14px;margin-bottom:12px;text-align:center;box-shadow:0 2px 8px rgba(124,58,237,0.08)}
 .gym-invite-txt{font-size:16px;font-weight:800;color:#5B21B6;margin-bottom:10px}
-.gym-invite-row{display:flex;gap:8px;justify-content:center}
+.gym-invite-row{display:flex;flex-direction:column;align-items:center;gap:8px}
 .gym-go,.gym-later,.candy-btn,.award-go,.gate-go{font-family:inherit;font-weight:800;border:none;border-radius:12px;cursor:pointer}
 .gym-go,.award-go{background:#7C3AED;color:#fff;padding:12px 18px;font-size:16px}
+.gym-invite .gym-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;padding:14px 18px;font-size:22px}
 .gym-later{background:#F3F4F6;color:#1F2937;padding:12px 14px;font-size:16px}
+.gym-invite .gym-later{background:none;color:#4B5563;padding:8px 10px;min-height:44px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 .gym-hint{text-align:center;padding:11px 14px;border-radius:10px;font-size:14px;margin-bottom:8px;font-weight:600;background:#F5F3FF;color:#5B21B6}
 .gym-time{margin:8px 0 12px}
@@ -558,15 +565,6 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
 .timer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;font-size:16px;font-weight:800;color:#1A1A2E}
 .timer-toggle{min-height:44px;min-width:88px;border-radius:999px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;padding:8px 16px;cursor:pointer}
 .timer-toggle.on{background:#1A1A2E;color:#fff}
-.grade-row{margin-top:14px}
-.grade-row+.grade-row{border-top:1px solid #E5E7EB;padding-top:14px}
-.grade-name{font-size:16px;font-weight:800;color:#1A1A2E;margin-bottom:8px}
-/* Equal cells. auto-fill keeps an empty track, so a last button on its own
-   row stays one cell wide instead of stretching across the card. */
-.grade-choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.25rem,1fr));gap:8px}
-.grade-choice{min-height:44px;min-width:0;padding:8px 10px;border-radius:12px;border:2px solid #1A1A2E;background:#fff;color:#1A1A2E;font-family:inherit;font-weight:800;font-size:16px;line-height:1.2;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center}
-.grade-choice.sel{background:#1A1A2E;color:#fff}
-.grade-blurb{font-size:16px;font-weight:700;color:#1A1A2E;line-height:1.35;margin-top:10px}
 /* Back to it owns the top of the card on every screen size. The dots come back on the next question. */
 #game .qcard:has(.warmup-back) .q-head{display:none;height:0;min-height:0;margin:0;padding:0}
 /* Trainer battles. Sky, not the wild card's dark green or the Gym's lilac.
@@ -816,7 +814,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   .psvg{margin:0}
   .psvg img,.mon-strip .psvg img{width:44px;height:44px}
   .xp-row{margin-bottom:1px}
-  .xp-track{height:6px}
+  .xp-track{height:10px}
   
   .q-head{margin-bottom:2px}
   .qtext{margin-bottom:4px;font-size:20px;line-height:1.25}
@@ -968,6 +966,8 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game:has(.gym-end) .heart{font-size:16px}
   #game:has(.gym-end) .hp{margin-top:0}
   #game:has(.gym-end) > .you-row{flex:0 0 auto;margin:0 0 2px}
+  #game:has(.gym-end) > .you-row img{width:28px;height:28px}
+  #game:has(.gym-end) .gym-you-name{font-size:13px}
   #game:has(.gym-end) > .gym-end,
   #game:has(.award-card) > .award-card{flex:1 1 auto;min-height:0;margin-bottom:0;display:flex;flex-direction:column;overflow:hidden;padding:6px 8px}
   .gym-end-scroll,.award-scroll{flex:1 1 auto;min-height:0;overflow:auto}
@@ -1057,10 +1057,10 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game>.mon-strip{
     flex:1 1 auto;
     /* 120px picture, the 4px gap, 8px of card padding, a 28px name line,
-       and the 8px XP bar with its 4px gap. The picture row will not go
+       and the 14px XP bar with its 4px gap. The picture row will not go
        under 120, so the card must not go under this or the name paints
        on top of the question. */
-    min-height:calc(120px + 4px + 8px + 28px + 4px + 8px);
+    min-height:calc(120px + 4px + 8px + 28px + 4px + 14px);
     max-height:max-content;
     display:grid;
     grid-template-rows:minmax(120px,200px) auto;
@@ -1082,7 +1082,7 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   #game .mon-strip .mon-meta{grid-row:2;width:100%;display:flex;flex-direction:column;align-items:center}
   #game .mon-strip .pname{text-align:center;line-height:28px}
   #game .mon-strip .lvl-badge,#game .mon-strip .shiny-badge{line-height:18px;padding-top:1px;padding-bottom:1px}
-  #game .mon-strip .xp-track{width:min(220px,70%);height:8px;margin:4px auto 0}
+  #game .mon-strip .xp-track{width:min(220px,70%);height:14px;margin:4px auto 0}
   #game .mon-strip .psvg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:contain;image-rendering:auto}
   #game .pad-check{grid-column:1 / -1}
   /* The streak row is always reserved, and the stand-in is the same 24px
@@ -1127,16 +1127,12 @@ button.mon-strip:focus{outline:3px solid #1D4ED8;outline-offset:2px}
   .subj-btn{padding-left:4px;padding-right:4px;gap:3px}
   .mute-btn{padding-left:2px;padding-right:2px}
   .grade-pill{padding-left:5px;padding-right:5px;gap:3px}
-  /* Trainer, Pokédex, Reset, and sound stay on one line.
-     The long reset sentence becomes "Hold to reset" so every word is visible.
+  /* Trainer, Pokédex, and sound stay on one line.
      A long trainer name gives up space before that row wraps. */
   #pokedex-page .hdr{flex-wrap:nowrap;align-items:center}
   #pokedex-page .who-btn{flex:1 1 auto;min-width:44px;max-width:none}
   #pokedex-page .who-btn span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   #pokedex-page .app-name{flex:0 0 auto}
-  #pokedex-page .reset-btn{flex:0 0 auto;padding:4px 4px}
-  #pokedex-page .reset-long{display:none}
-  #pokedex-page .reset-short{display:inline}
   #pokedex-page .hdr-right{flex:0 0 auto}
   .new-trainer-pill{padding:6px 10px;font-size:14px;min-height:40px}
   .hdr-tight>#starter-back{flex:0 1 auto;width:auto;max-width:40%;min-height:48px;padding-left:12px;padding-right:12px}
@@ -2993,6 +2989,7 @@ function mkState(saved){
     // Digits tapped on the number pad for the question on screen. Not saved:
     // a reload deals a fresh question anyway.
     draft:'',
+    missDraft:'',
     // helped: he asked for the hint on this question before answering it.
     helped:false,
     // Rematch queue, and the count of questions served this session that its
@@ -3205,8 +3202,8 @@ function gamePayload(){
     log:pruneLog(st.log),
     proven:provenPayload(),
     logSince:/^\d{4}-\d{2}-\d{2}$/.test(st.logSince)?st.logSince:LOG_EPOCH,
-    // Auto when missing. A number 1–4 keeps math at that tier. SAVE_V stays 1.
-    settings:{grade:st.grade>=1&&st.grade<=4?st.grade:'auto'},
+    // Auto for every trainer. Legacy grade ceilings are ignored on load. SAVE_V stays 1.
+    settings:{grade:'auto'},
     reviewCount:{
       math:Math.max(0,(st.reviewCount&&st.reviewCount.math)|0),
       reading:Math.max(0,(st.reviewCount&&st.reviewCount.reading)|0),
@@ -3451,8 +3448,9 @@ function parseGameSave(data){
     // Tiers below the saved difficulty were already earned, Gym or not. Union
     // them with any badges the save names. A badge above the saved tier stays
     // in the case, but it does not move the tier back up.
-    const gradeLock=gradeValue(data.settings&&data.settings.grade);
-    const mathLock=gradeLock?Math.min(gradeLock,maxLevel('math')):0;
+    // Legacy settings.grade ceilings are ignored. Every trainer uses Auto
+    // mastery placement, and SAVE_V stays 1 so old Pokédexes still load.
+    const mathLock=0;
     const badges={};
     SUBS.forEach(sub=>{
       const level=stats[sub].level;
@@ -3565,7 +3563,7 @@ function parseGameSave(data){
       badgeLeaders:parseBadgeLeaders(data.badgeLeaders),
       items,
       practice:parsePractice(data.practice),
-      grade:mathLock,
+      grade:0,
       reviewCount,
       log:placedLog,
       proven,
@@ -4183,7 +4181,7 @@ function restoreTrainerQuestion(){
   if(saved.rematch)q.rematch=true;
   q.back=false;
   st.q=q;
-  st.sel=null;st.cor=false;st.anim='';st.helped=false;st.wrong=[];st.lastXp=0;st.draft='';
+  st.sel=null;st.cor=false;st.anim='';st.helped=false;st.wrong=[];st.lastXp=0;st.draft='';st.missDraft='';
   st.tries=b.miss?1:0;
   st.helped=!!saved.helped;
   st.armAt=Date.now()+PAUSE.first;
@@ -4238,7 +4236,7 @@ function selectProfile(id){
   unreadableActive=false;
   st=mkState(parsed);
   if(!parsed&&kid.settings){
-    st.grade=gradeValue(kid.settings.grade);
+    st.grade=0;
   }
   reshuffleDecks();
   subjectBag=[];
@@ -4296,9 +4294,10 @@ function askResetProfile(){
   card.id='reset-confirm';
   const face=kid?faceForKid(kid):null;
   card.innerHTML=`<div class="who-ava confirm-ava">${face?pkSprite(face.pi,72,face.shiny):''}</div><div class="parent-title" style="text-align:center">Reset ${escapeHtml(name)}?</div><p class="remove-copy" id="reset-who">${escapeHtml(blurb)}</p><p class="remove-copy">${escapeHtml(name)}'s Pokémon, badges, and answers would be gone. Everyone else stays safe.</p><button type="button" class="who-go" id="reset-no">Keep ${escapeHtml(name)}</button><button type="button" class="who-danger" id="reset-yes">Reset ${escapeHtml(name)}'s game</button>`;
-  const hdr=pdxEl.querySelector('.hdr');
-  if(hdr&&hdr.nextSibling)pdxEl.insertBefore(card,hdr.nextSibling);
-  else pdxEl.appendChild(card);
+  const host=view==='parent'?parentEl:pdxEl;
+  const hdr=host.querySelector('.hdr, .big-back, #parent-report');
+  if(hdr&&hdr.nextSibling)host.insertBefore(card,hdr.nextSibling);
+  else host.appendChild(card);
   document.getElementById('reset-no').addEventListener('click',()=>card.remove());
   document.getElementById('reset-yes').addEventListener('click',()=>{card.remove();resetCurrentProfile();});
 }
@@ -4419,7 +4418,7 @@ function restoreParkedTrainer(){
     else{
       st=mkState();
       if(kid&&kid.settings){
-        st.grade=gradeValue(kid.settings.grade);
+        st.grade=0;
       }
     }
   }
@@ -4990,7 +4989,7 @@ function tallyPhrase(sum){
 }
 // Same snapshot the climb and the Gym gate read, including a refill after a
 // drop. A met bar does not repeat the threshold. A badge he already holds
-// is a climb, not another Gym. A grade lock is still a ceiling.
+// is a climb, not another Gym. Every trainer uses Auto mastery placement.
 function gymLineText(sub,tier,log,extra){
   extra=extra||{};
   if((tier|0)>=maxLevel(sub)&&((tier|0)>gymTiers(sub)||extra.badge))return 'Top level reached.';
@@ -5000,18 +4999,11 @@ function gymLineText(sub,tier,log,extra){
   const phrase=tallyPhrase(sum);
   const here=tierName(sub,tier);
   const next=tierName(sub,(tier|0)+1);
-  const lock=extra.lock|0;
-  // The tier at the ceiling already returned above. The one just under it
-  // still climbs, same as maybeMasteryAdvance. Only a grade lock holds him.
-  const canClimb=!(lock&&(tier|0)>=lock);
   const bar='at 85% (needs 30+ tries on 2+ days)';
   const fresh=(sum.att|0)===0;
-  if(extra.badge&&sum.open&&canClimb)return `${here}: solid! Back to ${next} next.`;
-  if(extra.badge&&sum.open)return `${here}: solid!`;
-  if(extra.badge&&fresh&&canClimb)return `${here}: just started. Back to ${next} at 85% right (needs 30+ tries on 2+ days).`;
-  if(extra.badge&&fresh)return `${here}: just started.`;
-  if(extra.badge&&canClimb)return `${here}: ${phrase}. Back to ${next} ${bar}.`;
-  if(extra.badge)return `${here}: ${phrase}.`;
+  if(extra.badge&&sum.open)return `${here}: solid! Back to ${next} next.`;
+  if(extra.badge&&fresh)return `${here}: just started. Back to ${next} at 85% right (needs 30+ tries on 2+ days).`;
+  if(extra.badge)return `${here}: ${phrase}. Back to ${next} ${bar}.`;
   if(sum.open)return `${gymGradeLabel(tier,sub)} Gym: ready! ${phrase}.`;
   if(fresh)return `${gymGradeLabel(tier,sub)} Gym: just started. Opens at 85% right (needs 30+ tries on 2+ days).`;
   return `${gymGradeLabel(tier,sub)} Gym: ${phrase}. Opens at 85% (needs 30+ tries on 2+ days).`;
@@ -5025,11 +5017,9 @@ function gymLineHTML(kid){
     const badges=live?(st.badges[sub]||[]):subjectSnap(kid.data||{},sub).badges;
     const redoAll=live?(st.redo||{}):parseRedo(kid.data&&kid.data.redo);
     const redo=redoAll[sub]&&redoAll[sub].tier===(tier|0)?redoAll[sub]:null;
-    const grade=live?(st.grade|0):kidGrade(kid);
-    const lock=sub==='math'&&grade?Math.min(grade,maxLevel('math')):0;
     const text=gymLineText(sub,tier,live?st.log:(kid.data&&kid.data.log),{
       badge:badges.indexOf(tier|0)>=0,
-      redo,lock,
+      redo,
     });
     const body=text==='Top level reached.'?text:text.replace(/^([^:]+):/,'<b>$1:</b>');
     h+=`<div class="prog-gym"><span class="prog-medal" aria-hidden="true">&#127941;</span><div>${body}</div></div>`;
@@ -5306,14 +5296,6 @@ function gradeValue(raw){
   if(n===1||n===2||n===3||n===4)return n;
   return 0;
 }
-// Short names come from the same phrases the parent page already uses for a tier.
-function gradeName(tier){
-  if(!tier)return 'Auto';
-  const plain=(TIER_PLAIN.math||{})[tier]||'';
-  if(/^kindergarten/i.test(plain))return 'Kindergarten';
-  const m=/^(\d+(?:st|nd|rd|th))/i.exec(plain);
-  return m?m[1]:('Grade '+tier);
-}
 // The welcome line. Auto and the Kindergarten lock share one name. The
 // numbered locks use the Parents button's grade with "Grade" spelled out.
 function welcomeGradeLabel(tier){
@@ -5325,101 +5307,7 @@ function welcomeGradeLabel(tier){
   return 'Grade '+t;
 }
 function welcomeLine(){
-  return 'Answer questions to level up your Pok\u00e9mon and master '+welcomeGradeLabel(st.grade)+' Math!';
-}
-// One sentence for the grade that is selected. Written from what that tier
-// actually asks, not a second copy of the long parent-page phrase.
-function gradeBlurb(tier){
-  if(!tier)return 'Moves up after each Gym win.';
-  if(tier===1)return 'Kindergarten: counting, adding and subtracting to 5, shapes.';
-  if(tier===2)return '1st: adding and subtracting to 20, skip counting, tens and ones.';
-  if(tier===3)return '2nd: adding and subtracting to 100, odd and even, shapes.';
-  return '3rd: multiplying, dividing, fractions, time, and money.';
-}
-function kidGrade(kid){
-  if(!kid)return 0;
-  if(kid.id===profiles.activeId)return st.grade|0;
-  if(kid.data&&kid.data.settings)return gradeValue(kid.data.settings.grade);
-  if(kid.settings)return gradeValue(kid.settings.grade);
-  return 0;
-}
-function gradeChoices(){
-  const top=maxLevel('math');
-  const out=[{grade:0,name:'Auto'}];
-  for(let t=1;t<=top&&t<=4;t++)out.push({grade:t,name:gradeName(t)});
-  return out;
-}
-function gradeSettingHTML(){
-  let h=`<div class="card" id="grade-setting"><div class="parent-title" style="font-size:20px">Grade</div><p class="parent-lead">Pick a grade to keep questions at that level. Earlier work still comes back now and then.</p>`;
-  if(!profiles.kids.length){
-    return h+`<p class="parent-lead">No trainers yet. A child can make one from the game.</p></div>`;
-  }
-  const choices=gradeChoices();
-  const many=profiles.kids.length>1;
-  profiles.kids.forEach(kid=>{
-    const cur=kidGrade(kid);
-    const who=many?`<div class="grade-name">${escapeHtml(kid.name)}'s grade</div>`:'';
-    h+=`<div class="grade-row" data-grade-kid="${escapeHtml(kid.id)}">${who}<div class="grade-choices" role="radiogroup" aria-label="Grade for ${escapeHtml(kid.name)}">`;
-    choices.forEach(c=>{
-      const on=c.grade===cur;
-      h+=`<button type="button" class="grade-choice${on?' sel':''}" data-grade="${c.grade?String(c.grade):'auto'}" data-for="${escapeHtml(kid.id)}" aria-pressed="${on?'true':'false'}">${escapeHtml(c.name)}</button>`;
-    });
-    h+=`</div><p class="grade-blurb">${escapeHtml(gradeBlurb(cur))}</p></div>`;
-  });
-  return h+`</div>`;
-}
-function setKidGrade(kidId, raw){
-  const kid=profiles.kids.find(k=>k.id===kidId);
-  if(!kid)return;
-  const next=gradeValue(raw);
-  const stored=next>=1&&next<=4?next:'auto';
-  if(kid.id===profiles.activeId){
-    const prev=st.grade|0;
-    st.grade=next;
-    let deal=false;
-    if(next&&prev!==next){
-      const cap=Math.min(next,maxLevel('math'));
-      // A lock is a ceiling. Raising it does not lift him, and the tally stays.
-      if(st.stats.math.level>cap)st.stats.math.level=cap;
-      const off=st.gymOffer.math;
-      if(off&&(off.tier!==st.stats.math.level||hasBadge('math',off.tier)))st.gymOffer.math=null;
-      // A battle for a different tier cannot stay on screen. The leader card
-      // is painted from the old DOM, so the game is marked stale until the
-      // next time that screen is shown.
-      if(st.gym&&st.gym.sub==='math'&&st.gym.tier!==st.stats.math.level){
-        if(gymTick){clearInterval(gymTick);gymTick=null;}
-        st.gym=null;
-        if(st.phase==='gym'||st.phase==='award')st.phase=st.team.length?'play':'starter';
-        deal=st.phase==='play';
-      }
-      const open=st.phase==='play'&&st.q&&!st.cor&&!st.q.rematch&&st.q.subject==='math'&&st.q.tmpl&&st.q.tmpl.lv!==st.stats.math.level;
-      if(open)deal=true;
-      if(deal)loadQuestion();
-      if(view!=='game')gameStale=true;
-    }
-    save();
-    return;
-  }
-  if(kid.data&&kid.data.stats&&kid.data.stats.math){
-    kid.data.settings=Object.assign({},kid.data.settings,{grade:stored});
-    if(next){
-      const cap=Math.min(next,maxLevel('math'));
-      if((kid.data.stats.math.level|0)>cap)kid.data.stats.math.level=cap;
-      const now=kid.data.stats.math.level|0;
-      const earned=kid.data.badges&&Array.isArray(kid.data.badges.math)&&kid.data.badges.math.indexOf(now)>=0;
-      const off=kid.data.gymOffer&&kid.data.gymOffer.math;
-      if(off&&((off.tier|0)!==now||earned))kid.data.gymOffer.math=null;
-      if(kid.data.gym&&kid.data.gym.sub==='math'&&(kid.data.gym.tier|0)>cap){
-        kid.data.gym=undefined;
-        if(kid.data.award&&kid.data.award.sub==='math')kid.data.award=undefined;
-      }
-    }
-    delete kid.settings;
-  } else {
-    kid.settings={grade:stored};
-  }
-  if(activeKid()&&st.team.length)save();
-  else writeRoster();
+  return 'Answer questions to level up your Pok\u00e9mon and master Kindergarten Math!';
 }
 function openParent(){
   if(view!=='parent')viewBeforeParent=view;
@@ -5434,6 +5322,12 @@ function openParent(){
 }
 let pendingImport=null;
 let backupMsg='';
+function resetSettingHTML(){
+  const kid=activeKid();
+  if(!kid||!st.team.length)return '';
+  const name=escapeHtml(kid.name);
+  return `<div class="card" id="reset-setting"><div class="parent-title" style="font-size:20px">Reset this trainer</div><p class="parent-lead">Hold the button to reset ${name}. A confirm screen still asks before anything is erased.</p><button class="reset-btn" id="reset-btn" type="button"><span class="reset-fill" id="reset-fill"></span><span class="reset-lbl" id="reset-lbl"><span class="reset-long">Hold to reset this trainer</span><span class="reset-short">Hold to reset</span></span></button></div>`;
+}
 function backupCardHTML(){
   return `<div class="card" id="save-backup"><div class="parent-title" style="font-size:20px">Backup and restore</div><p class="parent-lead">Download a copy of every trainer on this iPad, or put a saved copy back. Import asks before it replaces what is here now.</p><button type="button" class="who-go" id="save-export">Download a backup</button><label id="save-import">Choose a backup file<input type="file" id="save-import-file" accept="application/json,.json" hidden></label>${backupMsg?`<p class="parent-err" id="save-import-msg">${escapeHtml(backupMsg)}</p>`:''}${pendingImport?`<div id="save-import-confirm"><p class="parent-lead">Replace the trainers on this iPad with this backup?</p><button type="button" class="who-go" id="save-import-no">Keep what is here</button><button type="button" class="who-danger" id="save-import-yes">Replace with the backup</button></div>`:''}</div>`;
 }
@@ -5549,7 +5443,7 @@ function renderParent(){
   h+=`<div id="parent-report">${intro?`<p class="parent-lead" id="parent-intro">${escapeHtml(intro)}</p>`:''}`;
   profiles.kids.forEach(kid=>{h+=progressCardHTML(kid);});
   h+=`<div class="card" id="timer-setting"><div class="parent-title" style="font-size:20px">Thinking time</div><p class="parent-lead">On harder Gym battles, a bar counts down while they think. It stays off unless you turn it on.</p><div class="timer-row"><span>Thinking time</span><button type="button" id="gym-timer-toggle" class="timer-toggle${timerOn?' on':''}" aria-pressed="${timerOn?'true':'false'}">${timerOn?'On':'Off'}</button></div></div>`;
-  h+=gradeSettingHTML();
+  h+=resetSettingHTML();
   if(!profiles.kids.length){
     h+=`<div class="card"><p class="parent-lead">No trainers yet. A child can make one from the game.</p></div>`;
   } else {
@@ -5564,10 +5458,7 @@ function renderParent(){
   document.getElementById('parent-back').addEventListener('click',closeParent);
   const timerBtn=document.getElementById('gym-timer-toggle');
   if(timerBtn)timerBtn.addEventListener('click',()=>{setGymTimerEnabled(!gymTimerEnabled());renderParent();});
-  parentEl.querySelectorAll('#grade-setting .grade-choice').forEach(b=>b.addEventListener('click',()=>{
-    setKidGrade(b.dataset.for,b.dataset.grade);
-    renderParent();
-  }));
+  wireReset();
   parentEl.querySelectorAll('[data-progress-more]').forEach(b=>b.addEventListener('click',()=>{
     const y=scroller?scroller.scrollTop:0;
     progressOpen[b.dataset.progressMore]=!progressOpen[b.dataset.progressMore];
@@ -5610,7 +5501,7 @@ let st=mkState(loadSaved());
 (function applyPendingGrade(){
   const kid=activeKid();
   if(kid&&!kid.data&&kid.settings){
-    st.grade=gradeValue(kid.settings.grade);
+    st.grade=0;
   }
 })();
 let view=openingWho?'who':'game';
@@ -5688,9 +5579,7 @@ function genFromPi(pi){const li=LINES.findIndex(ln=>ln.includes(pi));if(li!==-1)
 // "Lv" in the UI means a Pokemon's level and nothing else.
 // 0 means Auto. A lock is a math tier the child does not rise past.
 function mathLock(){
-  const g=st.grade|0;
-  if(g<1)return 0;
-  return Math.min(g,maxLevel('math'));
+  return 0;
 }
 // `skipStreak` is a review question from an earlier tier. It still counts as
 // an answer (and the caller still pays XP and queues a Rematch) but it does
@@ -6063,7 +5952,7 @@ function dealGymQuestion(resume){
   pullFromBag(g.sub,g.tier,g.queue[g.qi]);
   st.q=serveQuestion(g.sub,g.tier,g.queue[g.qi],questionPname());
   rememberSeen(st.q);
-  st.sel=null;st.cor=false;st.anim='';st.lastXp=0;st.draft='';
+  st.sel=null;st.cor=false;st.anim='';st.lastXp=0;st.draft='';st.missDraft='';
   st.phase='gym';
   g.deadline=null;
   g.confirmEnd=false;
@@ -6237,7 +6126,7 @@ function gymInviteHTML(){
   let h='';
   ready.forEach(sub=>{
     const leader=nextGymLeader();
-    h+=`<div class="gym-invite"><div class="gym-invite-txt">${leader} wants a Gym battle!</div><div class="gym-invite-row"><button class="gym-go" data-gym-start="${sub}">Battle</button><button class="gym-later" data-gym-later="${sub}">Not now</button></div></div>`;
+    h+=`<div class="gym-invite"><div class="gym-invite-txt">${leader} wants a Gym battle!</div><div class="gym-invite-row"><button class="gym-go" data-gym-start="${sub}">Battle!</button><button class="gym-later" data-gym-later="${sub}">Not now</button></div></div>`;
   });
   return h;
 }
@@ -6500,7 +6389,8 @@ function numpadHTML(q,resolved,arming,armLeft){
   keys+=`<button type="button" class="pad-key pad-erase" data-pad="erase" aria-label="Erase">&#9003;</button>`;
   keys+=`<button type="button" class="pad-key" data-digit="0">0</button>`;
   keys+=`<button type="button" class="pad-key pad-check" data-pad="check">Check</button>`;
-  const body=showX?`<span class="ans-mark" aria-hidden="true">✗</span>${draft?` ${draft}`:''}`:(draft||'&#8212;');
+  const shown=draft||(/^\d+$/.test(st.missDraft||'')?st.missDraft:'');
+  const body=showX?`<span class="ans-mark" aria-hidden="true">✗</span>${shown?` ${shown}`:''}`:(draft||'&#8212;');
   const cls=`pad-read${showX?' bad':(draft?'':' empty')}`;
   return `<div class="pad-wrap" data-typed="1"><div class="${cls}" id="pad-read">${body}</div><div class="pad-note" id="pad-note" hidden></div><div${attrs}>${keys}</div></div>`;
 }
@@ -6616,7 +6506,7 @@ function dealTrainerQuestion(){
   rememberSeen(q);
   st.q=q;
   st.sel=null;st.cor=false;st.anim='';st.helped=false;
-  st.tries=0;st.wrong=[];st.lastXp=0;st.draft='';
+  st.tries=0;st.wrong=[];st.lastXp=0;st.draft='';st.missDraft='';
   st.armAt=Date.now()+PAUSE.first;
 }
 function finishTrainer(outcome){
@@ -6692,7 +6582,7 @@ function trainerHTML(){
   const me=activeTM();
   const meName=PKM[activePi()].n;
   if(b.intro){
-    return `<div class="card trainer-card" id="trainer-card"><div class="trainer-pill">Trainer Battle</div><h2 class="trainer-title" id="trainer-title">${escapeHtml(t.name)} wants to battle!</h2><div class="trainer-icon" aria-hidden="true">&#129506;</div><div class="trainer-versus"><div class="trainer-slide trainer-slide-foe">${pkImg(t.dex,150)}</div><div class="trainer-slide trainer-slide-me trainer-partner">${me?pkSprite(me.pi,84,!!me.shiny):''}<div class="trainer-partner-name">${escapeHtml(meName)}</div></div></div><p class="trainer-line">${escapeHtml(t.kid)} sends out ${escapeHtml(t.mon)}!</p><p class="trainer-line">Get 2 hits to win.</p><button type="button" class="trainer-go" id="trainer-go">Battle!</button></div>`;
+    return `<div class="card trainer-card" id="trainer-card"><div class="trainer-pill">Trainer Battle</div><h2 class="trainer-title" id="trainer-title">${escapeHtml(t.name)} wants to battle!</h2><div class="trainer-versus"><div class="trainer-slide trainer-slide-foe">${pkImg(t.dex,150)}</div><div class="trainer-slide trainer-slide-me trainer-partner">${me?pkSprite(me.pi,84,!!me.shiny):''}<div class="trainer-partner-name">${escapeHtml(meName)}</div></div></div><p class="trainer-line">${escapeHtml(t.kid)} sends out ${escapeHtml(t.mon)}!</p><p class="trainer-line">Get 2 hits to win.</p><button type="button" class="trainer-go" id="trainer-go">Battle!</button></div>`;
   }
   if(b.over){
     const win=b.over==='win';
@@ -6792,7 +6682,7 @@ function qCardHTML(resultMsg,btnLabel){
     h+=prizeHTML();
     if(resultMsg)h+=`<div class="${st.phase==='gym'?'gym-hint':'result-msg'}">${resultMsg}</div>`;
     if(visual)h+=visual;
-    if(resolved)h+=`<button class="nxt-btn" id="nxt">${btnLabel}</button>`;
+    if(resolved&&btnLabel)h+=`<button class="nxt-btn" id="nxt">${btnLabel}</button>`;
   }
   return h+`</div>`;
 }
@@ -6984,9 +6874,10 @@ function render(){
     // he just missed.
     const rm=st.cor?'':(st.q?.hint||'Good try!');
     const willEvolve=!!st.pendingEvo;
-    const btn=willEvolve?`What's happening to ${p.n}?! &#8594;`:'Next Question &#8594;';
+    const invite=gymInviteHTML();
+    const btn=invite?'':(willEvolve?`What's happening to ${p.n}?! &#8594;`:'Next Question &#8594;');
     h+=qCardHTML(rm,btn);
-    h+=gymInviteHTML();
+    h+=invite;
   }
 
   if(st.phase==='wild'&&st.wild){
@@ -7040,7 +6931,9 @@ function render(){
     const leader=gymLeaderName(g);
     const pi=piByName(leader);
     h+=`<div class="card gym-card"><div class="gym-role">Gym Leader</div><div class="gym-name">${leader}</div><div class="psvg">${pkSprite(pi,120,false)}</div>${heartsHTML(g.lead,GYM_LEAD_HP,'lead')}</div>`;
-    h+=`<div class="you-row">You ${heartsHTML(g.kid,GYM_KID_HP,'you')}</div>`;
+    const me=activeTM();
+    const meName=me?PKM[me.pi].n:'You';
+    h+=`<div class="you-row gym-you">${me?pkSprite(me.pi,48,!!me.shiny):''}<span class="gym-you-name">${escapeHtml(meName)}</span>${heartsHTML(g.kid,GYM_KID_HP,'you')}</div>`;
     if(g.over==='lose'){
       const hint=st.q&&st.q.hint?`<div class="gym-hint">${st.q.hint}</div>`:'';
       h+=`<div class="card gym-end"><div class="gym-end-scroll"><p>Brave try. Practice a little more, then try the Gym again. A new leader will be waiting.</p>${hint}</div><button class="gym-go" id="gym-back">Back to practice</button></div>`;
@@ -7059,7 +6952,7 @@ function render(){
       if(st.cor&&g.confirmEnd){
         h+=`<div class="gym-confirm"><p>End this Gym battle? You can try again after a little more practice.</p><div class="gym-confirm-row"><button class="gym-end-btn" id="gym-forfeit-yes" type="button">End the battle</button><button class="gym-later" id="gym-forfeit-no" type="button">Keep going</button></div></div>`;
       } else if(st.cor){
-        h+=`<button class="gym-end-btn" id="gym-forfeit" type="button">End the battle</button>`;
+        h+=`<button class="gym-end-link" id="gym-forfeit" type="button">End the battle</button>`;
       }
     }
   }
@@ -7075,7 +6968,7 @@ function render(){
       const partnerBit=partnerPi>=0
         ?`<div class="psvg award-pop">${pkSprite(partnerPi,140,a.partner.shiny)}</div><div class="award-prize">${a.partner.shiny?'A shiny ':''}${PKM[partnerPi].n} joined your team!</div>`
         :`<div class="award-prize">${leader} cheered — you already have a partner like that, so here is an extra Rare Candy.</div>`;
-      prizeBit=`${partnerBit}<div class="award-prize">+${a.xp} XP</div><div class="award-prize">Rare Candy ×${a.candy}</div><div class="award-prize">Great Ball ×${a.great} — it helps on your next wild Pokémon.</div>`;
+      prizeBit=`${partnerBit}<div class="award-prize">+${a.xp} XP · Rare Candy ×${a.candy} · Great Ball ×${a.great}</div>`;
     }
     const grew=a.grew?`<div class="award-prize">${PKM[activePi()].n} grew stronger!</div>`:'';
     // A grade lock still celebrates the badge. It does not pretend the next
@@ -7163,7 +7056,7 @@ function shinyTallyText(s){
 }
 function renderPokedex(){
   shelterMute();
-  let h=`<div class="hdr">${whoButtonHTML('who-btn-pdx')}<span class="app-name">Pokédex</span><button class="reset-btn" id="reset-btn"><span class="reset-fill" id="reset-fill"></span><span class="reset-lbl" id="reset-lbl"><span class="reset-long">Hold to reset this trainer</span><span class="reset-short">Hold to reset</span></span></button></div>`;
+  let h=`<div class="hdr">${whoButtonHTML('who-btn-pdx')}<span class="app-name">Pokédex</span></div>`;
   const shinyN=st.team.filter(t=>t.shiny).length;
   const shinyBit=shinyN?`<div class="team-tally-shiny" id="team-tally-shiny">${shinyTallyText(shinyN)}</div>`:'';
   h+=`<div class="team-tally" id="team-tally"><div class="team-tally-n" id="team-tally-n">${youHaveLine(st.team.length)}</div>${shinyBit}</div>`;
@@ -7186,7 +7079,6 @@ function renderPokedex(){
     h+=`</div></div>`;
   });
   pdxEl.innerHTML=h;
-  wireReset();
   const whoP=pdxEl.querySelector('#who-btn-pdx');if(whoP)whoP.addEventListener('click',openProfiles);
   const swb=pdxEl.querySelector('#switch-btn');
   if(swb)swb.addEventListener('click',()=>{view='game';showGameChrome();openSwitchPicker();});
@@ -7423,7 +7315,7 @@ async function loadQuestion(){
   const q=pickDealtQuestion(pname);
   rememberSeen(q);
   st.q=q;st.sel=null;st.cor=false;st.anim="";st.helped=false;
-  st.tries=0;st.wrong=[];st.lastXp=0;st.draft='';st.armAt=Date.now()+PAUSE.first;
+  st.tries=0;st.wrong=[];st.lastXp=0;st.draft='';st.missDraft='';st.armAt=Date.now()+PAUSE.first;
   render();
 }
 
@@ -8043,6 +7935,13 @@ function dismissWelcome(){
     ov.classList.remove('active');
     ov.setAttribute('aria-hidden','true');
   }
+  // New trainers skip the Math/Roots chooser and start on Math question 1.
+  // The Math ▾ pill still opens the chooser later.
+  if(multiSubject()){
+    const sub=subjectOn('math')?'math':enabledSubjects()[0];
+    chooseSubject(sub);
+    return;
+  }
   if(st.phase==='subject')render();
   else loadQuestion();
 }
@@ -8360,6 +8259,9 @@ function submitTyped(raw){
   const nextDraft=ok?value:'';
   // choice is null on a typed miss: there is no option index to retire, and
   // reusing one would make the next try look already ruled out.
+  // missDraft is set first so the render inside commitAttempt can keep ✗ 99.
+  if(!canCommit())return;
+  st.missDraft=ok?'':value;
   commitAttempt(ok,ok?st.q.correctIndex:null,nextDraft);
 }
 function typeDigit(d,detail){
@@ -8369,6 +8271,7 @@ function typeDigit(d,detail){
   // A double-tap is one digit. The second click of a double-click has detail 2.
   if(detail>=2)return;
   clearPadNote();
+  if(st.missDraft){st.missDraft='';st.draft='';}
   const cur=/^\d+$/.test(st.draft||'')?st.draft:'';
   // A lone 0 is a placeholder, not a tens digit: 0 then 7 is 7, not 07.
   if(cur==='0')st.draft=d;
@@ -8379,6 +8282,7 @@ function typeDigit(d,detail){
 function eraseDigit(){
   if(!st.q||!isTypedQuestion(st.q)||st.cor||st.wildEscape)return;
   if(Date.now()<st.armAt)return;
+  if(st.missDraft){st.missDraft='';st.draft='';clearPadNote();paintDraft();return;}
   if(!st.draft)return;
   clearPadNote();
   st.draft=st.draft.slice(0,-1);
